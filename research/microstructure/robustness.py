@@ -68,6 +68,97 @@ class DeflatedSharpeReport:
 
 
 @dataclass(frozen=True)
+class TrialLedger:
+    """Auditable multiple-testing trial ledger for the Deflated Sharpe Ratio.
+
+    Lopez de Prado's DSR deflates an observed Sharpe by the number of
+    *trials* implicitly searched during signal discovery. Under-counting
+    those trials inflates the DSR and over-states significance. This ledger
+    makes the count explicit, ordered, hashable and serialisable so the
+    `n_trials` fed to `deflated_sharpe` is never an opaque magic constant.
+
+    Convention (consistent with the legacy ``n_trials=15`` = regime + diurnal
+    + horizon sweeps): the honest total is the SUM of the cardinalities of
+    each independent search axis. Extending the ledger with the
+    graph-construction degrees of freedom (correlation threshold / window,
+    curvature variant, symbol-universe size) therefore strictly *raises* the
+    total and *lowers* the DSR — the entire point of the honesty fix.
+
+    `entries` is an ordered tuple of ``(axis_name, count)`` pairs; the tuple
+    keeps the report hashable and the ordering deterministic for replay.
+    """
+
+    entries: tuple[tuple[str, int], ...]
+
+    def __post_init__(self) -> None:
+        if not self.entries:
+            raise ValueError(
+                "TrialLedger VIOLATED: entries=() is empty, "
+                "expected >= 1 search axis. "
+                "DSR requires a non-empty trial ledger. "
+                "At entries=(), total would be 0 (undefined deflation)."
+            )
+        for name, count in self.entries:
+            if count < 1:
+                raise ValueError(
+                    f"TrialLedger VIOLATED: count={count} < 1 for axis {name!r}, "
+                    f"expected every sweep cardinality >= 1. "
+                    f"A searched axis contributes at least one trial. "
+                    f"At entries={self.entries!r}."
+                )
+
+    @property
+    def total(self) -> int:
+        """Honest n_trials = sum of independent sweep cardinalities."""
+        return sum(count for _, count in self.entries)
+
+    def to_dict(self) -> dict[str, object]:
+        """Serialise to an auditable, JSON-friendly mapping."""
+        return {
+            "entries": {name: count for name, count in self.entries},
+            "total": self.total,
+        }
+
+
+def microstructure_trial_ledger(
+    *,
+    regime_quantiles: int,
+    diurnal_variants: int,
+    horizons: int,
+    corr_thresholds: int,
+    corr_windows: int,
+    curvature_variants: int,
+    symbol_universes: int,
+) -> TrialLedger:
+    """Assemble the canonical OFI-Ricci multiple-testing ledger.
+
+    The first three axes (regime / diurnal / horizon) reproduce the legacy
+    ``n_trials=15`` accounting. The four graph-construction axes were ALSO
+    searched during signal discovery and must enter the count:
+
+      * ``corr_thresholds``    — correlation cut-off for edge inclusion
+      * ``corr_windows``       — correlation estimation window length
+      * ``curvature_variants`` — Forman vs Ollivier Ricci curvature (=2)
+      * ``symbol_universes``   — symbol-universe size / membership choices
+
+    Per Lopez de Prado the honest total is the SUM of these independent
+    sweep cardinalities. Each must be >= 1 (fail-closed in
+    ``TrialLedger.__post_init__``).
+    """
+    return TrialLedger(
+        entries=(
+            ("regime_quantiles", regime_quantiles),
+            ("diurnal_variants", diurnal_variants),
+            ("horizons", horizons),
+            ("corr_thresholds", corr_thresholds),
+            ("corr_windows", corr_windows),
+            ("curvature_variants", curvature_variants),
+            ("symbol_universes", symbol_universes),
+        )
+    )
+
+
+@dataclass(frozen=True)
 class ADFReport:
     """R3 — Augmented Dickey-Fuller unit-root test."""
 
