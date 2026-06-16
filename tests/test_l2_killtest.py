@@ -16,11 +16,14 @@ import numpy as np
 import pandas as pd
 
 from research.microstructure.killtest import (
+    SEED,
     FeatureFrame,
     _compute_ofi,
     _compute_queue_imbalance,
+    _residualize,
     _to_grid,
     cross_sectional_ricci_signal,
+    cross_sectional_spectral_baselines,
     run_killtest,
     run_killtest_split,
     slice_features,
@@ -172,6 +175,151 @@ def test_cross_sectional_ricci_finite() -> None:
     kappa = cross_sectional_ricci_signal(ofi_panel, window=300, step=30, threshold=0.5)
     assert kappa.shape == (n,)
     assert np.isfinite(kappa[300:]).any()
+
+
+# ---------------------------------------------------------------------------
+# Spectral-ablation discriminator (geometry-vs-spectrum kill axis).
+#
+# The kill-test residualizes κ_min against the spectrum of the IDENTICAL OFI
+# correlation matrix it is built from (leading eigenvalue, Fiedler λ₂, mean
+# |corr|). These tests ARE the executed falsifier for the alternative model
+# "κ_min is a monotone repackaging of that spectrum". Determinism via the
+# module-level SEED — no flakiness.
+# ---------------------------------------------------------------------------
+
+
+def _spectral_ofi_panel(n: int, m: int, seed: int) -> np.ndarray:
+    """Correlated OFI panel: a shared factor + idiosyncratic noise per symbol.
+
+    The shared factor guarantees non-trivial off-diagonal correlation so the
+    spectral baselines are not degenerate (λ_max > 1, mean |corr| > 0).
+    """
+    rng = np.random.default_rng(seed)
+    factor = rng.normal(0.0, 1.0, size=(n, 1))
+    loadings = rng.uniform(0.4, 1.0, size=(1, m))
+    idio = rng.normal(0.0, 0.6, size=(n, m))
+    return factor @ loadings + idio
+
+
+def test_spectral_baselines_aligned_and_psd() -> None:
+    """INV-SG1: λ₂ ≥ 0 everywhere finite; shapes (T,); mean |corr| ∈ [0, 1]."""
+    n, m = 1200, 6
+    ofi_panel = _spectral_ofi_panel(n, m, seed=SEED)
+    baselines = cross_sectional_spectral_baselines(
+        ofi_panel, window=300, step=30, threshold=0.5
+    )
+    assert set(baselines) == {"corr_lambda_max", "laplacian_lambda2", "mean_abs_corr"}
+    for name, series in baselines.items():
+        assert series.shape == (n,), (
+            f"spectral baseline {name!r} shape {series.shape} != (T,)=({n},); "
+            f"each series must align row-for-row to the OFI panel. "
+            f"window=300 step=30 threshold=0.5, n_symbols={m}"
+        )
+    lam2 = baselines["laplacian_lambda2"]
+    finite_lam2 = lam2[np.isfinite(lam2)]
+    assert finite_lam2.size > 0, (
+        "INV-SG1 VIOLATED: laplacian_lambda2 produced no finite rows "
+        "to test; expected ≥1 full window. "
+        "Fiedler λ₂ is defined only after the first full window. "
+        f"n={n}, m={m}, window=300, step=30"
+    )
+    assert np.all(finite_lam2 >= 0.0), (
+        f"INV-SG1 VIOLATED: min(λ₂)={float(finite_lam2.min()):.3e} < 0 "
+        f"expected λ₂ ≥ 0 (combinatorial Laplacian is PSD). "
+        f"Negative values must be clamped to 0.0 as float round-off. "
+        f"finite rows={finite_lam2.size}, window=300, step=30, threshold=0.5"
+    )
+    mac = baselines["mean_abs_corr"]
+    finite_mac = mac[np.isfinite(mac)]
+    assert finite_mac.size > 0, (
+        "mean_abs_corr produced no finite rows; expected ≥1 full window. "
+        "Mean |corr| is defined only after the first full window. "
+        f"n={n}, m={m}, window=300, step=30"
+    )
+    assert np.all((finite_mac >= 0.0) & (finite_mac <= 1.0)), (
+        f"mean_abs_corr out of [0,1]: min={float(finite_mac.min()):.4f} "
+        f"max={float(finite_mac.max()):.4f}; correlation magnitudes ≤ 1. "
+        f"Mean of |off-diagonal Pearson r| is bounded by 1. "
+        f"finite rows={finite_mac.size}, window=300, step=30"
+    )
+
+
+def test_residual_collapses_for_linear_spectral_proxy() -> None:
+    """ADVERSARIAL: an exact linear function of the spectral baselines residualizes to ≈0.
+
+    A signal that is `2*λ_max - 3*mean|corr| + const` carries no information the
+    spectrum lacks, so OLS removes it entirely (residual std → 0 on finite
+    entries). NOTE: a *nonlinear* monotone proxy of the spectrum would leave a
+    small residual because `_residualize` fits a linear model — that is the
+    known, documented boundary of this discriminator, not a defect.
+    """
+    n, m = 1500, 6
+    ofi_panel = _spectral_ofi_panel(n, m, seed=SEED + 3)
+    spectral = cross_sectional_spectral_baselines(ofi_panel, window=300, step=30, threshold=0.5)
+    n_symbols = 5
+    baselines_panel = {
+        name: np.repeat(series[:, None], n_symbols, axis=1) for name, series in spectral.items()
+    }
+    lam_panel = baselines_panel["corr_lambda_max"]
+    mac_panel = baselines_panel["mean_abs_corr"]
+    proxy_panel = 2.0 * lam_panel - 3.0 * mac_panel + 0.75
+    residual = _residualize(proxy_panel, baselines_panel)
+    finite = residual[np.isfinite(residual)]
+    assert finite.size > 0, (
+        "residual collapse test produced no finite residual entries; "
+        "the spectral baselines must yield ≥1 full window. "
+        f"n={n}, m={m}, n_symbols={n_symbols}, window=300, step=30"
+    )
+    res_std = float(np.std(finite))
+    assert res_std < 1e-8, (
+        f"spectral discriminator FAILED to null a pure linear proxy: "
+        f"residual std={res_std:.3e} >= 1e-8 "
+        f"expected ≈0 because the proxy is an exact OLS-recoverable linear "
+        f"combination of the same spectral baselines. "
+        f"finite entries={finite.size}, proxy=2*λ_max-3*mean|corr|+0.75"
+    )
+
+
+def test_independent_signal_survives_spectral_ablation() -> None:
+    """NOMINAL: a signal with an orthogonal component keeps correlation with a target.
+
+    Signal = one spectral baseline (removable) + an INDEPENDENT component that is
+    correlated with a synthetic target. After residualizing against the spectral
+    baselines, the orthogonal component (hence target correlation) must survive —
+    the ablation does not destroy genuine geometry-beyond-spectrum signal.
+    """
+    rng = np.random.default_rng(SEED + 11)
+    n, m = 1500, 6
+    ofi_panel = _spectral_ofi_panel(n, m, seed=SEED + 5)
+    spectral = cross_sectional_spectral_baselines(ofi_panel, window=300, step=30, threshold=0.5)
+    n_symbols = 5
+    baselines_panel = {
+        name: np.repeat(series[:, None], n_symbols, axis=1) for name, series in spectral.items()
+    }
+    lam_panel = baselines_panel["corr_lambda_max"]
+
+    # Independent component + a target it drives; both orthogonal to the spectrum.
+    independent = rng.normal(0.0, 1.0, size=lam_panel.shape)
+    target = independent + rng.normal(0.0, 0.3, size=lam_panel.shape)
+    signal = lam_panel + independent
+
+    residual = _residualize(signal, baselines_panel)
+    flat_res = residual.ravel()
+    flat_tgt = target.ravel()
+    mask = np.isfinite(flat_res) & np.isfinite(flat_tgt)
+    assert mask.sum() > 50, (
+        "independent-signal survival test has too few finite residual rows; "
+        "spectral baselines must yield ≥1 full window. "
+        f"n={n}, m={m}, n_symbols={n_symbols}, window=300, step=30"
+    )
+    corr = float(np.corrcoef(flat_res[mask], flat_tgt[mask])[0, 1])
+    assert abs(corr) > 0.1, (
+        f"orthogonal signal DESTROYED by spectral ablation: "
+        f"|corr(residual, target)|={abs(corr):.4f} <= 0.1 "
+        f"expected nonzero — the independent component is orthogonal to the "
+        f"spectrum and must survive OLS residualization. "
+        f"finite pairs={int(mask.sum())}, signal=λ_max+independent"
+    )
 
 
 def _build_features(

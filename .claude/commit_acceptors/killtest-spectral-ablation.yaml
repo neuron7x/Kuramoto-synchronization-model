@@ -1,0 +1,92 @@
+# Diff-bound commit acceptor for the OFI-Ricci kill-test spectral-ablation axis.
+#
+# This change adds ONE spectral-ablation discriminator to the existing kill-test
+# gate. It promotes no claim tier, changes no gate threshold or verdict logic,
+# touches no real-data path, and uses no market data. It eliminates the strongest
+# remaining alternative model for the κ_min Ricci signal: that κ_min is a monotone
+# repackaging of the spectrum of the IDENTICAL OFI correlation matrix it is built
+# from. `run_killtest` now residualizes κ_min against {leading eigenvalue, Fiedler
+# λ₂, mean |corr|} of that same matrix, so residual_ic measures information BEYOND
+# the spectrum. Claim maturity ceiling stays ALTERNATIVES_ENUMERATED →
+# FALSIFIER_DEFINED until run on a REAL L2 session (data_sha256 != 0).
+#
+# Locally verified on origin/main base (e04453c0):
+#   * pytest tests/test_l2_killtest.py: 23 passed (~1.8s)
+#   * LINEAR spectral proxy (2*λ_max - 3*mean|corr| + 0.75) residual std = 1.7e-15
+#     (< 1e-8 => fully nulled, alternative-A killable)
+#   * NONLINEAR(exp) monotone proxy residual std = 6.6e-3 (documented OLS boundary)
+#   * INDEPENDENT orthogonal signal corr(residual, target) = 0.9587 (survives)
+#   * run_killtest still KILLs the noise substrate; spectral baselines exposed
+#   * ruff / black / mypy --strict clean; zero new `# type: ignore` / `# noqa`
+id: killtest-spectral-ablation
+status: ACTIVE
+claim_type: correctness
+promise: >-
+  After this PR lands, research/microstructure/killtest.py exposes
+  cross_sectional_spectral_baselines, which reuses the IDENTICAL rolling OFI
+  correlation construction as cross_sectional_ricci_signal and returns three
+  (T,)-shaped float64 series — leading eigenvalue, Laplacian Fiedler value λ₂
+  (clamped ≥ 0 per INV-SG1), and mean absolute off-diagonal correlation. run_killtest
+  broadcasts these to panel shape and adds them to the residualization baselines, so
+  the gate residualizes κ_min against the spectrum of its own matrix. A new
+  deterministic test trio asserts: (1) shapes (T,), λ₂ ≥ 0 (INV-SG1), mean |corr| ∈
+  [0,1]; (2) an exact linear spectral proxy residualizes to std < 1e-8; (3) an
+  independent orthogonal signal retains correlation with a synthetic target after
+  ablation. No gate threshold, verdict logic, real-data path, or claim tier changes.
+diff_scope:
+  changed_files:
+    - path: ".claude/commit_acceptors/killtest-spectral-ablation.yaml"
+    - path: "research/microstructure/killtest.py"
+    - path: "tests/test_l2_killtest.py"
+  forbidden_paths:
+    - "trading/"
+    - "execution/"
+    - "forecast/"
+    - "policy/"
+    - "application/"
+    - "core/physics/"
+    - "core/kuramoto/"
+    - "src/"
+    - "geosync_hpc/"
+required_python_symbols:
+  - "cross_sectional_spectral_baselines"
+expected_signal: >-
+  `python -m pytest tests/test_l2_killtest.py -q` reports 23 passed; the linear
+  spectral proxy residualizes to std ≈ 1.7e-15 (< 1e-8); the independent signal
+  retains corr ≈ 0.96 with the target after ablation; ruff, black and mypy --strict
+  on both changed files are clean with no new type:ignore / noqa.
+measurement_command: >-
+  bash -c 'mkdir -p tmp && python -m pytest tests/test_l2_killtest.py
+  > tmp/killtest_spectral_ablation.log 2>&1
+  && grep -q "23 passed" tmp/killtest_spectral_ablation.log'
+signal_artifact: "tmp/killtest_spectral_ablation.log"
+falsifier:
+  command: >-
+    bash -c 'python -c "
+    import numpy as np;
+    from research.microstructure.killtest import cross_sectional_spectral_baselines, _residualize, SEED;
+    import tests.test_l2_killtest as t;
+    ofi = t._spectral_ofi_panel(1500, 6, seed=SEED + 3);
+    sp = cross_sectional_spectral_baselines(ofi, window=300, step=30, threshold=0.5);
+    bp = {k: np.repeat(v[:, None], 5, axis=1) for k, v in sp.items()};
+    proxy = 2.0 * bp[\"corr_lambda_max\"] - 3.0 * bp[\"mean_abs_corr\"] + 0.75;
+    res = _residualize(proxy, bp); fin = res[np.isfinite(res)];
+    import sys; sys.exit(0 if float(np.std(fin)) >= 1e-8 else 1)"'
+  description: >-
+    Inverse probe of discriminator adequacy. It exits 0 (fires) iff an EXACT linear
+    combination of the spectral baselines fails to residualize to ≈0 — i.e. the
+    discriminator cannot null a pure spectral proxy and is therefore not eliminating
+    alternative-A. While the discriminator correctly nulls the linear proxy
+    (std < 1e-8) the probe exits 1. If it ever exits 0, the geometry-vs-spectrum
+    contract is broken and the change must be reverted, not patched green.
+rollback_command: >-
+  bash -c 'git checkout origin/main -- research/microstructure/killtest.py
+  tests/test_l2_killtest.py
+  && git rm -f .claude/commit_acceptors/killtest-spectral-ablation.yaml'
+rollback_verification_command: >-
+  bash -c 'test ! -f .claude/commit_acceptors/killtest-spectral-ablation.yaml
+  && ! grep -q cross_sectional_spectral_baselines research/microstructure/killtest.py'
+memory_update_type: none
+ledger_path: ".claude/commit_acceptors/killtest-spectral-ablation.yaml"
+report_path: "tmp/killtest_spectral_ablation.log"
+evidence: []

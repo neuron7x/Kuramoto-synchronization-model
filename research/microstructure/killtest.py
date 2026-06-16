@@ -268,6 +268,71 @@ def cross_sectional_ricci_signal(
     return out
 
 
+def cross_sectional_spectral_baselines(
+    ofi_panel: NDArray[np.float64],
+    window: int = _CORR_WINDOW_SEC,
+    step: int = _CORR_STEP_SEC,
+    threshold: float = _RICCI_THRESHOLD,
+) -> dict[str, NDArray[np.float64]]:
+    """Rolling spectral scalars of the SAME OFI cross-sectional correlation graph.
+
+    These are the strongest alternative model to κ_min: the leading eigenvalue,
+    the algebraic connectivity (Fiedler value λ₂ of the thresholded-adjacency
+    Laplacian), and the mean absolute off-diagonal correlation — all read off the
+    identical correlation matrix C from which the Forman-Ricci κ_min is built
+    (see ``cross_sectional_ricci_signal``). Residualizing κ_min against these
+    turns the kill-test gate into a geometry-vs-spectrum discriminator: it asks
+    whether κ_min carries information BEYOND the spectrum of its own matrix.
+
+    Construction is byte-for-byte aligned with ``cross_sectional_ricci_signal``:
+    same ``for end in range(window, n, step)`` loop, same block slice, same
+    ``std < 1e-12`` skip, same ``np.corrcoef`` + ``np.nan_to_num`` sanitization,
+    and the same ``[end:fill_to]`` forward-fill.
+
+    Returns a dict of three (T,)-shaped float64 arrays aligned to input rows;
+    rows before the first full window are NaN.
+    """
+    n, m = ofi_panel.shape
+    keys = ("corr_lambda_max", "laplacian_lambda2", "mean_abs_corr")
+    out: dict[str, NDArray[np.float64]] = {
+        key: np.full(n, np.nan, dtype=np.float64) for key in keys
+    }
+    if m < 3:
+        return out
+    off_diag_mask = ~np.eye(m, dtype=bool)
+    for end in range(window, n, step):
+        block = ofi_panel[end - window : end]
+        if not np.all(np.isfinite(block)):
+            continue
+        std = block.std(axis=0)
+        if np.any(std < 1e-12):
+            continue
+        corr_raw = np.corrcoef(block.T)
+        corr = np.nan_to_num(
+            np.asarray(corr_raw, dtype=np.float64), nan=0.0, posinf=1.0, neginf=-1.0
+        )
+        # Leading eigenvalue of the symmetric correlation matrix.
+        corr_eigvals = np.linalg.eigvalsh(corr)
+        lambda_max = float(corr_eigvals[-1])
+        # Fiedler value λ₂ of the thresholded-adjacency Laplacian L = D − A.
+        adjacency = (np.abs(corr) >= threshold).astype(np.float64)
+        np.fill_diagonal(adjacency, 0.0)
+        degree = np.diag(adjacency.sum(axis=1))
+        laplacian = degree - adjacency
+        lap_eigvals = np.linalg.eigvalsh(laplacian)
+        # INV-SG1: λ₂ ≥ 0 always (the combinatorial Laplacian is PSD); any
+        # negative value here is pure float round-off of an exact-zero
+        # eigenvalue, so clamp it up to 0.0. INV-SG2: λ₂ > 0 ⟺ connected graph.
+        lambda2 = max(0.0, float(lap_eigvals[1]))
+        # Mean absolute off-diagonal correlation ∈ [0, 1].
+        mean_abs = float(np.mean(np.abs(corr[off_diag_mask])))
+        fill_to = min(end + step, n)
+        out["corr_lambda_max"][end:fill_to] = lambda_max
+        out["laplacian_lambda2"][end:fill_to] = lambda2
+        out["mean_abs_corr"][end:fill_to] = mean_abs
+    return out
+
+
 def _forward_log_return(mid_panel: NDArray[np.float64], horizon_rows: int) -> NDArray[np.float64]:
     log_mid = np.log(mid_panel)
     fwd = np.full_like(log_mid, np.nan)
@@ -394,6 +459,15 @@ def run_killtest(
         "realized_vol": realized_vol,
         "plain_ofi": features.ofi,
     }
+    # Spectral-ablation: residualize κ_min against the spectrum of the IDENTICAL
+    # OFI correlation matrix it is built from (leading eigenvalue, Fiedler λ₂,
+    # mean |corr|). This eliminates the strongest alternative model — that κ_min
+    # is a monotone repackaging of that spectrum — so residual_ic measures
+    # information BEYOND the spectrum. Each 1-d series is broadcast to panel
+    # shape so _residualize partials it out alongside the return/vol/OFI baselines.
+    spectral_baselines = cross_sectional_spectral_baselines(features.ofi)
+    for spectral_name, spectral_series in spectral_baselines.items():
+        baselines[spectral_name] = np.repeat(spectral_series[:, None], features.n_symbols, axis=1)
 
     ic_baselines: dict[str, float] = {}
     for name, b in baselines.items():
