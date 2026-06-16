@@ -1,0 +1,93 @@
+# Diff-bound commit acceptor for the OpenSSF Scorecard supply-chain
+# workflow + categorized auto-generated release-notes config.
+#
+# Adds two GitHub "full-package" files:
+#   - .github/workflows/scorecard.yml : OpenSSF Scorecard analysis,
+#     SARIF upload to the Security tab, public-results publishing.
+#     Every action pinned to a 40-char commit SHA per repo-policy.
+#   - .github/release.yml             : label-driven changelog sections
+#     for GitHub's "Generate release notes" feature.
+#
+# Pure CI/governance addition: no Python, no runtime/core behavior, no
+# physics surface touched. The workflow is decoupled from the synchronous
+# PR gate (cron + push to main), mirroring codeql.yml.
+
+id: ci-ossf-scorecard-release-notes
+status: ACTIVE
+claim_type: governance
+promise: >-
+  After this PR lands, GeoSync ships an OpenSSF Scorecard workflow
+  (.github/workflows/scorecard.yml) that runs supply-chain posture
+  analysis on schedule / branch-protection changes / push to main and
+  uploads SARIF to code-scanning, plus a categorized release-notes
+  config (.github/release.yml). Every third-party action in the new
+  workflow is pinned to a full 40-character commit SHA, satisfying the
+  repo-policy pinned-actions invariant; no existing gate is weakened.
+
+diff_scope:
+  changed_files:
+    - path: ".claude/commit_acceptors/ci-ossf-scorecard-release-notes.yaml"
+    - path: ".github/workflows/scorecard.yml"
+    - path: ".github/release.yml"
+    - path: ".github/workflows/README.md"
+  forbidden_paths:
+    - "trading/"
+    - "execution/"
+    - "forecast/"
+    - "policy/"
+    - "core/"
+    - "runtime/"
+    - "application/"
+    - "src/"
+
+required_python_symbols: []
+
+expected_signal: >-
+  repo-policy job in pr-gate.yml passes: the pinned-actions check reports
+  "Pinned action policy passed.", actionlint reports no errors on
+  scorecard.yml, and every workflow (including the new one) declares a
+  top-level permissions block. commit-acceptor-gate binds both new .yml
+  files to this acceptor with zero unbound code changes.
+
+measurement_command: >-
+  bash -c '
+    python tools/commit_acceptor/validate_commit_acceptor.py
+    && git fetch origin main:refs/remotes/origin/main || true
+    && python tools/commit_acceptor/validate_commit_acceptor.py
+         --base-ref origin/main --head-ref HEAD
+         --require-acceptor-for-code-change
+    && python scripts/ci/run_actionlint.py
+  '
+
+signal_artifact: "tmp/ci_ossf_scorecard.log"
+
+falsifier:
+  command: >-
+    bash -c '
+      grep -Eq "uses:\s+ossf/scorecard-action@[a-f0-9]{40}\b" .github/workflows/scorecard.yml
+      && grep -Eq "^\s*Other Changes" .github/release.yml
+      && exit 1
+      || exit 0
+    '
+  description: >-
+    Probes that the Scorecard action is SHA-pinned and the release-notes
+    catch-all category is present. The falsifier inverts: it succeeds
+    (exit 0) only when one of those facts is missing, which would mean the
+    supply-chain workflow or changelog config rolled back.
+
+rollback_command: >-
+  bash -c '
+    git rm -f .github/workflows/scorecard.yml .github/release.yml
+      .claude/commit_acceptors/ci-ossf-scorecard-release-notes.yaml
+  '
+
+rollback_verification_command: >-
+  bash -c '
+    test ! -f .github/workflows/scorecard.yml
+    && test ! -f .github/release.yml
+  '
+
+memory_update_type: append
+ledger_path: ".claude/commit_acceptors/ci-ossf-scorecard-release-notes.yaml"
+report_path: "tmp/ci_ossf_scorecard.log"
+evidence: []

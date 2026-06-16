@@ -11,6 +11,7 @@ for `main` stays auditable.
 | [`pr-gate.yml`](./pr-gate.yml) | `pull_request` → `main`, `merge_group` | Synchronous merge gate — lint, types, fast tests, frontend, deps, secrets | **Yes** (required checks) |
 | [`main-validation.yml`](./main-validation.yml) | `push` → `main` | Post-merge deep validation (slow/heavy suites, integration) | No |
 | [`codeql.yml`](./codeql.yml) | `push` → `main`, weekly cron, manual | CodeQL SAST — Python, JavaScript, Go | No (reports to Security tab) |
+| [`scorecard.yml`](./scorecard.yml) | `push` → `main`, weekly cron, branch-protection changes | OpenSSF Scorecard — supply-chain posture analysis, SARIF to Security tab + public results | No (reports to Security tab) |
 | [`security-deep.yml`](./security-deep.yml) | Weekly cron, manual | Out-of-band security scans — `pip-audit`, `gitleaks`, `trivy-fs` | No |
 | [`connectome-gate.yml`](./connectome-gate.yml) | `pull_request` → `main`, `merge_group`, `push` → `main` | AST-enforced neuro-architectural import boundaries from `docs/architecture/connectome.yaml`; design model documented in [`../architecture/CONNECTOME_GATE.md`](../architecture/CONNECTOME_GATE.md) | No (advisory until branch protection adopts `enforce-connectome`) |
 

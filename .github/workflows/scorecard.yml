@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: MIT
+#
+# OpenSSF Scorecard — automated supply-chain posture analysis.
+#
+# Runs on a weekly schedule, on branch-protection changes, and on push to
+# `main`. Results are uploaded as SARIF to the Security tab (code-scanning)
+# and, with `publish_results: true`, to the public OpenSSF Scorecard API so
+# the project earns a verifiable scorecard badge. Decoupled from the
+# synchronous PR gate — like CodeQL — so the SARIF upload never blocks merges.
+#
+# Every third-party action is pinned to a full 40-character commit SHA per the
+# repo-policy pinning invariant (see .github/workflows/README.md).
+name: OpenSSF Scorecard
+
+on:
+  branch_protection_rule:
+  schedule:
+    # Tuesdays at 07:20 UTC — off-peak, staggered against CodeQL (Mon 02:23).
+    - cron: "20 7 * * 2"
+  push:
+    branches: ["main"]
+
+permissions: read-all
+
+concurrency:
+  group: scorecard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analysis:
+    name: Scorecard analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      # Needed to upload the SARIF results to the code-scanning dashboard.
+      security-events: write
+      # Needed to publish results and get a badge (https://api.securityscorecards.dev).
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Run analysis
+        uses: ossf/scorecard-action@4eaacf0543bb3f2c246792bd56e8cdeffafb205a # v2.4.3
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: SARIF file
+          path: results.sarif
+          retention-days: 5
+
+      - name: Upload to code-scanning
+        uses: github/codeql-action/upload-sarif@8aad20d150bbac5944a9f9d289da16a4b0d87c1e # v3
+        with:
+          sarif_file: results.sarif
