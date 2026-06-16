@@ -1,0 +1,43 @@
+id: dsr-honest-trial-ledger
+status: ACTIVE
+claim_type: correctness
+promise: >-
+  Corrects the Deflated-Sharpe multiple-testing under-count for the OFI-Ricci
+  edge: the trial count now flows through an explicit, serialized, auditable
+  TrialLedger that includes the four graph-construction degrees of freedom
+  (correlation threshold, correlation window, curvature variant, symbol-universe
+  size). Under-counted n_trials inflated DSR; the honest ledger total lowers it.
+diff_scope:
+  changed_files:
+    - path: "research/microstructure/robustness.py"
+    - path: "scripts/run_l2_robustness.py"
+    - path: "tests/unit/test_dsr_trial_ledger.py"
+    - path: "commit_acceptors/dsr-honest-trial-ledger.yaml"
+  forbidden_paths:
+    - "core/"
+    - "execution/"
+    - "interfaces/"
+required_python_symbols:
+  - "research.microstructure.robustness.TrialLedger"
+  - "research.microstructure.robustness.microstructure_trial_ledger"
+expected_signal: >-
+  honest ledger total > optimistic total AND DSR(honest) < DSR(optimistic) at
+  fixed Sharpe and observations; DSR non-increasing in n_trials.
+measurement_command: >-
+  PYTHONPATH=. python -m pytest tests/unit/test_dsr_trial_ledger.py
+  tests/test_l2_robustness.py -q
+signal_artifact: "tmp/dsr_honest_trial_ledger_acceptor.json"
+falsifier:
+  command: >-
+    PYTHONPATH=. python -m pytest
+    tests/unit/test_dsr_trial_ledger.py::test_graph_construction_dof_lowers_dsr -q
+  description: >-
+    Fails if charging the graph-construction DOF does not raise the trial total
+    or does not lower the DSR — i.e. if the under-count fix is regressed.
+rollback_command: "git revert --no-edit HEAD"
+rollback_verification_command: >-
+  PYTHONPATH=. python -m pytest tests/test_l2_robustness.py -q
+memory_update_type: append
+ledger_path: "commit_acceptors/dsr-honest-trial-ledger.yaml"
+report_path: "commit_acceptors/dsr-honest-trial-ledger.yaml"
+evidence: []
