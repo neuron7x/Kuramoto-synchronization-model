@@ -130,3 +130,65 @@ class TestInputValidation:
     def test_non_square_adjacency(self, engine):
         with pytest.raises(ValueError, match="square"):
             engine.build_laplacian(np.ones((2, 3)))
+
+
+class TestKrylovPropagation:
+    """Lanczos Krylov action exp(-L·t)·ρ₀ closes the n>500 scalability gap.
+
+    Correctness oracle: for any n, the Krylov result must match the dense Padé
+    expm to solver tolerance; probability is conserved; density stays ≥ 0.
+    """
+
+    @staticmethod
+    def _rand_laplacian(n: int, p: float, seed: int) -> np.ndarray:
+        rng = np.random.default_rng(seed)
+        A = (rng.random((n, n)) < p).astype(float)
+        A = np.triu(A, 1)
+        A = A + A.T
+        W = A * rng.uniform(0.5, 2.0, (n, n))
+        W = 0.5 * (W + W.T)
+        np.fill_diagonal(W, 0.0)
+        return np.diag(W.sum(1)) - W
+
+    @pytest.mark.parametrize("t", [0.1, 0.5, 2.0, 10.0])
+    def test_krylov_matches_dense_to_tolerance(self, t: float) -> None:
+        n = 120
+        L = self._rand_laplacian(n, 0.1, seed=0)
+        rng = np.random.default_rng(1)
+        rho = rng.random(n)
+        rho /= rho.sum()
+        dense = GraphDiffusionEngine.propagate(rho, L, t, method="dense")
+        krylov = GraphDiffusionEngine.propagate(rho, L, t, method="krylov")
+        np.testing.assert_allclose(krylov, dense, atol=1e-9)
+
+    def test_auto_dispatch_uses_krylov_above_threshold(self) -> None:
+        n = 600  # > _DENSE_MAX_N
+        L = self._rand_laplacian(n, 0.02, seed=2)
+        rng = np.random.default_rng(3)
+        rho = rng.random(n)
+        rho /= rho.sum()
+        auto = GraphDiffusionEngine.propagate(rho, L, 1.0, method="auto")
+        dense = GraphDiffusionEngine.propagate(rho, L, 1.0, method="dense")
+        np.testing.assert_allclose(auto, dense, atol=1e-9)
+
+    def test_probability_conserved_and_nonnegative_large_n(self) -> None:
+        n = 1500
+        L = self._rand_laplacian(n, 0.01, seed=4)
+        rng = np.random.default_rng(5)
+        rho = rng.random(n)
+        rho /= rho.sum()
+        out = GraphDiffusionEngine.propagate(rho, L, 1.0, method="krylov")
+        assert abs(float(out.sum()) - 1.0) < 1e-6
+        assert float(out.min()) >= -1e-12
+
+    def test_invalid_method_rejected(self) -> None:
+        L = self._rand_laplacian(10, 0.3, seed=6)
+        with pytest.raises(ValueError, match="method must be"):
+            GraphDiffusionEngine.propagate(np.ones(10) / 10, L, 1.0, method="bogus")
+
+    def test_zero_vector_returns_zero(self) -> None:
+        from geosync.core.physics.wave_propagation import _expmv_lanczos
+
+        L = self._rand_laplacian(20, 0.2, seed=7)
+        out = _expmv_lanczos(L, np.zeros(20), 1.0)
+        assert np.all(out == 0.0)
