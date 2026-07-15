@@ -253,3 +253,46 @@ def test_low_snr_noise_fuzz_finite(seed: int, log10_var: float, n: int) -> None:
         f"INV-LE1 bound VIOLATED: seed={seed}, σ²=1e{log10_var:.1f}, n={n} ⇒ "
         f"|MLE|={abs(mle):.4f} ≥ 10."
     )
+
+
+def test_kdtree_nearest_neighbor_is_exact_vs_bruteforce() -> None:
+    """The k-d tree Theiler-windowed NN selection must reproduce the brute-force
+    argmin exactly, so the O(n log n) path yields the identical divergence curve
+    (and thus identical lambda) as the former O(n^2) search."""
+    import math
+
+    import numpy as np
+    from scipy.spatial import cKDTree
+
+    from geosync.core.physics.lyapunov_exponent import delay_embed
+
+    rng = np.random.default_rng(11)
+    x = rng.normal(size=500)
+    emb = delay_embed(x, dim=3, tau=1)
+    ncand = emb.shape[0] - 60
+    w = 3
+
+    # brute force
+    bf = []
+    for i in range(ncand):
+        d = np.sqrt(((emb[:ncand] - emb[i]) ** 2).sum(1))
+        mask = np.abs(np.arange(ncand) - i) < w
+        d[mask] = np.inf
+        d[i] = np.inf
+        bf.append(int(np.argmin(d)) if np.isfinite(d.min()) else -1)
+
+    # k-d tree, k = 2w+2 guarantee
+    tree = cKDTree(emb[:ncand])
+    k = min(ncand, 2 * w + 2)
+    dd, ii = tree.query(emb[:ncand], k=k)
+    kd = []
+    for i in range(ncand):
+        j = -1
+        for c in range(k):
+            cand = int(ii[i, c])
+            if abs(cand - i) >= w and cand != i and math.isfinite(dd[i, c]):
+                j = cand
+                break
+        kd.append(j)
+
+    assert kd == bf, "k-d tree NN selection must match brute-force exactly"

@@ -59,6 +59,7 @@ from typing import MutableMapping, Optional
 
 import numpy as np
 from numpy.typing import NDArray
+from scipy.spatial import cKDTree
 
 _LOGGER = logging.getLogger("geosync.physics.lyapunov")
 
@@ -234,9 +235,12 @@ def maximal_lyapunov_exponent(
     # algorithmic guard against self-pairing, not a physics clamp.
     min_temporal_separation = max(1, min_temporal_separation)
 
-    # For each point, find its nearest neighbor (excluding temporal vicinity)
-    # Using brute-force pairwise distances — O(n²) but robust.
-    # For production with N > 10k, replace with scipy.spatial.cKDTree.
+    # For each point, find its nearest neighbor (excluding the Theiler temporal
+    # vicinity). Nearest-neighbor search is done with a k-d tree — O(n log n)
+    # versus the former brute-force O(n²) — and is EXACT: the Theiler window
+    # excludes at most (2·w − 1) indices around i, so querying the k = 2·w + 2
+    # nearest guarantees the true nearest valid neighbor is in the returned set;
+    # we take the first returned index (distance-sorted) that clears the window.
     divergence_log = np.full(max_divergence_steps, np.nan, dtype=np.float64)
     counts = np.zeros(max_divergence_steps, dtype=np.int64)
     # INV-LE1: a constant / zero-variance / all-zeros / two-value-collapsed
@@ -246,18 +250,25 @@ def maximal_lyapunov_exponent(
     # rather than fall through to a spurious 0.0.
     saw_positive_divergence = False
 
-    for i in range(n_points - max_divergence_steps):
-        # Distance from point i to all other points
-        diffs = embedded[: n_points - max_divergence_steps] - embedded[i]
-        dists = np.sqrt(np.sum(diffs**2, axis=1))
+    n_candidates = n_points - max_divergence_steps
+    candidates = embedded[:n_candidates]
+    w = min_temporal_separation
+    k_query = min(n_candidates, 2 * w + 2)
+    tree = cKDTree(candidates)
+    nn_dist, nn_idx = tree.query(candidates, k=k_query)
+    if k_query == 1:  # scipy returns 1-D arrays for k=1
+        nn_dist = nn_dist[:, None]
+        nn_idx = nn_idx[:, None]
 
-        # Exclude temporal neighbors
-        temporal_mask = np.abs(np.arange(len(dists)) - i) < min_temporal_separation
-        dists[temporal_mask] = np.inf
-        dists[i] = np.inf  # exclude self
-
-        j = int(np.argmin(dists))
-        if not np.isfinite(dists[j]):
+    for i in range(n_candidates):
+        # first distance-sorted neighbor outside the Theiler window (and self)
+        j = -1
+        for col in range(k_query):
+            cand = int(nn_idx[i, col])
+            if abs(cand - i) >= w and cand != i and math.isfinite(nn_dist[i, col]):
+                j = cand
+                break
+        if j < 0:
             continue
 
         # Track how this pair diverges over time
