@@ -42,7 +42,7 @@ lint:
   before_script: *install_deps
   script:
     - python -m ruff check .
-    - python -m mypy --config-file=mypy.ini
+    - python -m mypy --config-file=mypy.ini .
   allow_failure: true
 
 test-fast-unit:
