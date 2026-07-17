@@ -22,12 +22,6 @@ from geosync_hpc.control.action_result_comparator import (
     compare_action_result,
     seal_action_result_evidence,
 )
-from geosync_hpc.control.self_healing import (
-    RecoveryAction,
-    RecoveryPlan,
-    estimate_entropy_risk,
-    prescribe_recovery,
-)
 from geosync_hpc.control.control_episode import (
     ControlEpisode,
     EpisodePhase,
@@ -40,6 +34,12 @@ from geosync_hpc.control.control_episode import (
     seal_model,
     start_episode,
     verify_chain,
+)
+from geosync_hpc.control.self_healing import (
+    RecoveryAction,
+    RecoveryPlan,
+    estimate_entropy_risk,
+    prescribe_recovery,
 )
 
 __all__ = [

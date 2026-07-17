@@ -33,12 +33,13 @@ from enum import Enum
 from typing import Any, Final, Iterator, NamedTuple
 
 import numpy as np
+from numpy.typing import NDArray
+
 from geosync_hpc.control.action_result_comparator import (
     ExpectedResultModel,
     ObservedActionResult,
     accept_action_result,
 )
-from numpy.typing import NDArray
 
 __all__ = [
     "Regime",
