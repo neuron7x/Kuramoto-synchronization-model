@@ -19,8 +19,8 @@ authors:
     given-names: Yaroslav
     affiliation: "neuron7xLab (independent researcher)"
     # orcid: "https://orcid.org/XXXX-XXXX-XXXX-XXXX"  # add after registration
-repository-code: "https://github.com/neuron7xLab/GeoSync"
-url: "https://github.com/neuron7xLab/GeoSync"
+repository-code: "https://gitlab.com/neuron7x/GeoSync"
+url: "https://gitlab.com/neuron7x/GeoSync"
 license: MIT
 version: 1.1.0
 date-released: "2026-04-06"
@@ -52,7 +52,7 @@ preferred-citation:
       given-names: Yaroslav
   year: 2026
   version: "1.1.0"
-  url: "https://github.com/neuron7xLab/GeoSync"
+  url: "https://gitlab.com/neuron7x/GeoSync"
   license: MIT
 references:
   - type: article
