@@ -12,6 +12,10 @@
 <img src="https://img.shields.io/badge/inference-bounded_runtime-111111?style=for-the-badge" />
 <img src="https://img.shields.io/badge/ricci-hypothesis_tier-111111?style=for-the-badge" />
 
+<br/>
+
+[<img src="https://gitlab.com/neuron7x/GeoSync/badges/main/pipeline.svg" />](https://gitlab.com/neuron7x/GeoSync/-/pipelines)
+
 <br/><br/>
 
 **GeoSync is not a trading bot.**  
