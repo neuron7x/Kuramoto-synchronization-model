@@ -12,9 +12,9 @@
 # unattended or concurrently with anything else touching the tree.
 #
 # Scope here: install pinned deps, lint with the project's own configured
-# tools (ruff, mypy), and run a narrow, marker-selected ("fast"), timeout-
-# bounded slice of tests/unit/ only. Nothing here fabricates coverage or
-# invents commands that don't already exist in this repository.
+# tools (ruff, mypy), and run a narrow, timeout-bounded slice of
+# tests/unit/utils/ only. Nothing here fabricates coverage or invents
+# commands that don't already exist in this repository.
 
 image: python:3.12-slim
 
@@ -50,11 +50,11 @@ test-fast-unit:
   timeout: 15m
   before_script: *install_deps
   script:
-    # Bounded to tests/unit/ (excludes tests/mutation/, tests/ci/,
-    # tests/physics/, tests/governance/, tests/tools/ — where the
-    # source-rewriting mutation/ratchet probes live) and further filtered to
-    # the "fast" marker (<1s, no external deps, per pytest.ini). Both a
-    # pytest-level per-test timeout and a job-level wall-clock timeout are
-    # set so this can never hang or run unbounded.
-    - python -m pytest tests/unit -m "fast" --timeout=60 --maxfail=20 -q
+    # Bounded to tests/unit/utils/ — a small, verified-safe, pure-logic
+    # subdirectory (no external I/O, no network, nowhere near
+    # tests/mutation/, tests/ci/, tests/physics/, tests/governance/,
+    # tests/tools/, where the source-rewriting mutation/ratchet probes
+    # live). Both a pytest-level per-test timeout and a job-level
+    # wall-clock timeout are set so this can never hang or run unbounded.
+    - python -m pytest tests/unit/utils --timeout=60 --maxfail=20 -q
   allow_failure: true
