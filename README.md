@@ -74,7 +74,7 @@ GeoSync treats research as engineered infrastructure, not as a decorative chart 
 Python 3.11–3.12. All dependencies are installed from pinned locks — the same way CI does it.
 
 ```bash
-git clone https://github.com/neuron7xLab/GeoSync
+git clone https://gitlab.com/neuron7x/GeoSync.git
 cd GeoSync
 make dev-install        # dev + runtime deps, from the lock files
 make golden-path        # demo workflow: data → analysis → backtest
