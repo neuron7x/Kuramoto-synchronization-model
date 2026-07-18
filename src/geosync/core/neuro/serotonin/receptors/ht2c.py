@@ -9,7 +9,7 @@ from .types import ParamDeltas, ReceptorContext, ReceptorState
 def compute_activation(ctx: ReceptorContext, state: ReceptorState) -> float:
     stress = max(ctx.drawdown_norm, 0.7 * ctx.novelty_norm)
     activation = bounded_sigmoid(stress - 0.2, k=3.2)
-    activation = low_pass(state.prev_activation, activation, 0.55)
+    activation = low_pass(state.prev_activation, activation, 0.55, ctx.dt)
     state.prev_activation = activation
     return clamp(activation, 0.0, 1.0)
 

@@ -13,7 +13,7 @@ def compute_activation(ctx: ReceptorContext, state: ReceptorState) -> float:
         return 0.0
     phase = float(ctx.circadian_phase % (2 * math.pi))
     rhythm = 0.5 * (1.0 + math.sin(phase - math.pi / 2))
-    activation = low_pass(state.prev_activation, rhythm, 0.4)
+    activation = low_pass(state.prev_activation, rhythm, 0.4, ctx.dt)
     state.prev_activation = activation
     return clamp(activation, 0.0, 1.0)
 
