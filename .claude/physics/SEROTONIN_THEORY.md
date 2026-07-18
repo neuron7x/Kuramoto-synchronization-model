@@ -38,6 +38,27 @@ where d_eff = decay_rate · (1 - 0.3·gate)
 
     sensitivity ∈ [0.1, 1.0]  (desensitization with exponential recovery)
 
+### Two models — which invariant lives where
+
+There are **two** serotonin models in the tree, and the invariants below apply to
+them differently. Do not conflate them:
+
+1. **Production controller** (the sigmoid/tonic system above; `serotonin_controller.py`)
+   — the live decision path. INV-5HT1 (bounded output `s ∈ [0,1]`) holds here *by
+   construction*: `σ ∈ (0,1)` times `sensitivity ∈ [0.1,1]`. It is not a dynamical
+   Lyapunov system, so INV-5HT1 is a range guarantee, not a stability theorem.
+2. **Reference ODE** (`core/neuro/serotonin_ode.py`) — a two-state RK4 flow used for
+   verification/witnesses, *not* the live path. It is the model that can bear a
+   **stability** claim: `lyapunov_parameter_certificate()` proves, from the
+   parameters, that `V = ½(level−target)² + λ·desens²` is a strict Lyapunov function
+   for the unforced sub-threshold flow (`α+γ>0` and `(α+γ)·2λμ > (δ/2)²`, `target=baseline`).
+   `verify_lyapunov(trajectory)` is only an *empirical* descent witness on an
+   already-clamped run — a positive/negative control, never the certificate itself.
+
+So a Lyapunov/stability reading of "INV-5HT1" belongs to the reference ODE; the
+production controller satisfies the bounded-output reading. Any code that needs a
+proven stability guarantee must use the ODE's parameter certificate.
+
 ## 2. Physics Invariants
 
 ### INV-5HT1: Bounded output
