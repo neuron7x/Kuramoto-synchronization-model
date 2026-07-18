@@ -60,6 +60,8 @@ from __future__ import annotations
 
 import logging
 import math
+import os
+import tempfile
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, Mapping, Optional, Sequence, Tuple, Union
 
@@ -1352,8 +1354,24 @@ class DopamineController:
         serialisable_cfg["meta_adapt_rules"] = {
             state: dict(rules) for state, rules in serialisable_cfg["meta_adapt_rules"].items()
         }
-        with open(target, "w", encoding="utf-8") as f:
-            yaml.safe_dump(serialisable_cfg, f)
+        # Atomic write: serialise into a temp file in the same directory, fsync,
+        # then os.replace onto the target. meta_adapt calls this from the control
+        # loop, so a crash or a concurrent reader must never observe a truncated
+        # half-written config (a plain open("w") leaves exactly that window).
+        directory = os.path.dirname(os.path.abspath(target)) or "."
+        fd, tmp_path = tempfile.mkstemp(dir=directory, prefix=".dopamine-", suffix=".yaml.tmp")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                yaml.safe_dump(serialisable_cfg, f)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp_path, target)
+        except BaseException:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+            raise
 
     def to_dict(self) -> dict:
         return {
