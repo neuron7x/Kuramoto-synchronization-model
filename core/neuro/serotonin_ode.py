@@ -93,6 +93,17 @@ class SerotoninODE:
     def step(self, stress: float, dt: float = 1.0) -> tuple[float, float]:
         """Advance the ODE by *dt* using 4th-order Runge-Kutta.
 
+        Order caveat (stated honestly): the desensitisation RHS carries a
+        ``max(0, level - threshold)`` term, so the vector field is only C⁰ — it has
+        a kink at ``level = threshold``. RK4's formal 4th-order local accuracy
+        assumes a C⁴ field, so on any step that *crosses* the threshold the local
+        order degrades (toward ~1–2); full 4th order is attained only on steps that
+        stay entirely below or entirely above the threshold. RK4 is still strictly
+        more accurate than explicit Euler here (most of a trajectory is smooth), but
+        do not read the "4th-order" label as a crossing-uniform guarantee. A
+        crossing-aware sub-stepping integrator would restore uniform order if that
+        precision is ever required.
+
         Parameters
         ----------
         stress : float
