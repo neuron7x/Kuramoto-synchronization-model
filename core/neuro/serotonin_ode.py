@@ -118,11 +118,12 @@ class SerotoninODE:
         # Clamp level to [0, 1] for biological plausibility
         self.level = max(
             0.0, min(1.0, self.level)
-        )  # INV-5HT2: s(t) ∈ [0,1] — biological 5-HT range
+        )  # INV-5HT1: s(t) ∈ [0,1] — bounded output (biological 5-HT range)
         # Desensitization is non-negative
         self.desensitization = max(
             0.0, self.desensitization
-        )  # INV-5HT4: desensitization non-negative — receptor density lower bound
+        )  # bounds: desensitization ≥ 0 — receptor-adaptation state lower bound
+        # (INV-5HT4 governs *sensitivity* ∈ [0.1,1] in the controller, not this state)
 
         return self.level, self.desensitization
 
@@ -133,14 +134,55 @@ class SerotoninODE:
         p = self.p
         return 0.5 * (level - p.target) ** 2 + p.lambda_ * desens**2
 
+    def lyapunov_parameter_certificate(self) -> bool:
+        """Analytical stability certificate for the *unforced* flow.
+
+        This is the certificate ``verify_lyapunov`` is *not*: it proves, from the
+        parameters alone, that V is a strict Lyapunov function for the equilibrium
+        (baseline, 0) — rather than merely observing that one clamped trajectory
+        happened to descend.
+
+        With ``target == baseline`` and letting ``e = level - baseline``, on the
+        sub-threshold region (level ≤ threshold, so the desensitisation forcing
+        ``max(0, level-threshold)`` vanishes) and zero stress::
+
+            dV/dt = -[ (α+γ)·e²  +  δ·e·d  +  2λμ·d² ]
+
+        which is negative-definite iff the symmetric form
+        ``M = [[α+γ, δ/2], [δ/2, 2λμ]]`` is positive-definite, i.e.
+
+            α+γ > 0   and   (α+γ)·(2λμ) > (δ/2)².
+
+        Scope (stated honestly, not overclaimed): guarantees local asymptotic
+        stability of (baseline, 0) for the zero-stress flow while level ≤ threshold.
+        Above threshold the desensitisation coupling ``+2λη·d·(level-threshold)``
+        can inject energy; the homeostatic pull returns the state below threshold
+        for bounded stress, but that regime is outside this closed-form guarantee.
+        Returns False (rather than a false certificate) when target ≠ baseline,
+        since V is then not centred on the equilibrium.
+        """
+        p = self.p
+        if p.target != p.baseline:
+            return False
+        a = p.alpha + p.gamma
+        if a <= 0.0:
+            return False
+        return a * (2.0 * p.lambda_ * p.mu) > (p.delta / 2.0) ** 2
+
     def verify_lyapunov(
         self,
         trajectory: list[tuple[float, float]],
     ) -> bool:
-        """Verify Lyapunov stability along a trajectory.
+        """Check empirical energy monotonicity along a *given* trajectory.
 
-        Checks that V(t+1) < V(t) for all consecutive pairs, which
-        certifies monotonic energy decrease (asymptotic stability).
+        Returns True iff V(t+1) ≤ V(t) for every consecutive pair of the supplied
+        states. This is a necessary witness of descent, **not** a proof that V is a
+        Lyapunov function — the states are already clamped to [0,1]×[0,∞) by
+        ``step``, so at saturation a clamp can inject energy and make V rise for a
+        flow that is nonetheless stable, and a single descending trajectory says
+        nothing about other initial conditions. For the analytical guarantee use
+        ``lyapunov_parameter_certificate``; use this to falsify a claimed descent on
+        a concrete run (e.g. as a positive/negative physics-witness control).
 
         Parameters
         ----------
@@ -150,7 +192,7 @@ class SerotoninODE:
         Returns
         -------
         bool
-            True if dV/dt < 0 along the entire trajectory (within
+            True if V is non-increasing along the entire trajectory (within
             numerical tolerance).
         """
         if len(trajectory) < 2:
