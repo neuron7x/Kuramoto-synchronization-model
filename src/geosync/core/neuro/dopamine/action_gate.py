@@ -132,13 +132,30 @@ class ActionGate:
         score *= attention
         score = min(1.0, max(0.0, score))  # INV-DA3: composite score ∈ [0,1]
 
-        go = score > go_threshold and not hold
-        no_go = hold or score < no_go_threshold
-        decision = "HOLD"
-        if go:
-            decision = "GO"
-        elif no_go:
+        # INV-DA3 (ordering): a valid gate needs no_go_threshold ≤ go_threshold so
+        # the No-Go band (score < no_go_threshold) and Go band (score > go_threshold)
+        # cannot overlap. ActionGate accepts an arbitrary DopamineSnapshot, so —
+        # unlike the internal controller path, which pre-orders via
+        # check_monotonic_thresholds — the caller may hand us a misordered config.
+        # A safety gate must never emit GO under an invalid configuration: fail
+        # closed to No-Go rather than let both go and no_go fire on one score.
+        thresholds_valid = no_go_threshold <= go_threshold
+
+        go = thresholds_valid and score > go_threshold and not hold
+        no_go = (not thresholds_valid) or hold or score < no_go_threshold
+        # No-Go dominates a contradictory Go (protective priority). For a valid,
+        # ordered config the two are already mutually exclusive when not held, so
+        # this only changes behaviour on the misordered (fail-closed) path.
+        if no_go:
             decision = "NO_GO"
+        elif go:
+            decision = "GO"
+        else:
+            decision = "HOLD"
+        # Derive the reported flags from the single decision so a consumer reading
+        # .go / .no_go can never observe a state that contradicts .decision.
+        go = decision == "GO"
+        no_go = decision == "NO_GO"
 
         temperature *= temp_scale
         if serotonin_floor > 0.0:

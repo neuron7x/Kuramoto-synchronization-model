@@ -11,6 +11,12 @@ import numpy.typing as npt
 
 FloatArray = npt.NDArray[np.float64]
 
+# Iteration cap for the asymmetric-least-squares IRLS below. The expectile problem
+# is strictly convex, so a well-posed input converges far inside this bound; the
+# cap exists only to turn a numerical pathology into a raised error, never a
+# silently-returned non-converged iterate.
+_IRLS_MAX_ITER = 256
+
 
 def _finite(name: str, value: float) -> float:
     if not math.isfinite(value):
@@ -35,19 +41,35 @@ def expectile_of_samples(samples: npt.ArrayLike, tau: float) -> float:
     scale = max(1.0, _finite("sample scale", float(np.max(np.abs(arr)))))
     scaled = cast(FloatArray, arr / scale)
     estimate = _finite("expectile seed", float(np.median(scaled)))
-    for _ in range(256):
+    # Asymmetric-least-squares IRLS. The expectile problem is strictly convex, so
+    # this iteration is globally convergent; exhausting the cap without meeting the
+    # tolerance signals a numerical pathology, not a valid answer. Refuse to return
+    # a non-converged iterate (INV: flag/fail, never fabricate) rather than silently
+    # emit the last step as if it were the fixed point.
+    max_iter = _IRLS_MAX_ITER
+    converged = False
+    for _ in range(max_iter):
         upper = scaled >= estimate
         denom = tau * float(np.count_nonzero(upper))
         denom += (1.0 - tau) * float(np.count_nonzero(~upper))
         if denom <= 0.0:
-            break
+            # Unreachable for tau ∈ (0,1) and a non-empty sample (every point falls
+            # in exactly one side, both weights > 0). Guard defensively: a zero
+            # denominator would be a broken invariant, so fail closed.
+            raise ValueError("expectile IRLS reached a degenerate zero denominator")
         residual = tau * float(np.sum(scaled[upper] - estimate))
         residual += (1.0 - tau) * float(np.sum(scaled[~upper] - estimate))
         next_estimate = _finite("scaled expectile", estimate + residual / denom)
         if abs(next_estimate - estimate) <= 1e-13 * (1.0 + abs(estimate)):
             estimate = next_estimate
+            converged = True
             break
         estimate = next_estimate
+    if not converged:
+        raise ValueError(
+            f"expectile IRLS did not converge in {max_iter} iterations (tau={tau}); "
+            "refusing to fabricate a non-convergent estimate"
+        )
     return _finite("expectile", float(estimate * scale))
 
 
