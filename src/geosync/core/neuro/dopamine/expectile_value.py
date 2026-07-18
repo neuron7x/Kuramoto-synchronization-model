@@ -160,13 +160,23 @@ class ExpectileEnsembleValue:
 
     def observe_return(self, target: float) -> FloatArray:
         target = _finite("target", float(target))
-        deltas = cast(FloatArray, target - self._values)
-        deltas = _finite_array("distributional deltas", deltas)
-        rates = cast(
-            FloatArray,
-            np.where(deltas > 0.0, self._alpha_pos, self._alpha_neg),
-        )
-        updated = cast(FloatArray, self._values + rates * deltas)
+        # Overflow in the array arithmetic is a contract violation, not a runtime
+        # warning to leak: raise the SAME finite-contract error deterministically,
+        # under errstate, and leave state unmutated.
+        with np.errstate(over="raise", invalid="raise"):
+            try:
+                deltas = cast(FloatArray, target - self._values)
+            except FloatingPointError as exc:
+                raise ValueError("distributional deltas must be finite") from exc
+            deltas = _finite_array("distributional deltas", deltas)
+            rates = cast(
+                FloatArray,
+                np.where(deltas > 0.0, self._alpha_pos, self._alpha_neg),
+            )
+            try:
+                updated = cast(FloatArray, self._values + rates * deltas)
+            except FloatingPointError as exc:
+                raise ValueError("updated values must be finite") from exc
         self._values = _finite_array("updated values", updated)
         self._n_updates += 1
         return cast(FloatArray, deltas.copy())

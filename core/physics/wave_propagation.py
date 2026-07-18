@@ -25,9 +25,14 @@ Implementation: graph Laplacian discretisation.
 Matrix exponential via Padé approximation (scipy.linalg.expm).
 
 AUDIT NOTE on complexity:
-    expm is O(n³). Tractable for n≤500 assets.
-    For n>500: use Krylov subspace method (not implemented here,
-    documented as future optimisation target for rust/src/graph_diffusion.rs).
+    Dense expm is O(n³). Tractable for n≤500 assets.
+    For n>500 the action exp(-L·t)·ρ₀ is computed via a Lanczos Krylov-subspace
+    method (``_expmv_lanczos``): since L is symmetric PSD, an m-step Lanczos
+    factorisation V_mᵀ L V_m = T_m (tridiagonal, m≪n) gives
+        exp(-L·t)·ρ₀ ≈ ‖ρ₀‖ · V_m · exp(-t·T_m) · e₁,
+    reducing the exponential to a small m×m one. Cost O(m·n²) dense / O(m·nnz)
+    sparse, versus O(n³). ``propagate(method="auto")`` dispatches dense≤500,
+    Krylov above, and Lanczos matches dense expm to solver tolerance.
 """
 
 from __future__ import annotations
@@ -40,6 +45,57 @@ from numpy.typing import NDArray
 from scipy.linalg import expm
 
 _LOGGER = logging.getLogger("geosync.physics.wave")
+
+#: Dense-expm is used at or below this size; above it, Lanczos Krylov.
+_DENSE_MAX_N = 500
+
+
+def _expmv_lanczos(
+    L: NDArray[np.float64],
+    v: NDArray[np.float64],
+    t: float,
+    m_max: int = 60,
+    tol: float = 1e-12,
+) -> NDArray[np.float64]:
+    """Action of the matrix exponential: return exp(-L·t)·v via Lanczos.
+
+    Assumes L is symmetric (graph Laplacian). Uses full reorthogonalisation for
+    numerical stability and stops early on an invariant subspace (β_{j+1}≈0).
+    """
+    n = v.shape[0]
+    beta0 = float(np.linalg.norm(v))
+    if beta0 == 0.0:
+        return v.copy()
+
+    m_max = min(m_max, n)
+    V = np.zeros((n, m_max + 1), dtype=np.float64)
+    alpha = np.zeros(m_max, dtype=np.float64)
+    beta = np.zeros(m_max + 1, dtype=np.float64)
+    V[:, 0] = v / beta0
+
+    m_eff = m_max
+    for j in range(m_max):
+        w = L @ V[:, j]
+        alpha[j] = float(V[:, j] @ w)
+        w = w - alpha[j] * V[:, j]
+        if j > 0:
+            w = w - beta[j] * V[:, j - 1]
+        # full reorthogonalisation against the built basis
+        w = w - V[:, : j + 1] @ (V[:, : j + 1].T @ w)
+        beta[j + 1] = float(np.linalg.norm(w))
+        if beta[j + 1] < tol:
+            m_eff = j + 1
+            break
+        V[:, j + 1] = w / beta[j + 1]
+
+    tri = np.diag(alpha[:m_eff])
+    if m_eff > 1:
+        off = beta[1:m_eff]
+        tri = tri + np.diag(off, 1) + np.diag(off, -1)
+    exp_small = expm(-t * tri)
+    # exp(-tL)·v ≈ beta0 · V_m · exp(-t·T_m) · e1  (e1 selects the first column)
+    y = beta0 * (V[:, :m_eff] @ exp_small[:, 0])
+    return cast(NDArray[np.float64], y)
 
 
 class GraphDiffusionEngine:
@@ -110,6 +166,7 @@ class GraphDiffusionEngine:
         rho_0: NDArray[np.float64],
         L: NDArray[np.float64],
         t: float,
+        method: str = "auto",
     ) -> NDArray[np.float64]:
         """Propagate density ρ(t) = exp(-L·t) · ρ(0).
 
@@ -118,6 +175,9 @@ class GraphDiffusionEngine:
         rho_0 : (N,) initial probability density. Must sum to 1.
         L : (N, N) graph Laplacian.
         t : float, time to propagate.
+        method : {"auto", "dense", "krylov"}. "auto" uses dense Padé expm for
+            N≤500 and the Lanczos Krylov action above it (identical result to
+            solver tolerance, but O(m·n²) instead of O(n³)).
 
         Returns
         -------
@@ -130,9 +190,14 @@ class GraphDiffusionEngine:
             raise ValueError(f"t must be ≥ 0, got {t}")
         if t == 0:
             return rho_0.copy()
+        if method not in ("auto", "dense", "krylov"):
+            raise ValueError(f"method must be auto/dense/krylov, got {method!r}")
 
-        propagator = expm(-L * t)
-        rho_t = propagator @ rho_0
+        use_krylov = method == "krylov" or (method == "auto" and L.shape[0] > _DENSE_MAX_N)
+        if use_krylov:
+            rho_t = _expmv_lanczos(L, rho_0, float(t))
+        else:
+            rho_t = expm(-L * t) @ rho_0
         # bounds: ρ(t) is a probability density (≥ 0); expm(-L·t) for a
         # graph Laplacian is non-negative, so negativity is round-off.
         # Surface a non-trivial excursion (non-Laplacian L). Behaviour

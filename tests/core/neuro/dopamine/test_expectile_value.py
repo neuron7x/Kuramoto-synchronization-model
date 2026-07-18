@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import math
+import warnings
 from typing import Any, cast
 
 import numpy as np
@@ -217,6 +218,19 @@ def test_observe_return_rejects_overflowed_delta_without_mutating_state() -> Non
         ens.observe_return(1.0e308)
     assert ens.n_updates == 0
     assert ens.values[0] == pytest.approx(-1.0e308)
+
+
+def test_observe_return_overflow_leaks_no_runtime_warning() -> None:
+    # regression: overflow must be a deterministic contract error, never a leaked
+    # numpy RuntimeWarning (guarded by np.errstate in observe_return).
+    ens = ExpectileEnsembleValue(
+        [ExpectileChannel(tau=0.5, learning_rate=0.05)],
+        init_value=-1.0e308,
+    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        with pytest.raises(ValueError, match="distributional deltas must be finite"):
+            ens.observe_return(1.0e308)
 
 
 def test_observe_td_target_rejects_overflowed_target() -> None:
