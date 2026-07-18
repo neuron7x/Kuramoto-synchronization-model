@@ -32,7 +32,7 @@ def metric_catalog() -> dict[str, dict[str, str]]:
 def _unit(value: float) -> float:
     if not math.isfinite(value):
         return 0.0
-    return min(1.0, max(0.0, value))
+    return min(1.0, max(0.0, value))  # bounds: normalised telemetry value ∈ [0, 1]
 
 
 def bounded_value(
@@ -57,5 +57,5 @@ def bounded_value_delta(
     current = _unit(current_score)
     delta = current - previous
     rpe = math.tanh(3.0 * delta)
-    priority = min(1.0, max(0.0, 0.5 + 0.5 * rpe))
+    priority = min(1.0, max(0.0, 0.5 + 0.5 * rpe))  # bounds: priority ∈ [0, 1]
     return {"bounded_rpe": rpe, "delta": delta, "priority": priority}

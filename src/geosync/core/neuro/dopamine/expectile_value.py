@@ -38,7 +38,7 @@ def expectile_of_samples(samples: npt.ArrayLike, tau: float) -> float:
     if arr.size == 0:
         raise ValueError("samples must be non-empty")
     _finite_array("samples", arr)
-    scale = max(1.0, _finite("sample scale", float(np.max(np.abs(arr)))))
+    scale = max(1.0, _finite("sample scale", float(np.max(np.abs(arr)))))  # bounds: scale ≥ 1
     scaled = cast(FloatArray, arr / scale)
     estimate = _finite("expectile seed", float(np.median(scaled)))
     # Asymmetric-least-squares IRLS. The expectile problem is strictly convex, so
