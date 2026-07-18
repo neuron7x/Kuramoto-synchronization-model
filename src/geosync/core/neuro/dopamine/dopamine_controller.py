@@ -1268,6 +1268,22 @@ class DopamineController:
 
     # ---------- meta-adapt ----------
 
+    def _clamp_meta_param(self, key: str, value: float) -> float:
+        """Project a meta-adapted parameter onto its declared contract range.
+
+        Bounds mirror ``_validate_core_params`` so ``meta_adapt`` can never emit a
+        value the validator would later reject. ``base_temperature`` has no fixed
+        upper bound but must stay > 0 and ≥ ``min_temperature``; the other two are
+        hard closed-interval contracts.
+        """
+        if key == "learning_rate_v":  # INV: learning_rate_v ∈ (0, 1]
+            return min(1.0, max(1e-9, value))
+        if key == "delta_gain":  # INV: delta_gain ∈ [0, 1]
+            return min(1.0, max(0.0, value))
+        if key == "base_temperature":  # INV: base_temperature > 0 and ≥ min_temperature
+            return max(float(self.config["min_temperature"]), value)
+        return value
+
     def meta_adapt(self, performance_metrics: Mapping[str, float]) -> None:
         drawdown = self._ensure_finite("drawdown", float(performance_metrics["drawdown"]))
         sharpe = self._ensure_finite("sharpe", float(performance_metrics["sharpe"]))
@@ -1290,7 +1306,16 @@ class DopamineController:
 
         for key, factor in rules.items():
             old_value = float(cfg[key])
-            new_value = float(old_value * factor)
+            drifted = float(old_value * factor)
+            # Re-project the multiplicatively-drifted value back onto its declared
+            # contract range. Without this, repeated meta-adaptation walks a
+            # parameter geometrically out of bounds (learning_rate_v * 1.01^n > 1),
+            # producing a config that _validate_core_params rejects on the next
+            # reload — and which save_config_to_yaml would persist as invalid.
+            # Clamp at the boundary; never let an out-of-contract value through.
+            new_value = self._clamp_meta_param(key, drifted)
+            if new_value != drifted:
+                self._log(f"dopamine_meta_{key}_clamped", new_value - drifted)
             cfg[key] = new_value
             if key == "base_temperature":
                 self._adaptive_base_temperature = new_value
