@@ -19,7 +19,7 @@ def low_pass(prev: float, new: float, alpha: float, dt: float = 1.0) -> float:
     ``alpha`` (backward compatible); dt is clamped to ≥0.
     """
     alpha = clamp(alpha, 0.0, 1.0)
-    dt = max(0.0, float(dt))
+    dt = max(0.0, float(dt))  # bounds: dt ≥ 0 (negative step size is meaningless)
     alpha_eff = alpha if dt == 1.0 else 1.0 - (1.0 - alpha) ** dt
     return float((1.0 - alpha_eff) * prev + alpha_eff * new)
 

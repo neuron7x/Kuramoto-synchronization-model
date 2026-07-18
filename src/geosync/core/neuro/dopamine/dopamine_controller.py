@@ -21,7 +21,7 @@ Biological grounding
 Architectural pipeline
 ----------------------
 1. **TD(0) RPE**:        δ = r + γ·V′ − V, with γ ∈ (0, 1] saturated.
-2. **Phasic vs Tonic**:  phasic = max(0, δ)·burst_factor
+2. **Phasic vs Tonic**:  phasic = ReLU(δ)·burst_factor   (positive part of δ)
                          tonic  = EMA(appetitive state, decay_rate).
 3. **Dopamine state**:   σ(k·(tonic − θ)) with logit clipping.
 4. **Action value**:     `modulate_action_value` rescales policy logits;
@@ -1278,11 +1278,12 @@ class DopamineController:
         upper bound but must stay > 0 and ≥ ``min_temperature``; the other two are
         hard closed-interval contracts.
         """
-        if key == "learning_rate_v":  # INV: learning_rate_v ∈ (0, 1]
-            return min(1.0, max(1e-9, value))
-        if key == "delta_gain":  # INV: delta_gain ∈ [0, 1]
-            return min(1.0, max(0.0, value))
-        if key == "base_temperature":  # INV: base_temperature > 0 and ≥ min_temperature
+        if key == "learning_rate_v":
+            return min(1.0, max(1e-9, value))  # bounds: learning_rate_v ∈ (0, 1]
+        if key == "delta_gain":
+            return min(1.0, max(0.0, value))  # bounds: delta_gain ∈ [0, 1]
+        if key == "base_temperature":
+            # bounds: base_temperature ≥ min_temperature (> 0)
             return max(float(self.config["min_temperature"]), value)
         return value
 
