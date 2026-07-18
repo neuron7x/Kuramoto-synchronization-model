@@ -754,6 +754,11 @@ class SerotoninController:
             regime_entropy_norm=regime_entropy_norm,
             circadian_phase=None,
             temperature_floor=float(self.temperature_floor),
+            # Feed the real timestep to the receptors' low-pass filters so their
+            # time constants are step-size correct. Fall back to a deterministic
+            # 1.0 when no dt is given (never wall-clock — that would make the
+            # receptor states non-reproducible).
+            dt=(float(dt) if dt is not None else 1.0),
         )
 
     def _apply_param_deltas(

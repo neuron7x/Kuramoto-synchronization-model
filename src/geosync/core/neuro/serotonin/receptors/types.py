@@ -16,6 +16,7 @@ class ReceptorContext:
     regime_entropy_norm: float
     circadian_phase: Optional[float] = None
     temperature_floor: float = 0.0
+    dt: float = 1.0  # integration timestep for the receptors' low-pass filters
 
 
 @dataclass(slots=True)

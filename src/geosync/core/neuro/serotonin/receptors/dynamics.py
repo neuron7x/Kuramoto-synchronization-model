@@ -9,9 +9,19 @@ def clamp(value: float, lo: float, hi: float) -> float:
     return float(max(lo, min(hi, value)))
 
 
-def low_pass(prev: float, new: float, alpha: float) -> float:
+def low_pass(prev: float, new: float, alpha: float, dt: float = 1.0) -> float:
+    """First-order low-pass with a *time-correct* smoothing factor.
+
+    ``alpha`` is the per-unit-time (dt=1) blend. Under a different step size the
+    effective factor is ``alpha_eff = 1 - (1 - alpha)**dt`` — exactly the result of
+    applying the unit-step filter ``dt`` times — so the filter's time constant no
+    longer silently depends on the caller's step size. At dt=1 this is identically
+    ``alpha`` (backward compatible); dt is clamped to ≥0.
+    """
     alpha = clamp(alpha, 0.0, 1.0)
-    return float((1.0 - alpha) * prev + alpha * new)
+    dt = max(0.0, float(dt))
+    alpha_eff = alpha if dt == 1.0 else 1.0 - (1.0 - alpha) ** dt
+    return float((1.0 - alpha_eff) * prev + alpha_eff * new)
 
 
 def hysteresis_latch(

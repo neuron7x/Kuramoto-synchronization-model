@@ -8,7 +8,7 @@ from .types import ParamDeltas, ReceptorContext, ReceptorState
 
 def compute_activation(ctx: ReceptorContext, state: ReceptorState) -> float:
     raw = max(ctx.shock_norm, ctx.volatility_norm)
-    trend = low_pass(state.prev_activation, raw, 0.6)
+    trend = low_pass(state.prev_activation, raw, 0.6, ctx.dt)
     activation = bounded_sigmoid(trend * 2.0, k=2.5)
     state.prev_activation = activation
     # Hysteresis latch to avoid chatter
