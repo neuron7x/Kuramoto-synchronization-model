@@ -143,7 +143,11 @@ readme = { file = "README.md", content-type = "text/markdown" }
 
 [tool.setuptools_scm]
 version_file = "src/_version.py"
-fallback_version = "0.1.0"
+# SSOT-bound (REL-008): must equal the VERSION file / CITATION.cff version and
+# the release git tag `v<version>`. setuptools_scm derives the wheel version
+# dynamically from git tags; when no version tag is reachable from HEAD this
+# fallback governs the wheel version. See docs/VERSION_POLICY.md.
+fallback_version = "1.1.0"
 
 [tool.setuptools.packages.find]
 where = ["."]

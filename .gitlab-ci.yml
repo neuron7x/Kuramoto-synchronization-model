@@ -89,6 +89,12 @@ integrity-gates:
     - python scripts/ci/check_state_ontology.py --validate
     # physics law-witness index cold-verify, no stale (REL-004)
     - python scripts/ci/check_physics_law_witness_index.py
-    # gate unit tests (manifest scope + governance falsification batteries)
-    - python -m pytest tests/ci/test_manifest_scope.py tests/ci/test_raci.py tests/ci/test_waivers.py tests/ci/test_state_ontology.py tests/ci/test_release_policy.py -q -p no:cacheprovider
+    # version SSOT consistency across bound surfaces (REL-008)
+    - python scripts/ci/check_version_ssot.py
+    # flagship research question completeness + quarantine (RES-001)
+    - python scripts/ci/check_flagship_rq.py
+    # doc status marking; no current doc contradicts project_state (DOC-003)
+    - python scripts/ci/check_doc_status.py
+    # gate unit tests (manifest scope + governance + wave-3 falsification batteries)
+    - python -m pytest tests/ci/test_manifest_scope.py tests/ci/test_raci.py tests/ci/test_waivers.py tests/ci/test_state_ontology.py tests/ci/test_release_policy.py tests/ci/test_version_ssot.py tests/ci/test_evidence_class.py tests/ci/test_flagship_rq.py tests/ci/test_doc_status.py -q -p no:cacheprovider
   allow_failure: false

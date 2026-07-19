@@ -1,3 +1,16 @@
+---
+doc_status:
+  status: current
+  authoritative_for:
+    - project_maturity_state
+    - claim_word_firewall
+  valid_from: 2026-07-16
+  # This is the doc that DEFINES the forbidden claim-word vocabulary, so it
+  # names those words on purpose. It is recorded (not scanned) by the gate.
+  defines_claim_vocabulary: true
+  generated_by: null
+---
+
 # Project-State Ontology (GOV-005)
 
 Formal, machine-readable ontology of GeoSync's project maturity and the claim

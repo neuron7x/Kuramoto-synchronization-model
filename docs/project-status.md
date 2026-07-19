@@ -1,3 +1,16 @@
+---
+doc_status:
+  status: historical
+  authoritative_for:
+    - release_readiness_snapshot
+  valid_from: 2025-12-19
+  valid_to: 2026-07-16
+  # "Production Ready" language below is a Dec-2025 readiness snapshot; the
+  # honest project rung is RESEARCH_ALPHA per governance/project_state.yaml.
+  # Preserved as historical release-truth, not deleted.
+  superseded_by: governance/project_state.yaml
+---
+
 # GeoSync Release Readiness
 
 ## Snapshot - 2025-12-19

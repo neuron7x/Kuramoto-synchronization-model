@@ -277,13 +277,18 @@
       "class": "KNOWN-DEFECT",
       "workstream": "REL",
       "owner": "Release Engineer",
-      "source_evidence": "release bundle; artifacts/release/bundle_clone_receipt.json.",
+      "source_evidence": "scripts/release/build_canonical_bundle.sh; check_bundle_clone.py; bundle_clone_receipt.json(clone→tree 9060de4a, fsck 0, dangling 0)",
       "due_gate": "G1",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "REL-005"
+      "residual_risk": "closed-wave3",
+      "dependencies": "REL-005",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "REL-007",
@@ -309,13 +314,18 @@
       "class": "KNOWN-DEFECT",
       "workstream": "REL",
       "owner": "Release Engineer",
-      "source_evidence": "VERSION; CITATION.cff; release tag; scripts/ci/check_version_ssot.py.",
+      "source_evidence": "VERSION/CITATION.cff/pyproject/CHANGELOG synced to 1.1.0; check_version_ssot.py; test_version_ssot.py(9)",
       "due_gate": "G1",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "REL-005"
+      "residual_risk": "closed-wave3",
+      "dependencies": "REL-005",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "REL-009",
@@ -1610,13 +1620,18 @@
       "class": "KNOWN-DEFECT",
       "workstream": "DOC",
       "owner": "Documentation Engineer / Research Methodologist",
-      "source_evidence": "docs metadata report.",
+      "source_evidence": "check_doc_status.py; test_doc_status.py(15); doc_status_report.json; 6 docs tagged, project-status→historical",
       "due_gate": "G4",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "GOV-005, REL-008"
+      "residual_risk": "closed-wave3",
+      "dependencies": "GOV-005, REL-008",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "DOC-004",
@@ -1738,13 +1753,18 @@
       "class": "VALIDATION-DEBT",
       "workstream": "RES",
       "owner": "Principal Investigator / Research Methodologist",
-      "source_evidence": "research/flagship/RQ.md; decision record.",
+      "source_evidence": "research/flagship/{RQ.md,rq.yaml,DECISION_RECORD.md,quarantine.yaml}; check_flagship_rq.py; test(6); 11 quarantined",
       "due_gate": "G4",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "GOV-005"
+      "residual_risk": "closed-wave3",
+      "dependencies": "GOV-005",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "RES-002",
@@ -2186,13 +2206,18 @@
       "class": "STRONG-CONTROL-PRESERVE",
       "workstream": "DAT",
       "owner": "Research Methodologist / Data Engineer",
-      "source_evidence": "evidence-class audit report.",
+      "source_evidence": "check_evidence_class.py(reads SSOT); test_evidence_class.py(15/22); evidence_class_audit.json; 4 contamination types fail-closed",
       "due_gate": "G3",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "GOV-005"
+      "residual_risk": "closed-wave3",
+      "dependencies": "GOV-005",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "DAT-010",
@@ -2339,7 +2364,7 @@
       "dependencies": "All P0 tasks"
     }
   ],
-  "closed_count": 12,
+  "closed_count": 17,
   "followups": [
     {
       "id": "FUP-001",

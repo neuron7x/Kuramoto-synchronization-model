@@ -50,6 +50,25 @@ Add change fragments to `newsfragments/` for each Pull Request.
 
 ---
 
+## [1.1.0] - 2026-07-19
+
+Current released version and the single source of truth for the version string.
+The identical `1.1.0` appears in the `VERSION` file, `CITATION.cff`
+(`version` + `preferred-citation.version`), the `[tool.setuptools_scm]`
+`fallback_version` in `pyproject.toml`, and the release git tag `v1.1.0` from
+which the wheel / CLI `--version` derive. Enforced by
+`scripts/ci/check_version_ssot.py`; policy in `docs/VERSION_POLICY.md`.
+
+Change fragments accumulated under **[Unreleased]** above ship in this line.
+
+---
+
+<!-- HISTORICAL — legacy imported changelog (pre-SSOT). The 2.x.y entries below
+     predate the git-tag / CITATION version SSOT introduced by REL-008 and use a
+     numbering scheme inconsistent with the current release tags (v1.0.0,
+     v1.1.0). They are PRESERVED VERBATIM for provenance and are NOT the current
+     version. Do not treat any 2.x.y heading as the canonical version. -->
+
 ## [2.1.3] - 2025-10-05
 ### 🚀 Features
 - New **CI/CD pipelines**: `ci.yml` (lint/test matrices, concurrency, caches), `pre-commit.yml`, `auto-merge.yml`, `sbom-scan.yml`, `publish-image.yml` (cosign), `data-sanity.yml`.

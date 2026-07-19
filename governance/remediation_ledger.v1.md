@@ -1,8 +1,8 @@
 # Remediation Ledger (generated)
 
-SSOT. Items 142, closed 12. Follow-ups 2.
+SSOT. Items 142, closed 17. Follow-ups 2.
 
-## Gate G1 — 22 items (11 closed)
+## Gate G1 — 22 items (13 closed)
 | ID | Sev | Stream | Status |
 |---|---|---|---|
 | GOV-001 | crit | GOV | closed |
@@ -18,9 +18,9 @@ SSOT. Items 142, closed 12. Follow-ups 2.
 | REL-003 | crit | REL | closed |
 | REL-004 | crit | REL | closed |
 | REL-005 | crit | REL | closed |
-| REL-006 | crit | REL | open |
+| REL-006 | crit | REL | closed |
 | REL-007 | high | REL | open |
-| REL-008 | crit | REL | open |
+| REL-008 | crit | REL | closed |
 | REL-009 | crit | REL | open |
 | REL-010 | high | REL | open |
 | REL-011 | crit | REL | open |
@@ -78,7 +78,7 @@ SSOT. Items 142, closed 12. Follow-ups 2.
 | TST-017 | crit | TST | open |
 | TST-018 | high | TST | open |
 
-## Gate G3 — 36 items (0 closed)
+## Gate G3 — 36 items (1 closed)
 | ID | Sev | Stream | Status |
 |---|---|---|---|
 | ARC-001 | crit | ARC | open |
@@ -107,7 +107,7 @@ SSOT. Items 142, closed 12. Follow-ups 2.
 | DAT-006 | crit | DAT | open |
 | DAT-007 | high | DAT | open |
 | DAT-008 | medi | DAT | open |
-| DAT-009 | crit | DAT | open |
+| DAT-009 | crit | DAT | closed |
 | DAT-010 | medi | DAT | open |
 | PKG-001 | crit | PKG | open |
 | PKG-002 | high | PKG | open |
@@ -118,12 +118,12 @@ SSOT. Items 142, closed 12. Follow-ups 2.
 | PKG-007 | medi | PKG | open |
 | PKG-008 | high | PKG | open |
 
-## Gate G4 — 38 items (0 closed)
+## Gate G4 — 38 items (2 closed)
 | ID | Sev | Stream | Status |
 |---|---|---|---|
 | DOC-001 | crit | DOC | open |
 | DOC-002 | high | DOC | open |
-| DOC-003 | crit | DOC | open |
+| DOC-003 | crit | DOC | closed |
 | DOC-004 | high | DOC | open |
 | DOC-005 | crit | DOC | open |
 | DOC-006 | high | DOC | open |
@@ -139,7 +139,7 @@ SSOT. Items 142, closed 12. Follow-ups 2.
 | OPS-006 | high | OPS | open |
 | OPS-007 | high | OPS | open |
 | OPS-008 | high | OPS | open |
-| RES-001 | crit | RES | open |
+| RES-001 | crit | RES | closed |
 | RES-002 | crit | RES | open |
 | RES-003 | crit | RES | open |
 | RES-004 | high | RES | open |
