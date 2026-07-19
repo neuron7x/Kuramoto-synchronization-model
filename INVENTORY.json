@@ -222,6 +222,10 @@
       "sha256": "0729b4078323fc785a3d35a10a3b2206cdee78e12ba68c76c61b84faec05e275"
     },
     {
+      "path": "scripts/ci/check_power_uq.py",
+      "sha256": "6dc541c5842de8b5f1059b74cf6dced8139fbdbf4e847bc07226516da3d12187"
+    },
+    {
       "path": "scripts/ci/check_pr_gate_contract.py",
       "sha256": "a9952795d295fcde96d21ce3e8a4032687ebfeb8e7933edb7ab7d10bf9e6a00a"
     },
@@ -264,6 +268,10 @@
     {
       "path": "scripts/ci/check_secret_boundary.py",
       "sha256": "81657273770401212aafcab043983ab050b632954019218ac95cdca1f68d914d"
+    },
+    {
+      "path": "scripts/ci/check_selection_bias.py",
+      "sha256": "28f91a29f51bd000371be0281bf61bf9d285626c47ad581e0c25336ba5355219"
     },
     {
       "path": "scripts/ci/check_skip_ratchet.py",
