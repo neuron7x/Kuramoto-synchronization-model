@@ -928,6 +928,42 @@ class OrderManagementSystem:
         if callable(release):
             release(correlation_id)
 
+    def _record_fill_metrics(self, order: Order, order_id: str) -> None:
+        """Record fill/signal latency metrics for a booked fill (DEFECT-1 scope).
+
+        Extracted verbatim from ``register_fill``; a no-op unless metrics are
+        enabled. Called while holding ``self._lock`` (reentrant), exactly as the
+        inline block was, so lifecycle/reservation semantics are unchanged.
+        """
+        if not self._metrics.enabled:
+            return
+        exchange = getattr(self.connector, "name", self.connector.__class__.__name__.lower())
+        now = datetime.now(timezone.utc)
+        ack_ts = self._ack_timestamps.get(order_id)
+        if ack_ts is not None:
+            latency = max(0.0, (now - ack_ts).total_seconds())
+            self._metrics.record_order_fill_latency(exchange, order.symbol, latency)
+        signal_origin = getattr(order, "created_at", None)
+        signal_latency = None
+        if isinstance(signal_origin, datetime):
+            if signal_origin.tzinfo is None:
+                signal_origin = signal_origin.replace(tzinfo=timezone.utc)
+            signal_latency = max(0.0, (now - signal_origin).total_seconds())
+        if signal_latency is not None:
+            metadata = getattr(order, "metadata", None)
+            strategy = "unspecified"
+            if isinstance(metadata, dict):
+                strategy = str(metadata.get("strategy") or strategy)
+            else:
+                strategy = str(getattr(order, "strategy", strategy))
+            self._metrics.record_signal_to_fill_latency(
+                strategy,
+                exchange,
+                order.symbol,
+                signal_latency,
+            )
+        self._ack_timestamps.pop(order_id, None)
+
     def register_fill(
         self,
         order_id: str,
@@ -951,35 +987,7 @@ class OrderManagementSystem:
             if self.config.reserve_risk_exposure:
                 fill_kwargs = {"reservation_id": self._correlations.get(order_id)}
             self.risk.register_fill(order.symbol, order.side.value, quantity, price, **fill_kwargs)
-            if self._metrics.enabled:
-                exchange = getattr(
-                    self.connector, "name", self.connector.__class__.__name__.lower()
-                )
-                now = datetime.now(timezone.utc)
-                ack_ts = self._ack_timestamps.get(order_id)
-                if ack_ts is not None:
-                    latency = max(0.0, (now - ack_ts).total_seconds())
-                    self._metrics.record_order_fill_latency(exchange, order.symbol, latency)
-                signal_origin = getattr(order, "created_at", None)
-                signal_latency = None
-                if isinstance(signal_origin, datetime):
-                    if signal_origin.tzinfo is None:
-                        signal_origin = signal_origin.replace(tzinfo=timezone.utc)
-                    signal_latency = max(0.0, (now - signal_origin).total_seconds())
-                if signal_latency is not None:
-                    metadata = getattr(order, "metadata", None)
-                    strategy = "unspecified"
-                    if isinstance(metadata, dict):
-                        strategy = str(metadata.get("strategy") or strategy)
-                    else:
-                        strategy = str(getattr(order, "strategy", strategy))
-                    self._metrics.record_signal_to_fill_latency(
-                        strategy,
-                        exchange,
-                        order.symbol,
-                        signal_latency,
-                    )
-                self._ack_timestamps.pop(order_id, None)
+            self._record_fill_metrics(order, order_id)
             base_correlation = self._correlations.get(order_id)
             sequence = self._next_fill_sequence(order_id)
             sequence_hint = None if correlation_id is not None else sequence

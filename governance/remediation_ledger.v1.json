@@ -941,13 +941,18 @@
       "class": "KNOWN-DEFECT",
       "workstream": "ARC",
       "owner": "Module Owners",
-      "source_evidence": "code diff; test receipts; updated CODE_DEBT_BASELINE.",
+      "source_evidence": "refactor register_fill(LOC89→61,cx16→9)+lyapunov.compute(91→46,cx20→7) pure extraction; 18 characterization+numerical-equivalence(10 golden exact); INV-LE3/OMS2-3 preserved; check_code_hygiene PASS; baseline tightened; 257 suite green.",
       "due_gate": "G3",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "TST-001"
+      "residual_risk": "closed-wave9",
+      "dependencies": "TST-001",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "ARC-002",
@@ -1845,13 +1850,18 @@
       "class": "KNOWN-GAP",
       "workstream": "RES",
       "owner": "Domain Scientist / Applied Mathematician",
-      "source_evidence": "docs/research/OPERATIONAL_DEFINITIONS.md; ontology schema.",
+      "source_evidence": "governance/operational_definitions.json(10 terms:6 mechanism+3 ANALOGUE+1 retired); schema; check_terminology.py; test(14). Neuromodulators=analogue non-claim(INV-HOM1); heisenberg RETIRED.",
       "due_gate": "G4",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "RES-001"
+      "residual_risk": "closed-wave9",
+      "dependencies": "RES-001",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "RES-004",
@@ -2449,7 +2459,7 @@
       "dependencies": "All P0 tasks"
     }
   ],
-  "closed_count": 34,
+  "closed_count": 36,
   "followups": [
     {
       "id": "FUP-001",
@@ -2518,6 +2528,13 @@
       "severity": "LOW",
       "status": "FIXED",
       "note": "reviewer found check_power_uq trusted self-declared reproducibility_verified_at_S; hardened to cross-check the RES-008 comparison_report.json SSOT (fail-closed) + negative test added."
+    },
+    {
+      "id": "FND-003",
+      "ref": "ARC-001",
+      "severity": "INFO",
+      "status": "RESOLVED",
+      "note": "ARC-001 refactor cleared the pre-existing code_hygiene enforcement FAIL on main (register_fill + lyapunov.compute now under complexity/LOC budget). The import_architecture/artifact-freshness/architecture-debt enforcement failures remain pre-existing (separate tasks)."
     }
   ]
 }

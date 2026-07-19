@@ -282,6 +282,10 @@
       "sha256": "5c4e78b521d46b1244dc689f627f01d4f59ac0c8a800157a9e70c5ee7a12e8fc"
     },
     {
+      "path": "scripts/ci/check_terminology.py",
+      "sha256": "dae1941d6e4c04dee33ee76e64e0718c1c916b42d80026738a3cd47b0b288333"
+    },
+    {
       "path": "scripts/ci/check_tombstone_preservation.py",
       "sha256": "cf13aba1ea21c88342178ddad96672043fe5cef5312b71f8cc2018521c3de4e2"
     },

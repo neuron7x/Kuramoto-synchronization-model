@@ -316,7 +316,6 @@
       "geosync/cli/geosync_cli.py::deploy",
       "geosync/cli/geosync_cli.py::ingest",
       "geosync/data_quality.py::validate_historical_data",
-      "geosync/estimators/lyapunov_estimator.py::RosensteinLyapunov.compute",
       "geosync/mfn/pipeline.py::validate_bundle",
       "geosync/neuroeconomics/reset_wave_engine.py::run_reset_wave",
       "geosync/neuroeconomics/reset_wave_engine.py::run_reset_wave_async_resilient",
