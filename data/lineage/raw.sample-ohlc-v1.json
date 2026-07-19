@@ -1,0 +1,11 @@
+{
+  "lineage_version": "data_lineage.v1",
+  "node_id": "raw.sample-ohlc-v1",
+  "tier": "raw",
+  "manifest_ref": "sample-ohlc-v1",
+  "content_address": "971d9d480a61527cf2721ffc9e360f09e3f4ab51189f2e97d1ddfb0a2cf094a3",
+  "inputs": [],
+  "transform": null,
+  "evidence_class": "SIMULATION",
+  "description": "Immutable raw root pinned by DAT-001 manifest 'sample-ohlc-v1'. Its content-address is the manifest dataset digest."
+}

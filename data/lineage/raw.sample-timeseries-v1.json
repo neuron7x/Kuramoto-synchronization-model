@@ -1,0 +1,11 @@
+{
+  "lineage_version": "data_lineage.v1",
+  "node_id": "raw.sample-timeseries-v1",
+  "tier": "raw",
+  "manifest_ref": "sample-timeseries-v1",
+  "content_address": "87c660a893e81360af712832a392914a5d3c01953ed84cf120b79abda0be9fd7",
+  "inputs": [],
+  "transform": null,
+  "evidence_class": "SIMULATION",
+  "description": "Immutable raw root pinned by DAT-001 manifest 'sample-timeseries-v1'. Its content-address is the manifest dataset digest."
+}

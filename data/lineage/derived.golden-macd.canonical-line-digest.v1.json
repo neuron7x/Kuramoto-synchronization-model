@@ -1,0 +1,18 @@
+{
+  "lineage_version": "data_lineage.v1",
+  "node_id": "derived.golden-macd.canonical-line-digest.v1",
+  "tier": "derived",
+  "inputs": [
+    "1f2863398e851a5cfda1687d5627470819bbb361f5fe63355aaf28d945a0378b"
+  ],
+  "transform": {
+    "id": "transform.canonical_line_digest.v1",
+    "params": {
+      "encoding": "utf-8",
+      "op": "sort+strip+sha256 over non-empty lines"
+    },
+    "output_sha256": "fe9f2dc040d73b2c35e913b1a4dc24973e4a5071da93000994edcd402cc34fe6"
+  },
+  "description": "Derived artifact: canonical-line digest of the validated golden MACD baseline. Content-addressed by hash(inputs+transform); rerunning the transform on the same raw bytes reproduces output_sha256 => same address.",
+  "content_address": "de0047cde4b5c6c688f6854c6223cf20f670ef01bb033ff26c373447524b003b"
+}

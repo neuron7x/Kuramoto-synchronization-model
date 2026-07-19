@@ -264,7 +264,7 @@ def test_kdtree_nearest_neighbor_is_exact_vs_bruteforce() -> None:
     import numpy as np
     from scipy.spatial import cKDTree
 
-    from geosync.core.physics.lyapunov_exponent import delay_embed
+    from core.physics.lyapunov_exponent import delay_embed
 
     rng = np.random.default_rng(11)
     x = rng.normal(size=500)

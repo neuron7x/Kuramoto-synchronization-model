@@ -1,0 +1,24 @@
+{
+  "lineage_version": "data_lineage.v1",
+  "node_id": "validated.golden-macd-baseline-v1",
+  "tier": "validated",
+  "inputs": [
+    "e05854b33965f4d8b745f112e8f6ad481eab863036bebd3594f299131c4b9b89"
+  ],
+  "transform": {
+    "id": "validate.schema_and_checksum.v1",
+    "params": {
+      "checks": [
+        "dataset_digest_match",
+        "schema_columns_present"
+      ]
+    }
+  },
+  "validation": {
+    "verdict": "accepted",
+    "checked_at": "SYNTHETIC_GENERATED",
+    "reason": "dataset digest matches DAT-001 manifest; declared CSV columns present. verdict is folded into the content-address so accepted != quarantined."
+  },
+  "description": "Validation record: the golden MACD raw dataset passed schema + checksum validation and is ACCEPTED (not quarantined).",
+  "content_address": "1f2863398e851a5cfda1687d5627470819bbb361f5fe63355aaf28d945a0378b"
+}

@@ -187,7 +187,7 @@ class TestKrylovPropagation:
             GraphDiffusionEngine.propagate(np.ones(10) / 10, L, 1.0, method="bogus")
 
     def test_zero_vector_returns_zero(self) -> None:
-        from geosync.core.physics.wave_propagation import _expmv_lanczos
+        from core.physics.wave_propagation import _expmv_lanczos
 
         L = self._rand_laplacian(20, 0.2, seed=7)
         out = _expmv_lanczos(L, np.zeros(20), 1.0)

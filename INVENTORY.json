@@ -90,6 +90,10 @@
       "sha256": "0da684ef26189993918c8ef0611dc305e2a2ab5de7997b9ffa48d259e2fa93c5"
     },
     {
+      "path": "scripts/ci/check_data_lineage.py",
+      "sha256": "93e6dbb61317ccad7502f3c58b0c9f6814780cfa28fbe6306e1cb1a3b1314b5c"
+    },
+    {
       "path": "scripts/ci/check_dataset_manifests.py",
       "sha256": "894c5087dc9251c41ebb219496bbf4b3f8313ed61954690a1ed02774e95d3566"
     },
@@ -212,6 +216,10 @@
     {
       "path": "scripts/ci/check_physics_law_witness_index.py",
       "sha256": "0c7b5b8757fbc89510337b0f82b855289247e96542933038b3f308215d4af612"
+    },
+    {
+      "path": "scripts/ci/check_population_frame.py",
+      "sha256": "0729b4078323fc785a3d35a10a3b2206cdee78e12ba68c76c61b84faec05e275"
     },
     {
       "path": "scripts/ci/check_pr_gate_contract.py",
@@ -412,6 +420,10 @@
     {
       "path": "scripts/ci/run_actionlint.py",
       "sha256": "a21ae0beda169a249063bf76ad48578fb22b91d73d49aced82dfd50accb1663c"
+    },
+    {
+      "path": "scripts/ci/run_canonical_suite.py",
+      "sha256": "16e8abf5f62801dc1b5eb64523bff55a1873e406fd9b06ea8be054a4a0f44f71"
     },
     {
       "path": "scripts/ci/run_rust_accel_contract.py",
