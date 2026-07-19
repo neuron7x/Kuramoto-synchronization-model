@@ -198,6 +198,10 @@
       "sha256": "7f9d79e30ac2840e3f43943179eeebf6ffe06a104d9f8789999f4f477ac95ef5"
     },
     {
+      "path": "scripts/ci/check_numerical_stability.py",
+      "sha256": "e1818572d073dd99e11242d6d7c64bd83e6e32d160c5b7b4abfbec611ebead73"
+    },
+    {
       "path": "scripts/ci/check_package_boundary.py",
       "sha256": "a4b18d2997847f144e2b3901290e7d14dd15f25f6cb7150cd7a85d7cc275db2d"
     },
@@ -216,6 +220,10 @@
     {
       "path": "scripts/ci/check_physics_law_witness_index.py",
       "sha256": "0c7b5b8757fbc89510337b0f82b855289247e96542933038b3f308215d4af612"
+    },
+    {
+      "path": "scripts/ci/check_physics_score.py",
+      "sha256": "f12e14b839bb757e33f54d1578764cb74e00f7a97b29be01c63b29d273cbfd76"
     },
     {
       "path": "scripts/ci/check_population_frame.py",

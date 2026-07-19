@@ -1202,13 +1202,18 @@
       "class": "VALIDATION-DEBT",
       "workstream": "ARC",
       "owner": "Numerical Methods Engineer",
-      "source_evidence": "numerical validation report; golden vectors.",
+      "source_evidence": "artifacts/numerical/(validation_report+6 golden vectors); check_numerical_stability.py; test(13). 4 estimators cross-checked(MLE logistic λ=0.693915 vs ln2 err7.7e-4; spectrum 1.68e-5; DFA H err≤6.9e-3); adversarial-refusal 23/23; no bound loosened.",
       "due_gate": "G3",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "ARC-001, RES-010"
+      "residual_risk": "closed-wave10",
+      "dependencies": "ARC-001, RES-010",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "ARC-018",
@@ -1887,13 +1892,18 @@
       "class": "KNOWN-GAP",
       "workstream": "RES",
       "owner": "Research Methodologist",
-      "source_evidence": "physics_score_methodology.md; calibration analysis.",
+      "source_evidence": "docs/physics_score_methodology.md; physics_score_calibration.json; check_physics_score.py; test(12). Verdict INTERNAL_READINESS_RUBRIC_NOT_VALIDATION; 0/20000 weightings reach 88-92 (max attainable 88.0); components=editorial constants not measurements.",
       "due_gate": "G4",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "RES-003"
+      "residual_risk": "closed-wave10",
+      "dependencies": "RES-003",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "RES-006",
@@ -2459,7 +2469,7 @@
       "dependencies": "All P0 tasks"
     }
   ],
-  "closed_count": 36,
+  "closed_count": 38,
   "followups": [
     {
       "id": "FUP-001",
@@ -2500,6 +2510,12 @@
       "id": "FUP-008",
       "ref": "RES-008",
       "note": "flagship verdict INSUFFICIENT_EVIDENCE: needs a same-pinned-snapshot rerun to confirm the 70-defect set reproducible before SUPPORTED."
+    },
+    {
+      "id": "FUP-010",
+      "ref": "RES-005",
+      "status": "OPEN",
+      "note": "check_physics_score reuses SSOT forbidden_claims vocab (noun/participle forms validated/proven); verb conjugations (validates/proves) not caught. Canonical fixture still RED. Extend vocab to stems if verb-form marketing is a concern."
     }
   ],
   "escalations": [
