@@ -361,13 +361,18 @@
       "class": "CONTROL-GAP",
       "workstream": "REL",
       "owner": "Release Engineer",
-      "source_evidence": "dist/geosync-<version>.tar.gz; reproducible-build report.",
+      "source_evidence": "scripts/release/build_source_archive.sh(git archive COMMIT,gzip -n deterministic); check_reproducible_archive.py(double-build sha256 f067de12 match, 7389==git-ls-files); test(6). Honest git-archive determinism finding.",
       "due_gate": "G1",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "REL-005, REL-007, REL-008"
+      "residual_risk": "closed-wave11",
+      "dependencies": "REL-005, REL-007, REL-008",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "REL-011",
@@ -520,13 +525,18 @@
       "class": "CONTROL-GAP",
       "workstream": "ENV",
       "owner": "Platform Engineer",
-      "source_evidence": "Dockerfile.repro; image digest; scan report.",
+      "source_evidence": "Dockerfile.repro(digest-pinned base,non-root uid10001,--require-hashes,C.UTF-8/UTC,read-only); image geosync-hermetic:repro 138MB; in-container gate PASS; trivy scan 0 fixable; check_hermetic_image.py+test(12).",
       "due_gate": "G2",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "ENV-003"
+      "residual_risk": "closed-wave11",
+      "dependencies": "ENV-003",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "ENV-006",
@@ -2469,7 +2479,7 @@
       "dependencies": "All P0 tasks"
     }
   ],
-  "closed_count": 38,
+  "closed_count": 40,
   "followups": [
     {
       "id": "FUP-001",
@@ -2551,6 +2561,20 @@
       "severity": "INFO",
       "status": "RESOLVED",
       "note": "ARC-001 refactor cleared the pre-existing code_hygiene enforcement FAIL on main (register_fill + lyapunov.compute now under complexity/LOC budget). The import_architecture/artifact-freshness/architecture-debt enforcement failures remain pre-existing (separate tasks)."
+    },
+    {
+      "id": "FND-004",
+      "ref": "REL-010",
+      "severity": "INFO",
+      "status": "RESOLVED",
+      "note": "task model \"SOURCE_DATE_EPOCH drives git-archive determinism\" inaccurate on git 2.43; corrected: git archive <COMMIT> pins committer-date byte-identical (ignores epoch), <TREE> writes live now (not reproducible). Determinism sourced from fixed commit object."
+    },
+    {
+      "id": "FND-005",
+      "ref": "REL-010",
+      "severity": "LOW",
+      "status": "FIXED",
+      "note": "reviewer found test_archive_contains_only_tracked_files used git ls-files (index) as oracle; RED on a dirty/staged index. Fixed to compare against git ls-tree HEAD (the archived ref tree), consistent with the gate. Report digest f067de12 is provenance-bound to commit 93ea3b3aa."
     }
   ]
 }
