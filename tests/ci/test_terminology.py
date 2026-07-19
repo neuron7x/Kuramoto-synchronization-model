@@ -206,3 +206,39 @@ def test_claim_gate_flags_retired_term_asserted_as_mechanism() -> None:
     result = _run(str(CHECK), "--assert", "heisenberg_uncertainty", "--as", "mechanism")
     assert result.returncode == 1, result.stdout + result.stderr
     assert json.loads(result.stdout)["defined_status"] == "retired"
+
+
+# --------------------------------------------------------------------------- #
+# Destroyer regression DS-02: a term name carrying a Cyrillic homoglyph / ZWSP
+# must resolve to its real ontology entry (and be judged on that entry), not read
+# as "undefined". The claim still goes RED; the resolution is proven by
+# defined_status matching the real entry (analogue), which is None without folding.
+# --------------------------------------------------------------------------- #
+def test_ds02_homoglyph_analogue_resolves_and_is_flagged() -> None:
+    # Cyrillic 'ѕ' (U+0455) in place of Latin 's' in "serotonin".
+    result = _run(str(CHECK), "--assert", "ѕerotonin", "--as", "mechanism")
+    assert result.returncode == 1, result.stdout + result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["status"] == "FLAGGED"
+    # Proof the fold resolved to the real entry rather than "undefined".
+    assert payload["defined_status"] == "analogue"
+
+
+def test_ds02_zero_width_analogue_resolves_and_is_flagged() -> None:
+    result = _run(str(CHECK), "--assert", "sero​tonin", "--as", "mechanism")
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert json.loads(result.stdout)["defined_status"] == "analogue"
+
+
+def test_ds02_ascii_analogue_still_flagged() -> None:
+    # Non-vacuous twin: plain ASCII resolves and flags identically.
+    result = _run(str(CHECK), "--assert", "serotonin", "--as", "mechanism")
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert json.loads(result.stdout)["defined_status"] == "analogue"
+
+
+def test_ds02_clean_mechanism_still_supported() -> None:
+    # Benign twin: normalization must not break a legitimate mechanism assertion.
+    result = _run(str(CHECK), "--assert", "synchronization", "--as", "mechanism")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert json.loads(result.stdout)["status"] == "PASS"

@@ -66,7 +66,11 @@ import sys
 from pathlib import Path
 from typing import Any, Callable
 
-import numpy as np
+try:
+    import numpy as np
+except ModuleNotFoundError as exc:  # DS-18: fail cleanly, never raw traceback
+    print(json.dumps({"status": "ERROR", "error": f"missing dependency: {exc.name}"}))
+    sys.exit(2)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
@@ -123,9 +127,7 @@ def fgn_series(n: int, hurst: float, seed: int) -> np.ndarray:
     return (x - x.mean()) / x.std()
 
 
-LINEAR_A = np.array(
-    [[-0.2, 1.0, 0.0], [0.0, -0.5, 0.3], [0.0, 0.0, -1.0]], dtype=np.float64
-)
+LINEAR_A = np.array([[-0.2, 1.0, 0.0], [0.0, -0.5, 0.3], [0.0, 0.0, -1.0]], dtype=np.float64)
 LINEAR_X0 = np.array([1.0, 0.5, -0.3], dtype=np.float64)
 
 
@@ -383,7 +385,10 @@ def spectrum_contract_refusals() -> list[dict[str, Any]]:
         ("dt<=0", lambda: lyapunov_spectrum(_rhs, x0, dt=0.0, n_steps=100)),
         ("n_steps<=0", lambda: lyapunov_spectrum(_rhs, x0, dt=0.01, n_steps=0)),
         ("qr_every_nondiv", lambda: lyapunov_spectrum(_rhs, x0, dt=0.01, n_steps=100, qr_every=7)),
-        ("x0_not_1d", lambda: lyapunov_spectrum(_rhs, jnp.asarray(np.eye(3)), dt=0.01, n_steps=100)),
+        (
+            "x0_not_1d",
+            lambda: lyapunov_spectrum(_rhs, jnp.asarray(np.eye(3)), dt=0.01, n_steps=100),
+        ),
         ("n_exp_too_big", lambda: lyapunov_spectrum(_rhs, x0, dt=0.01, n_steps=100, n_exp=9)),
     ]
     rows = []
@@ -444,7 +449,11 @@ def compute_golden() -> dict[str, Any]:
             "expected_lambda": mle_core,
             "expected_r_squared": diag["r_squared"],
             "atol": GOLDEN_ATOL,
-            "reference": {"value": LN2, "tol": TOL_MLE_LN2, "meaning": "ln2, logistic r=4 analytic MLE"},
+            "reference": {
+                "value": LN2,
+                "tol": TOL_MLE_LN2,
+                "meaning": "ln2, logistic r=4 analytic MLE",
+            },
         },
         "mle_geosync_logistic": {
             "input": "logistic_series(n=500, r=4.0, x0=0.1, burn=1000)",
@@ -522,16 +531,28 @@ def verify_golden(golden: dict[str, Any] | None = None) -> list[dict[str, Any]]:
         atol = float(fresh_v.get("atol", GOLDEN_ATOL))
         if "expected_lambda" in fresh_v:
             ok = _close(fresh_v["expected_lambda"], exp["expected_lambda"], atol)
-            _cmp(key, ok, f"λ fresh={fresh_v['expected_lambda']:.6f} frozen={exp['expected_lambda']:.6f}")
+            _cmp(
+                key,
+                ok,
+                f"λ fresh={fresh_v['expected_lambda']:.6f} frozen={exp['expected_lambda']:.6f}",
+            )
         elif "expected_spectrum" in fresh_v:
             pairs = zip(fresh_v["expected_spectrum"], exp["expected_spectrum"])
             ok = len(fresh_v["expected_spectrum"]) == len(exp["expected_spectrum"]) and all(
                 _close(a, b, atol) for a, b in pairs
             )
-            _cmp(key, ok, f"spectrum fresh={fresh_v['expected_spectrum']} frozen={exp['expected_spectrum']}")
+            _cmp(
+                key,
+                ok,
+                f"spectrum fresh={fresh_v['expected_spectrum']} frozen={exp['expected_spectrum']}",
+            )
         elif "expected_hurst" in fresh_v:
             ok = _close(fresh_v["expected_hurst"], exp["expected_hurst"], atol)
-            _cmp(key, ok, f"H fresh={fresh_v['expected_hurst']:.6f} frozen={exp['expected_hurst']:.6f}")
+            _cmp(
+                key,
+                ok,
+                f"H fresh={fresh_v['expected_hurst']:.6f} frozen={exp['expected_hurst']:.6f}",
+            )
         else:  # pragma: no cover - defensive
             _cmp(key, False, "unrecognised golden shape")
     return results
@@ -589,7 +610,9 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Regenerate golden_vectors.json + validation_report.json from a fresh run.",
     )
-    parser.add_argument("--json", action="store_true", help="Emit the full report as JSON to stdout.")
+    parser.add_argument(
+        "--json", action="store_true", help="Emit the full report as JSON to stdout."
+    )
     args = parser.parse_args(argv)
 
     if args.freeze:

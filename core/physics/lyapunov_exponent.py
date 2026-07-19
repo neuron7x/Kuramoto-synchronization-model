@@ -85,6 +85,24 @@ _LOGGER = logging.getLogger("geosync.physics.lyapunov")
 # meaningless slope can never silently become a chaos/stability verdict.
 R2_MIN: float = 0.80
 
+# DS-16 (INV-LE1, availability/fail-closed): hard upper bound on the input
+# series length for ``maximal_lyapunov_exponent``. The Rosenstein divergence
+# tracker is a pure-Python O(N·S) double loop (S = ``max_divergence_steps``,
+# default N//4), i.e. worst-case ≈ O(N²/4) scalar distance evaluations. An
+# unbounded N is an availability/DoS vector: a 100k-sample series runs
+# ≈1.9e9 inner evaluations (~3–4 h wall) — the length guards only caught
+# degeneracy/shortness/non-finiteness, never length. We refuse fail-closed
+# above this cap rather than silently changing the algorithm.
+#
+# Budget derivation. With the default S = N//4 the worst-case inner-loop work
+# is n_candidates·S ≈ (¾N)·(N/4) ≈ 0.19·N². At the cap 20000 that is
+# ≈7.5e7 distance evaluations — a bounded ceiling (order a minute), ~25× under
+# the ungated 100k series' ≈1.9e9. Realistic GeoSync inputs (Kuramoto R(t),
+# portfolio returns; the module's own tests use 400–2000 samples) sit far
+# below 20000, so no legitimate series is refused. Callers who knowingly
+# accept the O(N²) cost can raise the cap via the ``max_series_length`` param.
+_MAX_SERIES_LENGTH: int = 20_000
+
 
 def delay_embed(
     x: NDArray[np.float64],
@@ -128,6 +146,7 @@ def maximal_lyapunov_exponent(
     min_temporal_separation: Optional[int] = None,
     dt: float = 1.0,
     diagnostics: Optional[MutableMapping[str, float]] = None,
+    max_series_length: Optional[int] = None,
 ) -> float:
     """Estimate the maximal Lyapunov exponent from a scalar time series.
 
@@ -156,6 +175,14 @@ def maximal_lyapunov_exponent(
         INV-LE3 gate; NaN when no fit), ``"n_fit"`` (number of points in the
         fit window), and ``"scaling_ok"`` (1.0 if R² ≥ R2_MIN and the slope
         was accepted as λ, else 0.0). Does not change the float return.
+    max_series_length : int, optional
+        DS-16 availability guard. Maximum accepted input length ``T``.
+        Defaults to the module constant ``_MAX_SERIES_LENGTH`` (20000). The
+        Rosenstein divergence loop is O(T²/4) pure Python, so an unbounded
+        ``T`` is a DoS vector (a 100k series hangs ~3-4 h). A series longer
+        than this cap raises ``ValueError`` fail-closed BEFORE any O(T²) work.
+        The default is unchanged for every in-range input; pass a larger
+        value only if you knowingly accept the quadratic cost.
 
     Returns
     -------
@@ -176,6 +203,9 @@ def maximal_lyapunov_exponent(
         zero and the Rosenstein divergence rate (1993 §2.2) is undefined.
         The estimator never returns NaN/±Inf and never reports a spurious
         ``λ=0`` for a series that has no divergence to measure.
+        DS-16: also raised (fail-closed, before any O(T²) work) when the input
+        length exceeds ``max_series_length`` — the O(T²) divergence loop is
+        refused rather than allowed to hang as an availability/DoS vector.
     """
 
     def _record(r_squared: float, slope: float, n_fit: int, scaling_ok: bool) -> None:
@@ -197,6 +227,24 @@ def maximal_lyapunov_exponent(
             "MLE is undefined for a non-finite trajectory (likely cause: "
             "NaN/Inf embedded in the source series). Fail closed — clean the "
             "series before estimating λ_max."
+        )
+
+    # DS-16 / INV-LE1 (fail-closed, availability): refuse an over-long series
+    # BEFORE the O(T²) pure-Python divergence loop runs. The nearest-neighbor
+    # divergence tracker is ≈O(T²/4); an unbounded T is a DoS vector (a 100k
+    # series hangs ~3-4 h). The prior guards caught degeneracy/shortness/
+    # non-finiteness but never length. Fail closed with a clear message rather
+    # than silently downsampling or changing the algorithm. This branch fires
+    # in << 1 s (no divergence work is done) for any over-cap input.
+    cap = _MAX_SERIES_LENGTH if max_series_length is None else int(max_series_length)
+    if cap <= 0:
+        raise ValueError(f"INV-LE1 violated: max_series_length must be positive, got {cap}.")
+    if x.size > cap:
+        raise ValueError(
+            f"INV-LE: series length {x.size} exceeds max {cap} — refuse to "
+            "avoid O(n^2) DoS in the Rosenstein divergence loop. Downsample the "
+            "series, pass a smaller max_divergence_steps, or raise "
+            "max_series_length only if you knowingly accept the O(n^2) cost."
         )
 
     # INV-LE1 (fail-closed): a series too short to delay-embed (e.g. a two-point

@@ -132,7 +132,14 @@ def kelly_shrink(
         "CAUTION": 0.5,
         "EMERGENT": 1.0,
     }
-    lambda_factor = lambda_map.get(ews_level, 0.5)
+    # Fail-closed: an unrecognized / None / empty / wrong-case EWS regime is
+    # treated as maximally dangerous → size to zero, NOT half. A default of 0.5
+    # here was fail-OPEN: a corrupted, new, or MORE-SEVERE early-warning state
+    # (e.g. "UNKNOWN", "CATASTROPHE", wrong-case "kill", "", None) would launder
+    # a non-flat HALF position past risk sizing. Exact-match contract only — we
+    # do NOT case-fold safety-critical keys. INV-KELLY2: applied fraction ≤ cap;
+    # unknown regime yields the safe floor.
+    lambda_factor = lambda_map.get(ews_level, 0.0)
 
     # Apply shrinkage and cap
     f = lambda_factor * min(f_max, max(0.0, f_raw))

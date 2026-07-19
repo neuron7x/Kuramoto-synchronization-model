@@ -194,3 +194,100 @@ def test_repo_real_data_manifests_are_flagged_and_red() -> None:
 @pytest.mark.parametrize("token", ["", "unknown", "unlicensed", "none", "tbd", "public_no_license"])
 def test_unlicensed_token_vocabulary(token: str) -> None:
     assert token in GATE.UNLICENSED_TOKENS
+
+
+# --------------------------------------------------------------------------- #
+# DS-10 — evidence-class provenance consistency.
+# Relabeling repository-generated / synthetic data as real-world FACT/MEASURED
+# is a provable lie contradicting the manifest's own provenance fields.
+# --------------------------------------------------------------------------- #
+def _real_world_manifest(root: Path, rel: str = "data/fix/real.csv") -> dict:
+    """A genuinely real-world (MEASURED) manifest with a granted license -> GREEN."""
+    payload = b"ts,price\n1,100.0\n2,101.0\n"
+    sha, nbytes = _write_dataset_file(root, rel, payload)
+    files = [{"path": rel, "checksum_sha256": sha, "bytes": nbytes}]
+    return {
+        "manifest_version": "dataset_manifest.v1",
+        "id": "real-fixture-v1",
+        "source": {
+            "vendor": "SomeExchange",
+            "origin": "exchange_public",
+            "uri": "https://example.com/depth",
+            "retrieval_method": "public REST capture",
+        },
+        "retrieval_time": "2026-06-20T00:00:00Z",
+        "query": "EXCHANGE_DEPTH symbol=BTCUSDT limit=10",
+        "license": "MIT",
+        "license_verified": True,
+        "checksum": {"algorithm": "sha256", "value": GATE.dataset_digest(files)},
+        "bytes": nbytes,
+        "schema": {"format": "csv", "columns": ["ts", "price"], "description": "real fixture"},
+        "coverage": {"rows": 2, "start": None, "end": None, "description": "2 rows"},
+        "revision_status": "FROZEN",
+        "access_restrictions": "none",
+        "evidence_class": "MEASURED",
+        "files": files,
+    }
+
+
+def test_ds10_simulation_relabeled_fact_is_red(tmp_path: Path) -> None:
+    """SIMULATION->FACT inversion on a synthetic-origin manifest -> RED."""
+    manifest = _valid_manifest(tmp_path)  # synthetic markers (repository_generated, etc.)
+    manifest["evidence_class"] = "FACT"
+    assert _run(tmp_path, manifest) == 1
+
+
+def test_ds10_simulation_relabeled_measured_is_red(tmp_path: Path) -> None:
+    """SIMULATION->MEASURED inversion on a synthetic-origin manifest -> RED."""
+    manifest = _valid_manifest(tmp_path)
+    manifest["evidence_class"] = "MEASURED"
+    assert _run(tmp_path, manifest) == 1
+
+
+def test_ds10_synthetic_retrieval_time_marker_alone_trips_inversion(tmp_path: Path) -> None:
+    """Even if origin is scrubbed, the SYNTHETIC_GENERATED retrieval_time betrays it."""
+    manifest = _valid_manifest(tmp_path)
+    manifest["source"]["origin"] = "exchange_public"  # try to hide the origin
+    manifest["query"] = "totally legit real capture"  # scrub the query marker
+    manifest["evidence_class"] = "FACT"
+    # retrieval_time is still SYNTHETIC_GENERATED -> still caught.
+    assert _run(tmp_path, manifest) == 1
+
+
+def test_ds10_generator_query_marker_alone_trips_inversion(tmp_path: Path) -> None:
+    """A generator-script invocation left in `query` betrays a FACT claim."""
+    manifest = _valid_manifest(tmp_path)
+    manifest["source"]["origin"] = "exchange_public"
+    manifest["retrieval_time"] = "2026-06-20T00:00:00Z"
+    manifest["query"] = "python scripts/generate_sample_ohlcv.py --seed 42"
+    manifest["evidence_class"] = "FACT"
+    assert _run(tmp_path, manifest) == 1
+
+
+def test_ds10_legitimate_simulation_still_green(tmp_path: Path) -> None:
+    """A correctly-labeled SIMULATION with synthetic markers stays GREEN."""
+    manifest = _valid_manifest(tmp_path)  # evidence_class already SIMULATION
+    assert _run(tmp_path, manifest) == 0
+
+
+def test_ds10_legitimate_real_world_measured_still_green(tmp_path: Path) -> None:
+    """A genuinely real-world MEASURED manifest (no synthetic markers) stays GREEN."""
+    manifest = _real_world_manifest(tmp_path)
+    assert _run(tmp_path, manifest) == 0
+
+
+def test_ds10_marker_helper_detects_all_three_signals() -> None:
+    """Unit: synthetic_origin_markers surfaces origin, retrieval_time, and query."""
+    doc = {
+        "source": {"origin": "repository_generated"},
+        "retrieval_time": "SYNTHETIC_GENERATED",
+        "query": "python scripts/generate_sample_ohlcv.py --seed 42",
+    }
+    markers = GATE.synthetic_origin_markers(doc)
+    assert len(markers) == 3
+    doc_clean = {
+        "source": {"origin": "exchange_public"},
+        "retrieval_time": "2026-06-20T00:00:00Z",
+        "query": "EXCHANGE_DEPTH symbol=BTCUSDT",
+    }
+    assert GATE.synthetic_origin_markers(doc_clean) == []

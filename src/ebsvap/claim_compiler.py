@@ -15,6 +15,27 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+try:  # normal package import (tests, `import src.ebsvap...`)
+    from ._text_normalize import normalize_for_matching
+except ImportError:  # standalone file load (CI runner uses spec_from_file_location)
+    import importlib.util as _ilu
+    from pathlib import Path as _Path
+
+    _spec = _ilu.spec_from_file_location(
+        "ebsvap_text_normalize", _Path(__file__).with_name("_text_normalize.py")
+    )
+    assert _spec is not None and _spec.loader is not None
+    _mod = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
+    normalize_for_matching = _mod.normalize_for_matching
+
+# Compound claims recurse through evidence["conjuncts"]. Without a bound, a
+# deeply nested (adversarial or accidental) conjunct chain overflows the Python
+# stack -> uncaught RecursionError (a crash, i.e. fail-OPEN availability hole).
+# Bound the depth and REJECT past it, fail-closed. 64 is far beyond any
+# legitimate compound claim yet well under the interpreter recursion limit.
+MAX_CONJUNCT_DEPTH = 64
+
 # Forbidden strength words matched by morphological STEM, not raw substring, so
 # ordinary inflection ("proves"/"proved", "generalises", "validate") cannot evade
 # the guard. Word-boundary anchored to avoid false hits inside unrelated words
@@ -77,7 +98,11 @@ def _contract(c: Claim) -> tuple[bool, str]:
 
 
 def _word_check(c: Claim) -> tuple[bool, str]:
-    low = c.text.lower()
+    # Normalize BEFORE matching so homoglyph / zero-width / control-char evasions
+    # ("prоven" with Cyrillic о, "pro​ven", "pro\x00ven") collapse to the
+    # canonical ASCII token the guard is written against. Fail-closed: exposing a
+    # hidden strength word only demands more evidence, it never admits.
+    low = normalize_for_matching(c.text).lower()
     e = c.evidence
     for pattern, req in FORBIDDEN_PATTERNS:
         if pattern.search(low):
@@ -104,11 +129,51 @@ def _word_check(c: Claim) -> tuple[bool, str]:
     return True, "wording within evidence"
 
 
-def compile_claim(c: Claim) -> dict:
+def compile_claim(c: Claim, _depth: int = 0) -> dict:
+    # Shape guards — malformed certificates must REJECT with a reason, never
+    # crash with AttributeError/TypeError (a crash is fail-OPEN: no verdict).
+    if not isinstance(c, Claim):
+        return {
+            "claim_id": None,
+            "status": "REJECT",
+            "reason": "claim is not a Claim instance (fail-closed)",
+        }
+    if not isinstance(c.text, str):
+        return {
+            "claim_id": c.claim_id,
+            "status": "REJECT",
+            "reason": "claim text must be a string (fail-closed)",
+        }
+    if not isinstance(c.evidence, dict):
+        return {
+            "claim_id": c.claim_id,
+            "status": "REJECT",
+            "reason": "evidence must be a mapping (fail-closed)",
+        }
+
     # compound: every conjunct must independently pass
-    if c.evidence.get("conjuncts"):
-        for sub in c.evidence["conjuncts"]:
-            r = compile_claim(sub)
+    conjuncts = c.evidence.get("conjuncts")
+    if conjuncts:
+        if _depth >= MAX_CONJUNCT_DEPTH:
+            return {
+                "claim_id": c.claim_id,
+                "status": "REJECT",
+                "reason": "conjunct nesting exceeds max depth (fail-closed)",
+            }
+        if not isinstance(conjuncts, (list, tuple)):
+            return {
+                "claim_id": c.claim_id,
+                "status": "REJECT",
+                "reason": "conjuncts must be a list of Claim objects (fail-closed)",
+            }
+        for sub in conjuncts:
+            if not isinstance(sub, Claim):
+                return {
+                    "claim_id": c.claim_id,
+                    "status": "REJECT",
+                    "reason": "conjunct is not a Claim instance (fail-closed)",
+                }
+            r = compile_claim(sub, _depth + 1)
             if r["status"] == "REJECT":
                 return {
                     "claim_id": c.claim_id,

@@ -40,10 +40,23 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
-import yaml
+try:
+    import yaml
+except ModuleNotFoundError as exc:  # DS-18: fail cleanly, never raw traceback
+    print(json.dumps({"status": "ERROR", "error": f"missing dependency: {exc.name}"}))
+    sys.exit(2)
+
+# Confusable/zero-width normalization so ASCII claim patterns cannot be evaded
+# by homoglyphs, ZWSP or NUL. Run as a script, scripts/ci is on sys.path[0].
+try:
+    from _text_normalize import normalize_for_matching
+except ImportError:  # pragma: no cover - import path fallback
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from _text_normalize import normalize_for_matching
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE_FILE = ROOT / "governance/project_state.yaml"
@@ -59,10 +72,25 @@ PHYSICS_SCORE_TOKEN = re.compile(
     r"physics[\s_\-]?score|physical\s+rank|\bS[_\s]?total\b|88[\s\-–]?92|target[\s_\-]?interval",
     re.IGNORECASE,
 )
-# Negation cues that turn a validation word into a DISCLAIMER rather than a claim.
-NEGATION = re.compile(
-    r"\b(not|never|no|isn'?t|aren'?t|without|rather than|instead of|non-)\b|"
-    r"\bnot\s+(a|an|scientific)\b",
+# Negation cue that turns a validation word into a DISCLAIMER rather than a
+# claim. DS-03: the cue only disarms when it DIRECTLY negates the validation
+# token -- i.e. it sits immediately before the word (allowing a couple of light
+# fillers such as "is"/"scientifically"), NOT merely anywhere on the line. This
+# regex is anchored to the END of the text preceding a validation match, so
+# "physics score 90 is not validated" clears while "... is validated, not
+# overfit" / "... validated for non-linear regimes" / "... validated; no
+# caveats" stay FLAGGED (the negation there does not attach to "validated").
+# DS-03 (round 2): the disarming window must reject AFFIRMING intensifiers.
+# "not merely/only/just/simply/solely validated" is a validation CLAIM, not a
+# disclaimer — an intensifier flips the negation back to affirmation, so it must
+# NOT disarm. Each filler word is guarded by a negative lookahead; a genuine
+# multi-word negation ("has not been fully validated") still disarms because its
+# fillers are not intensifiers.
+_AFFIRMING_INTENSIFIER = r"(?:only|merely|just|simply|solely|alone|purely)"
+NEGATION_BEFORE = re.compile(
+    r"\b(?:not|never|no|without|isn'?t|aren'?t|non)\b"
+    r"(?:[\s\-]+(?!" + _AFFIRMING_INTENSIFIER + r"\b)\w+)*"
+    r"[\s\-]*$",
     re.IGNORECASE,
 )
 # Relabel markers the methodology doc MUST carry.
@@ -88,6 +116,25 @@ def load_state(path: Path = STATE_FILE) -> dict[str, Any]:
     return raw
 
 
+# DS-04: the SSOT ships the validation claim as past-tense only
+# (``\bvalidated\b``), so a present-tense hype phrasing -- "the physics score
+# validates the market model" -- slipped through as GREEN. Broaden the
+# *validation* stem to the full set of CLAIM verb inflections
+# (validate/validates/validating/validated) while reusing every other
+# forbidden-claim pattern verbatim. The bare noun "validation" is deliberately
+# NOT included: it is the term the relabel doc must be free to *mention* when
+# describing the forbidden pattern (use/mention), so folding it in would break a
+# benign positive control without catching a distinct hype claim.
+_VALIDATED_STEM = r"\bvalidat(?:e|es|ed|ing)\b"
+
+
+def _stem_pattern(entry: dict[str, Any]) -> str:
+    pattern = entry["pattern"]
+    if entry.get("claim") == "validated" or pattern == r"\bvalidated\b":
+        return _VALIDATED_STEM
+    return pattern
+
+
 def validation_words(state: dict[str, Any]) -> list[dict[str, Any]]:
     """Forbidden-claim entries that require MEASURED or FACT.
 
@@ -102,7 +149,7 @@ def validation_words(state: dict[str, Any]) -> list[dict[str, Any]]:
             out.append(
                 {
                     "claim": entry["claim"],
-                    "regex": re.compile(entry["pattern"], re.IGNORECASE),
+                    "regex": re.compile(_stem_pattern(entry), re.IGNORECASE),
                     "requires": requires,
                 }
             )
@@ -119,14 +166,21 @@ def scan_text(
 ) -> dict[str, Any]:
     """Flag lines that present a physics-score token AS validation."""
     violations: list[dict[str, Any]] = []
-    for lineno, line in enumerate(text.splitlines(), start=1):
+    for lineno, raw_line in enumerate(text.splitlines(), start=1):
+        # Fold homoglyphs / strip zero-width+control chars before matching so an
+        # evasive surface cannot dodge the ASCII patterns (parallels DS-02).
+        line = normalize_for_matching(raw_line)
         if not PHYSICS_SCORE_TOKEN.search(line):
             continue
-        if NEGATION.search(line):
-            continue  # a disclaimer, not a claim
         for w in words:
-            if not w["regex"].search(line):
+            match = w["regex"].search(line)
+            if match is None:
                 continue
+            # DS-03: a negation disarms this word ONLY when it directly precedes
+            # the validation token (a genuine "... is not validated"), not when a
+            # negation word merely co-occurs elsewhere on the line.
+            if NEGATION_BEFORE.search(line[: match.start()]):
+                continue  # a disclaimer, not a claim
             # declared class clears the word only if the firewall permits it
             if declared_class and declared_class in w["requires"]:
                 continue
@@ -135,7 +189,7 @@ def scan_text(
                     "source": source,
                     "line": lineno,
                     "claim_word": w["claim"],
-                    "text": line.strip()[:200],
+                    "text": raw_line.strip()[:200],
                 }
             )
     return {

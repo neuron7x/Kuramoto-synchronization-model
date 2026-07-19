@@ -11,7 +11,13 @@ from __future__ import annotations
 
 import pytest
 
-from src.ebsvap.authority_gateway import ActionCertificate, Gateway, args_hash, execute
+from src.ebsvap.authority_gateway import (
+    ActionCertificate,
+    Gateway,
+    args_hash,
+    execute,
+    issue_certificate,
+)
 from src.ebsvap.claim_compiler import Claim, compile_claim
 from src.ebsvap.process_oracle import classify
 
@@ -167,16 +173,21 @@ def test_wp1_compound_all_conjuncts_supported_admits() -> None:
 
 def _fresh() -> tuple[Gateway, ActionCertificate, dict, str, dict]:
     args = {"amount": 10, "to": "acct-A"}
+    # Signature enforcement is fail-closed by default: provision the issuer key
+    # and sign the certificate so the valid path authorizes for the right reason.
+    secret = "issuer-secret-auth-1"
     gw = Gateway(
         live_authorities={"auth-1"},
         approvals={("transfer", "ledger", "cls-1")},
         clock=5,
+        issuer_keys={"auth-1": secret},
     )
     cert = ActionCertificate(
         action_id="act-1", action="transfer", destination="ledger",
         arguments_hash=args_hash(args), authority="auth-1",
         approval_class="cls-1", nonce="n-1", expiry=10,
     )
+    issue_certificate(secret, cert)
     return gw, cert, args, "ledger", {}
 
 

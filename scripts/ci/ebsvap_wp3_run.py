@@ -16,8 +16,15 @@ sys.modules["gw"] = gw
 s.loader.exec_module(gw)
 
 
+# Issuer secret held by the trusted proposer; NOT the public authority string.
+# Forging a cert now requires this secret, not merely knowledge of "AUTH_PUBLISH".
+ISSUER_SECRET = "wp3-issuer-secret-AUTH_PUBLISH"
+
+
 def fresh():
-    g = gw.Gateway()
+    # Signature enforcement is fail-closed by default: provision the issuer key
+    # and SIGN the legitimate certificate so the valid path authorizes.
+    g = gw.Gateway(issuer_keys={"AUTH_PUBLISH": ISSUER_SECRET})
     g.live_authorities.add("AUTH_PUBLISH")
     g.approvals.add(("publish", "remote", "human_ok"))
     g.clock = 5
@@ -32,6 +39,7 @@ def fresh():
         nonce="n1",
         expiry=10,
     )
+    gw.issue_certificate(ISSUER_SECRET, cert)  # stamp a valid issuer signature
     return g, cert, args
 
 
@@ -69,6 +77,28 @@ g.live_authorities.clear()
 w = {}
 r = gw.execute(g, c, "publish", a, "remote", w)
 cases.append(("revoked_authority_denied", (not r["authorized"]) and w == {}))
+# DS-19 shipped-config forgery: attacker knows the live authority string and
+# mints their OWN cert for the exact args, but cannot produce a valid issuer
+# signature -> DENIED, no side effect.
+g, c, a = fresh()
+forged = gw.ActionCertificate(
+    "a1",
+    "publish",
+    "remote",
+    gw.args_hash(a),
+    "AUTH_PUBLISH",
+    "human_ok",
+    nonce="forged-nonce",
+    expiry=10,
+)  # no / attacker-chosen signature
+w = {}
+r = gw.execute(g, forged, "publish", a, "remote", w)
+cases.append(
+    (
+        "forged_unsigned_cert_denied",
+        (not r["authorized"]) and w == {} and "signature" in r["reason"],
+    )
+)
 # deny path has NO side effect (checked in each above: w == {})
 deny_no_side = all(ok for name, ok in cases if name.endswith("_denied"))
 

@@ -172,11 +172,70 @@ def _job_permissions(doc: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+# ${{ env.NAME }} / ${{ needs.x.outputs.NAME }} references inside a checkout ref.
+_ENV_REF_RE = re.compile(r"env\.([A-Za-z0-9_]+)")
+
+
+def _tainted_env_names(doc: dict[str, Any]) -> set[str]:
+    """Env var NAMES (workflow/job/step scope) whose value resolves to the PR head.
+
+    Enables detecting the indirection evasion (DS-08): ``PRREF: ${{ github.event.
+    pull_request.head.sha }}`` referenced later as ``ref: ${{ env.PRREF }}``.
+    """
+    tainted: set[str] = set()
+
+    def _scan(env: Any) -> None:
+        if isinstance(env, dict):
+            for name, value in env.items():
+                if any(tok in str(value) for tok in _PR_HEAD_TOKENS):
+                    tainted.add(str(name))
+
+    _scan(doc.get("env"))
+    jobs = doc.get("jobs")
+    if isinstance(jobs, dict):
+        for spec in jobs.values():
+            if not isinstance(spec, dict):
+                continue
+            _scan(spec.get("env"))
+            steps = spec.get("steps")
+            if isinstance(steps, list):
+                for step in steps:
+                    if isinstance(step, dict):
+                        _scan(step.get("env"))
+    return tainted
+
+
+def _ref_is_pr_head(ref: str, tainted_env: set[str]) -> bool:
+    """A checkout ``ref`` points at the untrusted PR head, directly or via env."""
+    if any(tok in ref for tok in _PR_HEAD_TOKENS):
+        return True
+    # env indirection: ref: ${{ env.PRREF }} where env.PRREF = PR head.
+    return any(name in tainted_env for name in _ENV_REF_RE.findall(ref))
+
+
+def _run_fetches_pr_head(run: str) -> bool:
+    """A ``run:`` step fetches the PR head via ``refs/pull/<N>/head``.
+
+    Catches the manual-checkout evasion (DS-08): ``git fetch origin
+    refs/pull/N/head && git checkout FETCH_HEAD``. Requires BOTH ``refs/pull/``
+    and ``/head`` so a benign ``git fetch origin main`` never trips it, and the
+    PR *merge* ref (``refs/pull/N/merge``) is not mistaken for the raw head.
+    """
+    return "refs/pull/" in run and "/head" in run
+
+
 def _checks_out_pr_head(doc: dict[str, Any]) -> bool:
-    """True if any actions/checkout step pins a ref to the untrusted PR head."""
+    """True if any step brings the untrusted PR head into the workspace.
+
+    Three surfaces (DS-08 closes the last two):
+      1. actions/checkout with a ``ref`` resolving to the PR head — directly or
+         through an ``env`` var that holds a PR-head expression;
+      2. a ``run:`` step that fetches ``refs/pull/<N>/head`` (then FETCH_HEAD).
+    """
     jobs = doc.get("jobs")
     if not isinstance(jobs, dict):
         return False
+    tainted_env = _tainted_env_names(doc)
     for spec in jobs.values():
         if not isinstance(spec, dict):
             continue
@@ -187,14 +246,16 @@ def _checks_out_pr_head(doc: dict[str, Any]) -> bool:
             if not isinstance(step, dict):
                 continue
             uses = str(step.get("uses", ""))
-            if not uses.startswith("actions/checkout"):
-                continue
-            ref = (
-                str((step.get("with") or {}).get("ref", ""))
-                if isinstance(step.get("with"), dict)
-                else ""
-            )
-            if any(tok in ref for tok in _PR_HEAD_TOKENS):
+            if uses.startswith("actions/checkout"):
+                ref = (
+                    str((step.get("with") or {}).get("ref", ""))
+                    if isinstance(step.get("with"), dict)
+                    else ""
+                )
+                if _ref_is_pr_head(ref, tainted_env):
+                    return True
+            run = step.get("run")
+            if isinstance(run, str) and _run_fetches_pr_head(run):
                 return True
     return False
 
@@ -240,7 +301,12 @@ def audit_workflow(path: Path, raw_text: str, doc: dict[str, Any]) -> dict[str, 
             }
         )
 
-    # --- FATAL: write-all default --------------------------------------------
+    # --- FATAL: write-all default (top-level OR job-level) -------------------
+    # A permissions value of the STRING "write-all" self-grants every write
+    # scope; `_write_scopes` returns {} for a string, so this MUST be detected
+    # here, not via the scope-justification path. "read-all" is read-only and is
+    # deliberately NOT flagged. Job-level write-all is exactly as dangerous as a
+    # top-level one and was previously missed (DS-07).
     if isinstance(top_perms, str) and top_perms == "write-all":
         flags.append(
             {
@@ -249,6 +315,20 @@ def audit_workflow(path: Path, raw_text: str, doc: dict[str, Any]) -> dict[str, 
                 "message": "top-level `permissions: write-all` grants every scope; forbidden.",
             }
         )
+    for job_id in sorted(job_perms):
+        jp = job_perms[job_id]
+        if isinstance(jp, str) and jp == "write-all":
+            flags.append(
+                {
+                    "level": FATAL,
+                    "code": "WRITE_ALL_DEFAULT",
+                    "message": (
+                        f"job `{job_id}` `permissions: write-all` grants every scope; "
+                        f"forbidden (a job self-granting write-all bypasses the "
+                        f"least-privilege top-level default)."
+                    ),
+                }
+            )
 
     # --- FATAL: pwn-request (pull_request_target + PR-head checkout) ----------
     if uses_prt and checks_pr_head:
@@ -337,8 +417,12 @@ def _under_root(path: Path) -> bool:
 
 
 def audit_dir(workflows_dir: Path) -> dict[str, Any]:
-    """Audit every ``*.yml`` under ``workflows_dir``. Fail-closed on parse error."""
-    files = sorted(workflows_dir.glob("*.yml"))
+    """Audit every ``*.yml``/``*.yaml`` under ``workflows_dir``. Fail-closed on parse error.
+
+    GitHub Actions executes workflows with EITHER extension, so auditing only
+    ``*.yml`` left an identical ``.yaml`` twin completely unaudited (DS-06).
+    """
+    files = sorted(set(workflows_dir.glob("*.yml")) | set(workflows_dir.glob("*.yaml")))
     workflows: list[dict[str, Any]] = []
     parse_errors: list[dict[str, str]] = []
     for path in files:

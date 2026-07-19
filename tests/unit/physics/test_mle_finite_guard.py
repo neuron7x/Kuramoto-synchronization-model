@@ -28,13 +28,14 @@ corrected contract:
 from __future__ import annotations
 
 import math
+import time
 
 import numpy as np
 import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-from core.physics.lyapunov_exponent import maximal_lyapunov_exponent
+from core.physics.lyapunov_exponent import _MAX_SERIES_LENGTH, maximal_lyapunov_exponent
 
 # ---------------------------------------------------------------------------
 # INV-LE2 qualitative anchors — the guard must preserve correct dynamics
@@ -296,3 +297,71 @@ def test_kdtree_nearest_neighbor_is_exact_vs_bruteforce() -> None:
         kd.append(j)
 
     assert kd == bf, "k-d tree NN selection must match brute-force exactly"
+
+
+# ---------------------------------------------------------------------------
+# DS-16 availability guard — over-long series is REFUSED fast, not hung
+# ---------------------------------------------------------------------------
+
+
+def test_ds16_over_length_series_fails_closed_fast() -> None:
+    """DS-16 repro: a series one sample over the cap must RAISE in << 1 s.
+
+    The destroyer finding was that ``maximal_lyapunov_exponent`` runs an
+    O(N²/4) pure-Python divergence loop with no length cap, so a 100k-sample
+    series hangs ~3–4 h (availability/DoS). The guard must refuse BEFORE any
+    divergence work. We size the series just over the default cap (which would
+    itself be a multi-minute run if it were allowed to proceed) and assert the
+    raise returns effectively instantly.
+    """
+    over = np.zeros(_MAX_SERIES_LENGTH + 1, dtype=np.float64)
+    over[::3] = 1.0  # non-degenerate content so ONLY the length guard can fire
+    t0 = time.perf_counter()
+    with pytest.raises(ValueError, match="exceeds max"):
+        maximal_lyapunov_exponent(over, dim=3, tau=1)
+    elapsed = time.perf_counter() - t0
+    assert elapsed < 1.0, (
+        f"DS-16 VIOLATED: over-length refusal took {elapsed:.3f}s ≥ 1s — the "
+        "length guard must fire before the O(N²) divergence loop, not after."
+    )
+
+
+def test_ds16_custom_cap_refuses_and_default_unchanged() -> None:
+    """DS-16: an explicit ``max_series_length`` refuses above the custom cap,
+    while a series inside the custom cap (and inside the default) still runs.
+    """
+    rng = np.random.default_rng(seed=7)
+    series = rng.normal(0.0, 1.0, size=300)
+    # 300 > custom cap 100 ⇒ refuse under the tightened cap …
+    with pytest.raises(ValueError, match="exceeds max 100"):
+        maximal_lyapunov_exponent(series, dim=3, tau=1, max_series_length=100)
+    # … but the SAME series is well inside the default cap and computes fine.
+    mle = maximal_lyapunov_exponent(series, dim=3, tau=1)
+    assert math.isfinite(mle)
+    # A non-positive custom cap is itself a contract violation (fail-closed).
+    with pytest.raises(ValueError, match="max_series_length must be positive"):
+        maximal_lyapunov_exponent(series, dim=3, tau=1, max_series_length=0)
+
+
+def test_ds16_in_range_series_returns_prefix_value_bit_for_bit() -> None:
+    """DS-16 non-vacuous negative: an in-range series returns the SAME MLE as
+    before the guard existed — bit-for-bit against a pre-fix computed value.
+
+    The guard is a top-of-function refusal branch; it must NOT touch the math
+    for any legitimate in-range input. Reference computed on the unmodified
+    estimator: logistic map (r=4, x0=0.1, n=800), dim=2, tau=1,
+    max_divergence_steps=20 ⇒ λ ≈ ln 2. Any drift here means the guard
+    perturbed a valid computation.
+    """
+    n = 800
+    x = np.empty(n, dtype=np.float64)
+    x[0] = 0.1
+    for i in range(1, n):
+        x[i] = 4.0 * x[i - 1] * (1.0 - x[i - 1])
+    assert x.size <= _MAX_SERIES_LENGTH  # fixture is genuinely in-range
+    mle = maximal_lyapunov_exponent(x, dim=2, tau=1, max_divergence_steps=20)
+    PREFIX_REFERENCE = 0.6941559179641292
+    assert mle == PREFIX_REFERENCE, (
+        f"DS-16 VIOLATED: in-range MLE={mle!r} != pre-fix {PREFIX_REFERENCE!r}. "
+        "The length guard must preserve every in-range result bit-for-bit."
+    )

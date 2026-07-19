@@ -197,9 +197,9 @@ def lyapunov_spectrum(
     ValueError
         On any input that violates a contract: non-positive ``dt``,
         non-positive ``n_steps``, ``qr_every`` not dividing ``n_steps``,
-        rank-deficient initial frame, ``x0`` not 1-D, ``n_exp >
-        x0.size``. Fail-closed (INV-LE1, INV-HPC2 spirit) — no silent
-        repair.
+        rank-deficient initial frame, ``x0`` not 1-D, non-finite ``x0``
+        (DS-13: NaN/±Inf seed), ``n_exp > x0.size``. Fail-closed
+        (INV-LE1, INV-HPC2 spirit) — no silent repair.
     FloatingPointError
         INV-LY4. If at any reorthonormalisation step the tangent frame
         loses orthonormality (``max|QᵀQ − I| > _ORTHO_TOL``) or a
@@ -230,6 +230,14 @@ def lyapunov_spectrum(
     x0 = jnp.asarray(x0)
     if x0.ndim != 1:
         raise ValueError(f"INV-LY3: x0 must be 1-D, got shape {x0.shape}")
+    # DS-13 / INV-LY3 (fail-closed): a non-finite x0 seeds the variational flow
+    # with NaN/±Inf. Only ``final_state`` visibly carries the NaN downstream —
+    # the log|R_kk| accumulation and QR conditioning telemetry can still reduce
+    # to a plausible FINITE spectrum, so the contract "every contract violation
+    # → ValueError" was silently fail-OPEN on non-finite x0. Reject at the
+    # boundary rather than emit a finite-looking spectrum from a poisoned seed.
+    if not bool(jnp.isfinite(x0).all()):
+        raise ValueError(f"INV-LY3: x0 must be all-finite, got non-finite entries {np.asarray(x0)}")
     n: int = int(x0.shape[0])
     n_exp_eff: int = n if n_exp is None else int(n_exp)
     if n_exp_eff <= 0 or n_exp_eff > n:

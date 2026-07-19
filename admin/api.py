@@ -69,7 +69,13 @@ def verify_token(
             detail="Admin API token not configured",
         )
 
-    if not hmac.compare_digest(credentials.credentials, expected_token):
+    # Compare as bytes: hmac.compare_digest over two str operands raises
+    # TypeError on any non-ASCII character, which would surface as an unhandled
+    # HTTP 500 (500-spam DoS). bytes-vs-bytes is total — it returns False for a
+    # mismatch instead of crashing — while preserving exact auth semantics.
+    if not hmac.compare_digest(
+        credentials.credentials.encode("utf-8"), expected_token.encode("utf-8")
+    ):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid authentication credentials",
