@@ -523,20 +523,20 @@
       "validity_domain": "DRAFT — witness deferred until the curvature-flow solver lands (architecture doc §2 P3). Discrete graph domain only; no Ricci-flow theorem claim beyond it (§5)."
     },
     {
-      "falsifier": "An observation violating 'dF/dt ≤ 0  where  F = Σ_e κ_e² · w_e' beyond the declared tolerance ('F(t+1) ≤ F(t) · (1 + 1e-9) — numerical slack only') in the validity domain 'closed graph, no external rewiring during the flow step'.",
+      "falsifier": "An observation violating 'dF/dt ≤ 0  where  F = Σ_e κ_e² · w_e' beyond the declared tolerance ('F(t+1) ≤ F(t) · (1 + 1e-9) — numerical slack only') in the validity domain 'closed graph, no external rewiring during the flow step, and positive Ricci curvature on active edges. Negative-curvature rewiring is an out-of-domain energy-injection regime and must be rejected by the executable witness, not counted as a valid monotonicity case.'.",
       "formula": "dF/dt ≤ 0  where  F = Σ_e κ_e² · w_e",
       "law_id": "ricci.flow_monotonicity",
       "ledger_reason": "",
       "module": "ricci",
       "severity": "block",
-      "source": "Perelman 2002; Ni–Lin–Luo 2019",
+      "source": "Perelman 2002; Ni–Lin–Luo 2019; core/kuramoto/ricci_flow.py::discrete_ricci_flow_step",
       "status": "COVERED",
       "test_witnesses": [
         "tests/physics_contracts/test_ricci_geometry_witnesses.py::test_ricci_flow_F_functional_is_non_increasing"
       ],
       "tolerance": "F(t+1) ≤ F(t) · (1 + 1e-9) — numerical slack only",
       "tolerance_derivation": "Tolerance derived from the law formula 'dF/dt ≤ 0  where  F = Σ_e κ_e² · w_e' and the catalog tolerance clause 'F(t+1) ≤ F(t) · (1 + 1e-9) — numerical slack only'.",
-      "validity_domain": "closed graph, no external rewiring during the flow step"
+      "validity_domain": "closed graph, no external rewiring during the flow step, and positive Ricci curvature on active edges. Negative-curvature rewiring is an out-of-domain energy-injection regime and must be rejected by the executable witness, not counted as a valid monotonicity case."
     },
     {
       "falsifier": "An observation violating 'Σ_{x∈V} K(x) = χ(G);  K(x) = Σ_k (−1)^k V_k(x)/(k+1);  χ(G) = Σ_k (−1)^k v_k  ⇒  residual = Σ_x K(x) − χ(G) = 0 exactly (over ℚ)' beyond the declared tolerance ('exact: residual == 0 over the rationals; no floating-point slack admitted (curvature carried as fractions.Fraction)') in the validity domain 'finite simple undirected graph (no self-loops, no multi/directed edges); the clique complex is taken to the graph's clique number. Out-of-domain inputs are refused, not coerced.'.",
@@ -1903,7 +1903,7 @@
       ]
     },
     {
-      "falsifier": "leads_rate < 0.6 OR p_value > 0.05 across OOS crisis episodes",
+      "falsifier": "REFUTED on the pre-registered 2026-04-10 OOS window: the criterion leads_rate < 0.6 OR p_value > 0.05 FIRED (p_value = 0.765 > 0.05). Claim is REJECTED_DO_NOT_PROMOTE; re-promotion requires a new pre-registration and independent OOS evidence.",
       "id": "INV-T2b",
       "priority": "P1",
       "provenance": "UNSPECIFIED",

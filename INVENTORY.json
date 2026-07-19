@@ -174,6 +174,14 @@
       "sha256": "a9952795d295fcde96d21ce3e8a4032687ebfeb8e7933edb7ab7d10bf9e6a00a"
     },
     {
+      "path": "scripts/ci/check_raci.py",
+      "sha256": "8136decb6e3ed9b6102fd54da0f6e8540b0aa11b160712602d813619c7c4c651"
+    },
+    {
+      "path": "scripts/ci/check_release_policy.py",
+      "sha256": "74fdb27731e6a1d3ca49d34e28d28c2b70d2916b05564732a09fa06264718028"
+    },
+    {
       "path": "scripts/ci/check_research_artifact_truth.py",
       "sha256": "98e90c6aa0a2677e968be5efbf7c72fb488bd79f66aeef843ca197f7f9180f42"
     },
@@ -194,8 +202,16 @@
       "sha256": "fe6fbb23ae5812ff5fe086a857e1a6a3e5a8fc4ae62ee62f06c0a684967eeef2"
     },
     {
+      "path": "scripts/ci/check_state_ontology.py",
+      "sha256": "5c4e78b521d46b1244dc689f627f01d4f59ac0c8a800157a9e70c5ee7a12e8fc"
+    },
+    {
       "path": "scripts/ci/check_tombstone_preservation.py",
       "sha256": "cf13aba1ea21c88342178ddad96672043fe5cef5312b71f8cc2018521c3de4e2"
+    },
+    {
+      "path": "scripts/ci/check_waivers.py",
+      "sha256": "942a7ea7f60bb5169e1d1b73d88b0f6a178cde34ff18a6b6bd1383e467bc5789"
     },
     {
       "path": "scripts/ci/check_wheel_contract.py",
@@ -256,6 +272,10 @@
     {
       "path": "scripts/ci/gen_reference_conformance.py",
       "sha256": "f2da38fe408e1830515b70fbb54cfa05b9ee0f9860727cd4ae65deecfd119f06"
+    },
+    {
+      "path": "scripts/ci/gen_status_surfaces.py",
+      "sha256": "c9d6a43e099b3ba65153c841c1f3c6d4ef0e7ed5a360c8a7845b09ab5c42e14a"
     },
     {
       "path": "scripts/ci/generate_manifest.py",

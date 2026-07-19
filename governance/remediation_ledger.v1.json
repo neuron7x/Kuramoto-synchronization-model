@@ -35,13 +35,18 @@
       "class": "CONTROL-GAP",
       "workstream": "GOV",
       "owner": "Project Sponsor",
-      "source_evidence": "governance/REMEDIATION_RACI.yaml; approval records.",
+      "source_evidence": "governance/REMEDIATION_RACI.yaml; approval_records.yaml; check_raci.py; test_raci.py(3)",
       "due_gate": "G1",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "GOV-001"
+      "residual_risk": "closed-wave2",
+      "dependencies": "GOV-001",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "GOV-003",
@@ -72,13 +77,18 @@
       "class": "CONTROL-GAP",
       "workstream": "GOV",
       "owner": "Release Authority / Security Owner",
-      "source_evidence": "governance/waivers/*.yaml; scripts/ci/check_waivers.py; negative tests.",
+      "source_evidence": "governance/waivers/; check_waivers.py; test_waivers.py(8); docs/WAIVER_PROTOCOL.md",
       "due_gate": "G1",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "GOV-003"
+      "residual_risk": "closed-wave2",
+      "dependencies": "GOV-003",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "GOV-005",
@@ -88,13 +98,18 @@
       "class": "KNOWN-DEFECT",
       "workstream": "GOV",
       "owner": "Research Methodologist / Release Authority",
-      "source_evidence": "governance/project_state.yaml; generated status surfaces; claim-boundary tests.",
+      "source_evidence": "governance/project_state.yaml; gen_status_surfaces.py; check_state_ontology.py; test_state_ontology.py(11)",
       "due_gate": "G1",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "GOV-003"
+      "residual_risk": "closed-wave2",
+      "dependencies": "GOV-003",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "GOV-006",
@@ -120,13 +135,18 @@
       "class": "CONTROL-GAP",
       "workstream": "GOV",
       "owner": "Release Authority",
-      "source_evidence": "ci/release_policy.yaml; artifacts/release/stop_record.json.",
+      "source_evidence": "ci/release_policy.yaml; check_release_policy.py; test_release_policy.py(12); stop_record.example.json",
       "due_gate": "G1",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "GOV-003"
+      "residual_risk": "closed-wave2",
+      "dependencies": "GOV-003",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "GOV-008",
@@ -215,13 +235,18 @@
       "class": "KNOWN-DEFECT",
       "workstream": "REL",
       "owner": "Research Software Engineer",
-      "source_evidence": "artifacts/physics_v2/law_witness_index.json; readiness receipt.",
+      "source_evidence": "artifacts/physics_v2/law_witness_index.json; REL-004_readiness_receipt.json; 42 laws/132 inv reconciled",
       "due_gate": "G1",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "REL-003"
+      "residual_risk": "closed-wave2",
+      "dependencies": "REL-003",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "REL-005",
@@ -231,13 +256,18 @@
       "class": "KNOWN-DEFECT",
       "workstream": "REL",
       "owner": "Release Authority",
-      "source_evidence": "signed tag; manifests/research/release_provenance.v2.json; verification transcript.",
+      "source_evidence": "tag geosync-canonical-8080e4b4(ssh-signed); release_provenance.v2.json; release_ref_verification.txt",
       "due_gate": "G1",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "REL-001"
+      "residual_risk": "closed-wave2",
+      "dependencies": "REL-001",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "REL-006",
@@ -1287,13 +1317,18 @@
       "class": "KNOWN-DEFECT",
       "workstream": "SEC",
       "owner": "Security Engineer",
-      "source_evidence": "geosync_workflow_audit.json; workflow diff.",
+      "source_evidence": ".github/geosync_workflow_audit.json(mutable_actions=[]); 215/215 uses SHA-pinned; actionlint clean",
       "due_gate": "G2",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "GOV-001"
+      "residual_risk": "closed-wave2",
+      "dependencies": "GOV-001",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "SEC-002",
@@ -2304,5 +2339,17 @@
       "dependencies": "All P0 tasks"
     }
   ],
-  "closed_count": 5
+  "closed_count": 12,
+  "followups": [
+    {
+      "id": "FUP-001",
+      "ref": "REL-004",
+      "note": "generator string-parses list-valued tests: field -> INV-OA2 shows MISSING though both test files exist; non-blocking (provenance UNSPECIFIED). Fix: normalize field or teach generator."
+    },
+    {
+      "id": "FUP-002",
+      "ref": "SEC-001",
+      "note": "stale version COMMENTS on some pre-existing setup-python pins (# v5 for v6.2.0 SHA in rvg.yml etc); refs immutable SHA, comments only."
+    }
+  ]
 }
