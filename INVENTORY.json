@@ -54,6 +54,14 @@
       "sha256": "c5506dbb167eaa14a97f4f8b96aebc9365d4d54e2cbba9f96aeb6f404a20f5b8"
     },
     {
+      "path": "scripts/ci/check_cff_claims.py",
+      "sha256": "efa445abde07918172a4cba0f8b54ef754166676853bcee0992e8f87cbe763bb"
+    },
+    {
+      "path": "scripts/ci/check_ci_permissions.py",
+      "sha256": "44f3d6c59e0fdec39043d75c0fe3959bb4233eaff42911d9d6defc0327d45d55"
+    },
+    {
       "path": "scripts/ci/check_claim_artifact_graph.py",
       "sha256": "353444b91b90b2018c3c09ace911051597b884851e8677e55ddabec0a9a20b62"
     },
@@ -92,6 +100,10 @@
     {
       "path": "scripts/ci/check_dopamine_claim_promotion.py",
       "sha256": "1c1ead9d89e3e4f89062434388421b798b78f077febbe80216a5133485eaa650"
+    },
+    {
+      "path": "scripts/ci/check_env_preflight.py",
+      "sha256": "ecde167d5fdfbc4cbb5715ffc577da3742a5463d7adec6ec1c2466db5175700b"
     },
     {
       "path": "scripts/ci/check_evidence_class.py",
@@ -190,6 +202,10 @@
       "sha256": "a9952795d295fcde96d21ce3e8a4032687ebfeb8e7933edb7ab7d10bf9e6a00a"
     },
     {
+      "path": "scripts/ci/check_preregistration.py",
+      "sha256": "ef1cc88c44bfdefedb2fd0e48f0f5252b38e012e3d7b3c51a8576ec7d14bea45"
+    },
+    {
       "path": "scripts/ci/check_raci.py",
       "sha256": "8136decb6e3ed9b6102fd54da0f6e8540b0aa11b160712602d813619c7c4c651"
     },
@@ -212,6 +228,10 @@
     {
       "path": "scripts/ci/check_root_manifest.py",
       "sha256": "5123cb4eec9d83cd05e22a9ee6c6ad86ba14cb345b8fea4bd384700bef42d385"
+    },
+    {
+      "path": "scripts/ci/check_secret_boundary.py",
+      "sha256": "81657273770401212aafcab043983ab050b632954019218ac95cdca1f68d914d"
     },
     {
       "path": "scripts/ci/check_skip_ratchet.py",

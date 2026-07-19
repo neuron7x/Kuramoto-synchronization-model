@@ -1,8 +1,8 @@
 # Remediation Ledger (generated)
 
-SSOT. Items 142, closed 17. Follow-ups 2.
+SSOT. Items 142, closed 22. Follow-ups 5.
 
-## Gate G1 — 22 items (13 closed)
+## Gate G1 — 14/22 closed
 | ID | Sev | Stream | Status |
 |---|---|---|---|
 | GOV-001 | crit | GOV | closed |
@@ -21,17 +21,17 @@ SSOT. Items 142, closed 17. Follow-ups 2.
 | REL-006 | crit | REL | closed |
 | REL-007 | high | REL | open |
 | REL-008 | crit | REL | closed |
-| REL-009 | crit | REL | open |
+| REL-009 | crit | REL | closed |
 | REL-010 | high | REL | open |
 | REL-011 | crit | REL | open |
 | REL-012 | high | REL | open |
 | REL-013 | high | REL | open |
 | REL-014 | crit | REL | open |
 
-## Gate G2 — 46 items (1 closed)
+## Gate G2 — 4/46 closed
 | ID | Sev | Stream | Status |
 |---|---|---|---|
-| ENV-001 | crit | ENV | open |
+| ENV-001 | crit | ENV | closed |
 | ENV-002 | crit | ENV | open |
 | ENV-003 | crit | ENV | open |
 | ENV-004 | high | ENV | open |
@@ -48,12 +48,12 @@ SSOT. Items 142, closed 17. Follow-ups 2.
 | SEC-003 | crit | SEC | open |
 | SEC-004 | high | SEC | open |
 | SEC-005 | high | SEC | open |
-| SEC-006 | crit | SEC | open |
+| SEC-006 | crit | SEC | closed |
 | SEC-007 | high | SEC | open |
 | SEC-008 | high | SEC | open |
 | SEC-009 | crit | SEC | open |
 | SEC-010 | high | SEC | open |
-| SEC-011 | crit | SEC | open |
+| SEC-011 | crit | SEC | closed |
 | SEC-012 | high | SEC | open |
 | SEC-013 | high | SEC | open |
 | SEC-014 | high | SEC | open |
@@ -78,7 +78,7 @@ SSOT. Items 142, closed 17. Follow-ups 2.
 | TST-017 | crit | TST | open |
 | TST-018 | high | TST | open |
 
-## Gate G3 — 36 items (1 closed)
+## Gate G3 — 1/36 closed
 | ID | Sev | Stream | Status |
 |---|---|---|---|
 | ARC-001 | crit | ARC | open |
@@ -118,7 +118,7 @@ SSOT. Items 142, closed 17. Follow-ups 2.
 | PKG-007 | medi | PKG | open |
 | PKG-008 | high | PKG | open |
 
-## Gate G4 — 38 items (2 closed)
+## Gate G4 — 3/38 closed
 | ID | Sev | Stream | Status |
 |---|---|---|---|
 | DOC-001 | crit | DOC | open |
@@ -140,7 +140,7 @@ SSOT. Items 142, closed 17. Follow-ups 2.
 | OPS-007 | high | OPS | open |
 | OPS-008 | high | OPS | open |
 | RES-001 | crit | RES | closed |
-| RES-002 | crit | RES | open |
+| RES-002 | crit | RES | closed |
 | RES-003 | crit | RES | open |
 | RES-004 | high | RES | open |
 | RES-005 | crit | RES | open |

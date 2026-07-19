@@ -95,6 +95,17 @@ integrity-gates:
     - python scripts/ci/check_flagship_rq.py
     # doc status marking; no current doc contradicts project_state (DOC-003)
     - python scripts/ci/check_doc_status.py
-    # gate unit tests (manifest scope + governance + wave-3 falsification batteries)
-    - python -m pytest tests/ci/test_manifest_scope.py tests/ci/test_raci.py tests/ci/test_waivers.py tests/ci/test_state_ontology.py tests/ci/test_release_policy.py tests/ci/test_version_ssot.py tests/ci/test_evidence_class.py tests/ci/test_flagship_rq.py tests/ci/test_doc_status.py -q -p no:cacheprovider
+    # CITATION.cff forbidden-claim scan (REL-009)
+    - python scripts/ci/check_cff_claims.py
+    # flagship preregistration digest + sections (RES-002)
+    - python scripts/ci/check_preregistration.py
+    # CI workflow least-privilege permissions (SEC-011)
+    - python scripts/ci/check_ci_permissions.py
+    # NOTE: check_env_preflight (ENV-001), full-tree check_secret_boundary AND
+    # its test_secret_boundary (SEC-006) are NOT run here — the first needs the
+    # full canonical dep set (enforced in the ENV-005 container), the secret
+    # scanner needs gitleaks (absent in this slim image; its self-contained
+    # negative-fixture teeth are proven locally + in the security workflow).
+    # gate unit tests (manifest scope + governance + wave-3/4 falsification batteries)
+    - python -m pytest tests/ci/test_manifest_scope.py tests/ci/test_raci.py tests/ci/test_waivers.py tests/ci/test_state_ontology.py tests/ci/test_release_policy.py tests/ci/test_version_ssot.py tests/ci/test_evidence_class.py tests/ci/test_flagship_rq.py tests/ci/test_doc_status.py tests/ci/test_cff_claims.py tests/ci/test_preregistration.py tests/ci/test_ci_permissions.py -q -p no:cacheprovider
   allow_failure: false
