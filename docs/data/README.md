@@ -268,7 +268,7 @@ WARNING: size mismatch: expected 1234 bytes, got 5678
 
 - [Validation Script](../../scripts/validate_sample_data.py): Implementation details
 - [Sample Data Generation](../templates/sample_data.md): How to generate new samples
-- [Testing Guide](../../TESTING.md): Using samples in tests
+- [Testing Guide](../operations/TESTING.md): Using samples in tests
 - [Data Templates](../templates/): Additional data documentation
 
 ## FAQ

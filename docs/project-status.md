@@ -72,7 +72,7 @@ block the v1.0 release. Values are updated whenever a milestone changes state.
   new findings.
 
 For historical context and detailed documentation guidelines, refer to
-[`DOCUMENTATION_SUMMARY.md`](../DOCUMENTATION_SUMMARY.md) and
+[`DOCUMENTATION_SUMMARY.md`](operations/DOCUMENTATION_SUMMARY.md) and
 [`docs/scenarios.md`](scenarios.md).
 
 ---

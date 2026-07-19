@@ -472,5 +472,5 @@ pytest tests/ --cov=core --cov=backtest --cov=execution
 - [pytest documentation](https://docs.pytest.org/)
 - [Hypothesis documentation](https://hypothesis.readthedocs.io/)
 - [Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html)
-- [GeoSync TESTING.md](../TESTING.md) - Execution instructions
+- [GeoSync TESTING.md](operations/TESTING.md) - Execution instructions
 - [GeoSync TEST_PLAN.md](../tests/TEST_PLAN.md) - Coverage matrix

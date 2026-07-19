@@ -642,7 +642,7 @@ specifications and detailed endpoint documentation.
 
 ## See Also
 
-- [Architecture Documentation](../CORE_ARCHITECTURE_IMPLEMENTATION.md)
-- [Neurodecision Stack](../docs/neurodecision_stack.md)
-- [FHMC Demo Script](../scripts/run_fhmc_demo.py)
-- [GeoSync CLI Reference](../docs/geosync_cli_reference.md)
+- [Architecture Documentation](../ARCHITECTURE.md)
+- [Neurodecision Stack](../neurodecision_stack.md)
+- [FHMC Demo Script](../../scripts/run_fhmc_demo.py)
+- [GeoSync CLI Reference](../geosync_cli_reference.md)

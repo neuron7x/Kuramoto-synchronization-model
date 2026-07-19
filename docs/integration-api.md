@@ -952,7 +952,7 @@ def api_call():
 
 ## Examples
 
-See [examples/integrations/](../examples/integrations/) for complete examples:
+See [examples/integrations/](../examples/) for complete examples:
 - Exchange connectors (Binance, Coinbase, etc.)
 - Data providers (IEX, Alpha Vantage, etc.)
 - Custom strategies

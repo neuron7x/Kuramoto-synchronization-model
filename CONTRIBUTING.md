@@ -217,7 +217,7 @@ make e2e            # End-to-end smoke tests
 make perf           # Performance benchmarks
 ```
 
-See [TESTING.md](TESTING.md) for detailed testing guidelines.
+See [TESTING.md](docs/operations/TESTING.md) for detailed testing guidelines.
 
 ### 5. Check Code Quality
 
@@ -640,7 +640,7 @@ cd apps/web && npm run dev
 - Test with diverse inputs
 - Catch edge cases automatically
 
-See [TESTING.md](TESTING.md) for complete testing guide.
+See [TESTING.md](docs/operations/TESTING.md) for complete testing guide.
 
 ---
 

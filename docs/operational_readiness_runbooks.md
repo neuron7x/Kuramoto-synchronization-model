@@ -16,7 +16,7 @@ status in the release ticket and attach the evidence paths indicated below.
 | ✅ Approvals confirmed (change ticket, risk sign-off, compliance memo) | Release Manager | `reports/change_manifest/<ticket>.md` |
 | ✅ Release readiness pack reviewed | Release Manager | [`reports/release_readiness.md`](../reports/release_readiness.md) |
 | ✅ Production cutover gate signed | Release Manager + Risk | [`reports/prod_cutover_readiness_checklist.md`](../reports/prod_cutover_readiness_checklist.md) |
-| ✅ Health gate: CI + performance jobs green | Dev Lead | [`TESTING_SUMMARY.md`](../TESTING_SUMMARY.md) exports |
+| ✅ Health gate: CI + performance jobs green | Dev Lead | [`TESTING_SUMMARY.md`](operations/TESTING.md) exports |
 | ✅ Risk envelope verified | Risk Officer | `configs/risk/limits.yaml` diff attached to ticket |
 | ✅ On-call rotation confirmed | SRE Captain | [`docs/reliability.md`](reliability.md#on-call-discipline) roster |
 | ✅ Incident playbooks up to date | Incident Commander | [`docs/incident_playbooks.md`](incident_playbooks.md) review timestamp |

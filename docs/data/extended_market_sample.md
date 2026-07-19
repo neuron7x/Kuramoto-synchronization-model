@@ -182,7 +182,7 @@ This artifact should be:
 
 - [Sample Data Documentation](../templates/sample_data.md)
 - [Data Generation Guide](../../interfaces/generate_sample_data.py)
-- [Testing Documentation](../../TESTING.md)
+- [Testing Documentation](../operations/TESTING.md)
 - [Backtest Documentation](../../backtest/)
 
 ## Changelog

@@ -967,7 +967,7 @@ Follow-up: Postmortem in [reports/incidents/YYYY/incident-XXX/]
 
 ### Storage
 - File in `reports/incidents/YYYY/incident-XXX/`
-- Use template from [`reports/incidents/postmortem_template.md`](../reports/incidents/postmortem_template.md)
+- Use template from [`reports/incidents/postmortem_template.md`](POSTMORTEM_TEMPLATE.md)
 - Link to relevant alert definitions and playbooks
 
 ---

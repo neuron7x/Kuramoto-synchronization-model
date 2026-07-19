@@ -530,7 +530,7 @@ To add a new controller or parameter:
 
 - [Calibration Parameter Reference](CALIBRATION_PARAMETER_REFERENCE.md) - Complete parameter tables
 - [NAK Controller Documentation](../nak_controller/README.md)
-- [Dopamine Controller Specification](dopamine_v1_enhancements.md)
+- [Dopamine Controller Specification](neuromodulators/dopamine_v1_enhancements.md)
 - [Neuro-Optimization Guide](neuro_optimization_guide.md)
 - [Risk Management Architecture](../SECURITY.md)
 - [Adaptive Calibrator API](../src/geosync/core/neuro/README_OPTIMIZATION.md)

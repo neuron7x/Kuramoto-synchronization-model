@@ -419,5 +419,5 @@ Based on peer-reviewed research cited in `docs/FPM-A.md`:
 
 - [FPM-A Detailed Documentation](../../docs/FPM-A.md)
 - [System Modules Reference](../../docs/architecture/system_modules_reference.md)
-- [Regime-Based Strategies Research](../../docs/roadmap/regime_strategies.md)
+- [Regime-Based Strategies Research](../regime/README.md)
 - [Neuroeconomic Principles](../../docs/neuroecon.md)

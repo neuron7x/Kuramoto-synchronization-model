@@ -693,7 +693,7 @@ Implements #456"
 ## Resources
 
 - [CONTRIBUTING.md](../CONTRIBUTING.md)
-- [TESTING.md](../TESTING.md)
+- [TESTING.md](operations/TESTING.md)
 - [Code Review Guidelines](https://github.com/neuron7xLab/GeoSync/wiki/Code-Review)
 
 ---

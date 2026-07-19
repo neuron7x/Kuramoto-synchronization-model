@@ -18,7 +18,7 @@ referenced rather than redefined here; see the cited sources.
 
 | Term | Expansion | Where it lives |
 | --- | --- | --- |
-| **TACL** | Tonic-Adaptive Coupling Layer — neuromodulator-gated coupling matrix used by the GeoSync neural controller | [`src/geosync/neural_controller/`](../../src/geosync/neural_controller/) |
+| **TACL** | Tonic-Adaptive Coupling Layer — neuromodulator-gated coupling matrix used by the GeoSync neural controller | [`src/geosync/neural_controller/`](../../geosync/neural_controller/) |
 | **MFN** | Mycelium-Fractal-Net — fractal-routing substrate inspired by hyphal-network growth | [`src/mycelium_fractal_net/`](../../src/mycelium_fractal_net/) |
 | **BN-Syn** | Biophysical-Network Synthetic — spiking-network simulator (external repo); first place `γ ≈ 1` was observed | external |
 | **NFI** | Neuro-Fractal-Inference platform composing ML-SDM, CA1-LAM, BN-Syn, MFN+ | external |

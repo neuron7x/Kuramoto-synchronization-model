@@ -234,7 +234,7 @@ calibrator = AdaptiveCalibrator(initial_params)
 
 For questions or issues:
 1. Check the [Full Calibration Guide](CALIBRATION_GUIDE.md)
-2. Review [TROUBLESHOOTING.md](../TROUBLESHOOTING.md)
+2. Review [TROUBLESHOOTING.md](troubleshooting.md)
 3. Open an issue on GitHub with validation output and configuration
 
 ---

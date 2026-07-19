@@ -145,5 +145,5 @@ print(f"Max Drawdown: {result.max_dd:.2%}")
 ## Related Documentation
 
 - [Data Validation Guide](../docs/data/sample_market_data.md)
-- [Testing Guide](../TESTING.md)
+- [Testing Guide](../docs/operations/TESTING.md)
 - [Examples](../examples/)

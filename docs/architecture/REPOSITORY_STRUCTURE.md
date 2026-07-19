@@ -438,7 +438,7 @@ Towncrier fragments for changelog generation (has `.gitkeep`)
 
 - [Configuration Structure Guide](configuration_structure.md) - Detailed config directory documentation
 - [ARCHITECTURE.md](../ARCHITECTURE.md) - System architecture overview
-- [DOCUMENTATION_SUMMARY.md](../../DOCUMENTATION_SUMMARY.md) - Documentation registry
+- [DOCUMENTATION_SUMMARY.md](../operations/DOCUMENTATION_SUMMARY.md) - Documentation registry
 - [CONTRIBUTING.md](../../CONTRIBUTING.md) - Contribution guidelines
 
 ---

@@ -34,12 +34,16 @@ cache:
 
 .install_deps: &install_deps
   - python -m pip install --upgrade pip setuptools wheel
-  # requirements*.lock are now fully pinned + sha256-hashed (ENV-003), which
-  # auto-enables pip --require-hashes. The security floors are already baked into
-  # the lock, so the previous `-c constraints/security.txt` (which carries
-  # unpinned ranges and is rejected in hash mode) is dropped.
-  - pip install -r requirements.lock
-  - pip install -r requirements-dev.lock
+  # requirements*.lock are fully pinned + sha256-hashed AND now also pin the
+  # build backends setuptools/pip/wheel via `pip-compile --allow-unsafe`
+  # (FUP-009). Every requirement — including the backends that ccxt/torch pull —
+  # therefore carries a hash, so `--require-hashes` install is clean; it is
+  # passed explicitly for clarity (a fully-hashed file already auto-enables it).
+  # The security floors are baked into the lock, so the previous
+  # `-c constraints/security.txt` (unpinned ranges, rejected in hash mode) stays
+  # dropped. See docs/DEPENDENCY_LOCK_POLICY.md.
+  - pip install --require-hashes -r requirements.lock
+  - pip install --require-hashes -r requirements-dev.lock
 
 lint:
   stage: lint
@@ -113,6 +117,14 @@ integrity-gates:
     - python scripts/ci/check_baselines.py
     # every tracked non-ASCII path is NFC + archive-stable (REL-007)
     - python scripts/ci/check_unicode_paths.py
+    # all internal markdown links resolve; outside-root allowlisted (DOC-001)
+    - python scripts/ci/check_links.py
+    # pip-audit toolchain pinned+hashed; offline→RED not false-GREEN (SEC-002)
+    - python scripts/ci/check_scan_toolchain.py
+    # NOTE: preflight_environment.py (ENV-009) needs the full canonical dep set
+    # and check_dataset_manifests.py (DAT-001) is RED-by-design (real unlicensed
+    # data pending SEC-015 governance) — neither runs in this slim gate; their
+    # logic is covered by the falsification batteries below.
     # NOTE: check_env_preflight (ENV-001), full-tree check_secret_boundary AND
     # its test_secret_boundary (SEC-006) are NOT run here — the first needs the
     # full canonical dep set (enforced in the ENV-005 container), the secret
@@ -124,5 +136,5 @@ integrity-gates:
     # numpy, absent in this slim runner). tests/packaging/test_unicode_paths.py is
     # NOT run here (it would pull the root conftest); its enforcement is the
     # check_unicode_paths.py gate above.
-    - python -m pytest tests/ci/test_manifest_scope.py tests/ci/test_raci.py tests/ci/test_waivers.py tests/ci/test_state_ontology.py tests/ci/test_release_policy.py tests/ci/test_version_ssot.py tests/ci/test_evidence_class.py tests/ci/test_flagship_rq.py tests/ci/test_doc_status.py tests/ci/test_cff_claims.py tests/ci/test_preregistration.py tests/ci/test_ci_permissions.py tests/ci/test_lock_hashes.py tests/ci/test_py_matrix.py tests/ci/test_baselines.py -q -p no:cacheprovider
+    - python -m pytest tests/ci/test_manifest_scope.py tests/ci/test_raci.py tests/ci/test_waivers.py tests/ci/test_state_ontology.py tests/ci/test_release_policy.py tests/ci/test_version_ssot.py tests/ci/test_evidence_class.py tests/ci/test_flagship_rq.py tests/ci/test_doc_status.py tests/ci/test_cff_claims.py tests/ci/test_preregistration.py tests/ci/test_ci_permissions.py tests/ci/test_lock_hashes.py tests/ci/test_py_matrix.py tests/ci/test_baselines.py tests/ci/test_preflight_environment.py tests/ci/test_links.py tests/ci/test_scan_toolchain.py tests/ci/test_dataset_manifests.py -q -p no:cacheprovider
   allow_failure: false

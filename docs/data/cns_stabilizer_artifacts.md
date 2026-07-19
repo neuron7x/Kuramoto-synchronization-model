@@ -154,9 +154,9 @@ print(heatmap_data[['epoch', 'delta_f', 'phase']])
 
 ## References
 
-- [Thermodynamics Implementation Summary](../../THERMODYNAMICS_IMPLEMENTATION_SUMMARY.md)
-- [Neuromodulator Implementation Report](../../NEUROMODULATOR_IMPLEMENTATION_REPORT.md)
-- [CNS Stabilizer Source](../../core/neuro/cns_stabilizer.py)
+- [Thermodynamics Implementation Summary](../thermodynamics/README.md)
+- [Neuromodulator Implementation Report](../neuromodulators/dopamine.md)
+- [CNS Stabilizer Source](../../runtime/cns_stabilizer.py)
 - [Free Energy Principles](../../docs/thermodynamics/)
 
 ## Changelog

@@ -132,15 +132,15 @@ Access monitoring and observability:
 
 #### B. Incident Templates and Tracking
 
-**8. Incident Report Template** [`../reports/incidents/incident_report_template.md`](../reports/incidents/incident_report_template.md)
+**8. Incident Report Template** [`../reports/incidents/incident_report_template.md`](templates/incident_playbook.md)
 - **Purpose**: Operational template for active incidents
 - **Use When**: Declaring an incident
 
-**9. Postmortem Template** [`../reports/incidents/postmortem_template.md`](../reports/incidents/postmortem_template.md)
+**9. Postmortem Template** [`../reports/incidents/postmortem_template.md`](POSTMORTEM_TEMPLATE.md)
 - **Purpose**: Detailed postmortem structure
 - **Use When**: Within 24-72 hours after incident resolution
 
-**10. Action Item Register** [`../reports/incidents/action_item_register.md`](../reports/incidents/action_item_register.md)
+**10. Action Item Register** [`../reports/incidents/action_item_register.md`](INCIDENT_RUNBOOK.md)
 - **Purpose**: Centralized CAPA tracking
 - **Use When**: Recording and tracking corrective actions
 
@@ -495,7 +495,7 @@ Update operational artifacts after:
 ## 📖 Related Documentation
 
 **Architecture**: [`ARCHITECTURE.md`](ARCHITECTURE.md)
-**Testing**: [`TESTING.md`](../TESTING.md), [`TEST_ARCHITECTURE.md`](TEST_ARCHITECTURE.md)
+**Testing**: [`TESTING.md`](operations/TESTING.md), [`TEST_ARCHITECTURE.md`](TEST_ARCHITECTURE.md)
 **Security**: [`../SECURITY.md`](../SECURITY.md), [`security/`](security/)
 **Development**: [`../CONTRIBUTING.md`](../CONTRIBUTING.md)
 **API**: [`api.md`](api.md), [`api/`](api/)

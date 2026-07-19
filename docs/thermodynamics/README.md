@@ -308,7 +308,7 @@ Format:
 ### Related Documentation
 
 - [README.md](../../README.md): Main project README with TACL overview
-- [HPC_AI_FINAL_REPORT.md](../../HPC_AI_FINAL_REPORT.md): HPC-AI integration
+- [HPC_AI_FINAL_REPORT.md](OPTIMIZATION_GUIDE.md): HPC-AI integration
 
 ## Contributing
 

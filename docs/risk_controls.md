@@ -454,7 +454,7 @@ Potential improvements for future releases:
 
 ## References
 
-- [OMS Documentation](../DOCUMENTATION_SUMMARY.md#execution-layer)
+- [OMS Documentation](operations/DOCUMENTATION_SUMMARY.md#execution-layer)
 - [Prometheus Client Documentation](https://github.com/prometheus/client_python)
 - [FastAPI Documentation](https://fastapi.tiangolo.com/)
 - [Circuit Breaker Pattern](https://martinfowler.com/bliki/CircuitBreaker.html)

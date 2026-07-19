@@ -49,7 +49,7 @@ TACL treats the entire GeoSync topology as a thermodynamic system, measuring fre
 - `Jinja2` - CVE-2024-34064 (XSS vulnerability)
 - `PyJWT` - CVE-2022-29217 (key confusion attack)
 
-**Resolution**: Enhanced security constraints now cover ALL security-critical packages with exact version pinning. See [SECURITY_CONSTRAINT_POLICY.md](SECURITY_CONSTRAINT_POLICY.md) for complete details.
+**Resolution**: Enhanced security constraints now cover ALL security-critical packages with exact version pinning. See [SECURITY_CONSTRAINT_POLICY.md](docs/security/dependency_policy.md) for complete details.
 
 ### Mandatory Constraint Enforcement
 
@@ -154,7 +154,7 @@ We currently do not offer monetary rewards for security findings. However, we re
 
 ### Hall of Fame
 
-We maintain a [Security Hall of Fame](SECURITY_HALL_OF_FAME.md) recognizing security researchers who have responsibly disclosed vulnerabilities.
+We maintain a [Security Hall of Fame](docs/security/SECURITY_FRAMEWORK_INDEX.md) recognizing security researchers who have responsibly disclosed vulnerabilities.
 
 ---
 

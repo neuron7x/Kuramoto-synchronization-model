@@ -98,6 +98,6 @@ part of an explicit shim step. Stage 1 closes this freeze.
 ## Tracking
 
 The migration has its own checklist under
-[`reports/CORE_MIGRATION_PROGRESS.md`](../../reports/CORE_MIGRATION_PROGRESS.md)
+[`reports/CORE_MIGRATION_PROGRESS.md`](0024-import-architecture-canonicalization.md)
 (created once Stage 1 begins). Each stage closes with a merged PR and
 a paragraph recorded there.

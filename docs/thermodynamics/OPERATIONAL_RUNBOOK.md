@@ -412,7 +412,7 @@ grep "manual_override" /var/log/geosync/thermo_audit.jsonl | \
 
 ## References
 
-- [TACL Architecture](./TACL.md)
+- [TACL Architecture](../TACL.md)
 - [Metrics Formalization](./METRICS_FORMALIZATION.md)
 - [Energy Validator API](../../runtime/energy_validator.py)
 - [Configuration Guide](../../runtime/thermo_config.py)

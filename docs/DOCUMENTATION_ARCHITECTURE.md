@@ -786,7 +786,7 @@ This architecture is not static. It evolves based on:
 
 ## References
 
-- [DOCUMENTATION_SUMMARY.md](../DOCUMENTATION_SUMMARY.md) - Central registry
+- [DOCUMENTATION_SUMMARY.md](operations/DOCUMENTATION_SUMMARY.md) - Central registry
 - [Documentation Governance](documentation_governance.md) - Governance framework
 - [Standardisation Playbook](documentation_standardisation_playbook.md) - Standards
 - [Quality Metrics](documentation_quality_metrics.md) - Metrics handbook
@@ -798,4 +798,4 @@ This architecture is not static. It evolves based on:
 **Next Review:** 2026-03-08  
 **Status:** 🟢 Active
 
-*This document describes the "how and why" of GeoSync documentation architecture. For the "what" (inventory), see [DOCUMENTATION_SUMMARY.md](../DOCUMENTATION_SUMMARY.md).*
+*This document describes the "how and why" of GeoSync documentation architecture. For the "what" (inventory), see [DOCUMENTATION_SUMMARY.md](operations/DOCUMENTATION_SUMMARY.md).*

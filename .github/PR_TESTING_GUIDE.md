@@ -475,7 +475,7 @@ Checks:
 - [OPA](https://www.openpolicyagent.org/docs/)
 
 ### Internal Documentation
-- [TESTING.md](../TESTING.md) - Testing strategy
+- [TESTING.md](../docs/operations/TESTING.md) - Testing strategy
 - [SECURITY.md](../SECURITY.md) - Security policy
 - [CONTRIBUTING.md](../CONTRIBUTING.md) - Contribution guide
 - [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) - Community standards

@@ -448,7 +448,7 @@ pip install -r requirements.lock
 
 ### Getting Help
 
-- 📖 Check [docs/troubleshooting.md](docs/troubleshooting.md) for more solutions
+- 📖 Check [docs/troubleshooting.md](../troubleshooting.md) for more solutions
 - 💬 Ask in [GitHub Discussions](https://github.com/neuron7xLab/GeoSync/discussions)
 - 🐛 Report issues on [GitHub Issues](https://github.com/neuron7xLab/GeoSync/issues)
 
