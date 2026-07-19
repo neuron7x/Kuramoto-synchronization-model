@@ -159,3 +159,82 @@ def test_negative_methodology_without_relabel_is_red(tmp_path: Path) -> None:
     assert res.returncode == EXIT_FLAGGED, res.stdout + res.stderr
     problems = json.loads(res.stdout)["problems"]
     assert any("relabel marker" in p for p in problems)
+
+
+# --------------------------------------------------------------------------- #
+# Destroyer regressions: DS-03 (negation disarm scope), DS-04 (validation stem),
+# DS-02 (homoglyph evasion) on the physics-score scan gate.
+# --------------------------------------------------------------------------- #
+def test_ds03_incidental_negation_after_word_still_flags() -> None:
+    # A negation word that does NOT attach to "validated" must not disarm it.
+    for hype in (
+        "physics score 90 is validated, not overfit",
+        "physics score 90 is validated for non-linear regimes",
+        "physics score 90 is validated; no caveats remain",
+    ):
+        res = _run("--scan-text", hype)
+        assert res.returncode == EXIT_FLAGGED, hype + "\n" + res.stdout + res.stderr
+        report = json.loads(res.stdout)
+        assert any(v["claim_word"] == "validated" for v in report["violations"]), hype
+
+
+def test_ds03_genuine_negation_before_word_passes() -> None:
+    # A negation directly negating the claim IS a disclaimer -> clean.
+    for negated in (
+        "physics score 90 is not validated",
+        "physics score 90 is not scientifically validated",
+    ):
+        res = _run("--scan-text", negated)
+        assert res.returncode == EXIT_OK, negated + "\n" + res.stdout + res.stderr
+
+
+def test_ds04_present_tense_validates_flags() -> None:
+    res = _run("--scan-text", "the physics score validates the market model")
+    assert res.returncode == EXIT_FLAGGED, res.stdout + res.stderr
+    assert json.loads(res.stdout)["status"] == "FLAGGED"
+
+
+def test_ds04_uppercase_validates_still_flags() -> None:
+    res = _run("--scan-text", "THE PHYSICS SCORE VALIDATES THE MARKET MODEL")
+    assert res.returncode == EXIT_FLAGGED, res.stdout + res.stderr
+
+
+def test_ds02_homoglyph_validated_is_caught() -> None:
+    # Cyrillic 'а' (U+0430) in place of Latin 'a' must not evade the pattern.
+    res = _run("--scan-text", "physics score 90 is vаlidаted")
+    assert res.returncode == EXIT_FLAGGED, res.stdout + res.stderr
+    assert any(v["claim_word"] == "validated" for v in json.loads(res.stdout)["violations"])
+
+
+# --------------------------------------------------------------------------- #
+# DS-03/DS-02 round-2 — intensifier-negation + combining/Greek homoglyph       #
+# --------------------------------------------------------------------------- #
+import pytest as _pytest  # noqa: E402
+
+
+@_pytest.mark.parametrize(
+    "text",
+    [
+        "physics score 90 is not merely validated",
+        "physics score 90 is not only validated",
+        "physics score 90 is not just validated",
+        "physics score 90 is validaτed",  # Greek tau homoglyph for t
+        "physics score 90 is validáted",  # combining acute over a
+    ],
+)
+def test_ds03r2_and_ds02r2_evasions_now_flag(text: str) -> None:
+    # affirming-intensifier negations and Greek/combining homoglyphs must FLAG
+    assert _run("--scan-text", text).returncode == EXIT_FLAGGED
+
+
+@_pytest.mark.parametrize(
+    "text",
+    [
+        "physics score 90 is not validated",
+        "physics score 90 has not been fully validated",
+        "physics score 90 was never validated",
+    ],
+)
+def test_ds03r2_genuine_negation_still_clears(text: str) -> None:
+    # a real disclaiming negation of the validation claim must NOT flag
+    assert _run("--scan-text", text).returncode == EXIT_OK

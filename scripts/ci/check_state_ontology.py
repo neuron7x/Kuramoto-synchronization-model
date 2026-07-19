@@ -45,7 +45,19 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import yaml
+try:
+    import yaml
+except ModuleNotFoundError as exc:  # DS-18: fail cleanly, never raw traceback
+    print(json.dumps({"status": "ERROR", "error": f"missing dependency: {exc.name}"}))
+    sys.exit(2)
+
+# Confusable/zero-width normalization so ASCII forbidden-claim patterns cannot be
+# evaded by homoglyphs, ZWSP or NUL. Run as a script, scripts/ci is on sys.path.
+try:
+    from _text_normalize import normalize_for_matching
+except ImportError:  # pragma: no cover - import path fallback
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from _text_normalize import normalize_for_matching
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE_FILE = ROOT / "governance/project_state.yaml"
@@ -150,10 +162,14 @@ def check_text(
             f"{sorted(class_names)}"
         )
 
+    # DS-02: fold homoglyphs / strip zero-width+control chars BEFORE matching, so
+    # "vаlidаted" (Cyrillic), "valid​ated" (ZWSP) or "valid\x00ated" (NUL)
+    # cannot slip a forbidden claim past the ASCII patterns.
+    haystack = normalize_for_matching(text)
     contradictions: list[dict[str, Any]] = []
     for entry in state["forbidden_claims"]:
         pattern = re.compile(entry["pattern"], re.IGNORECASE)
-        if not pattern.search(text):
+        if not pattern.search(haystack):
             continue
         requires = list(entry["requires"])
         satisfied = declared_class is not None and declared_class in requires

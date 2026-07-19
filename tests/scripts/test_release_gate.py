@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -30,6 +31,32 @@ def _load() -> Any:
     sys.modules["release_gate"] = module
     spec.loader.exec_module(module)
     return module
+
+
+def _git(repo: Path, *args: str) -> None:
+    subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True)
+
+
+def _init_repo(repo: Path, files: dict[str, str]) -> None:
+    """Create a committed git repo with the given files, then write a MANIFEST
+    that covers every tracked in-scope file (the canonical clean state)."""
+    _git(repo, "init", "-q")
+    _git(repo, "config", "user.email", "t@t")
+    _git(repo, "config", "user.name", "t")
+    for rel, content in files.items():
+        p = repo / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(content, encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "init")
+    # Build the manifest exactly as generate_manifest would for this tree.
+    lines = sorted(
+        f"{hashlib.sha256((repo / rel).read_bytes()).hexdigest()}  ./{rel}"
+        for rel in files
+    )
+    (repo / "MANIFEST.sha256").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    _git(repo, "add", "MANIFEST.sha256")
+    _git(repo, "commit", "-q", "-m", "manifest")
 
 
 @pytest.fixture(scope="module")
@@ -52,22 +79,70 @@ def test_red_or_manual_forces_red_verdict(mod: Any) -> None:
     assert rc == 1
 
 
-def test_manifest_coldverify_detects_tamper(mod: Any, tmp_path: Path) -> None:
-    target = tmp_path / "payload.txt"
-    target.write_text("original\n", encoding="utf-8")
-    good = hashlib.sha256(target.read_bytes()).hexdigest()
-    manifest = tmp_path / "MANIFEST.sha256"
-    manifest.write_text(f"{good}  payload.txt\n", encoding="utf-8")
-
+def test_manifest_coldverify_clean_tree_green(mod: Any, tmp_path: Path) -> None:
+    """Non-vacuous positive: an intact repo whose manifest covers the tree
+    must read GREEN (so the RED cases below prove detection, not a stuck RED)."""
+    _init_repo(tmp_path, {"a.py": "print(1)\n", "pkg/b.txt": "hello\n"})
     orig_root = mod.ROOT
     try:
         mod.ROOT = tmp_path
-        status, _ = mod.probe_d_manifest_coldverify(False)
-        assert status == mod.GREEN
-        target.write_text("tampered\n", encoding="utf-8")
-        status2, ev = mod.probe_d_manifest_coldverify(False)
-        assert status2 == mod.RED
+        status, ev = mod.probe_d_manifest_coldverify(False)
+        assert status == mod.GREEN, ev
+    finally:
+        mod.ROOT = orig_root
+
+
+def test_manifest_coldverify_detects_tamper(mod: Any, tmp_path: Path) -> None:
+    """A one-byte edit to a *still-listed* file flips GREEN → RED (mismatch)."""
+    _init_repo(tmp_path, {"a.py": "print(1)\n", "pkg/b.txt": "hello\n"})
+    orig_root = mod.ROOT
+    try:
+        mod.ROOT = tmp_path
+        assert mod.probe_d_manifest_coldverify(False)[0] == mod.GREEN
+        (tmp_path / "a.py").write_text("print(2)\n", encoding="utf-8")
+        status, ev = mod.probe_d_manifest_coldverify(False)
+        assert status == mod.RED
         assert "mismatch" in ev
+    finally:
+        mod.ROOT = orig_root
+
+
+def test_manifest_coldverify_M5_dropped_line_and_corrupt(mod: Any, tmp_path: Path) -> None:
+    """DS-09 / M5: drop a file's line from MANIFEST AND corrupt that same file.
+
+    The old coverage-blind probe iterated only listed lines, so a dropped line
+    silently removed verification → false GREEN. The canonical set-comparison
+    now flags the file as *uncovered* → RED."""
+    _init_repo(tmp_path, {"a.py": "print(1)\n", "pkg/b.txt": "hello\n"})
+    manifest = tmp_path / "MANIFEST.sha256"
+    kept = [ln for ln in manifest.read_text().splitlines() if "a.py" not in ln]
+    manifest.write_text("\n".join(kept) + "\n", encoding="utf-8")
+    (tmp_path / "a.py").write_text("MALICIOUS\n", encoding="utf-8")  # corrupt the unlisted file
+    orig_root = mod.ROOT
+    try:
+        mod.ROOT = tmp_path
+        status, ev = mod.probe_d_manifest_coldverify(False)
+        assert status == mod.RED, ev
+        assert "uncovered" in ev
+    finally:
+        mod.ROOT = orig_root
+
+
+def test_manifest_coldverify_M6_untracked_by_manifest(mod: Any, tmp_path: Path) -> None:
+    """DS-09 / M6: add a git-tracked file that is absent from the manifest.
+
+    The manifest must COVER the tree; an unlisted tracked file is RED."""
+    _init_repo(tmp_path, {"a.py": "print(1)\n"})
+    rogue = tmp_path / "rogue.py"
+    rogue.write_text("import os\n", encoding="utf-8")
+    _git(tmp_path, "add", "rogue.py")
+    _git(tmp_path, "commit", "-q", "-m", "add rogue")
+    orig_root = mod.ROOT
+    try:
+        mod.ROOT = tmp_path
+        status, ev = mod.probe_d_manifest_coldverify(False)
+        assert status == mod.RED, ev
+        assert "uncovered" in ev
     finally:
         mod.ROOT = orig_root
 

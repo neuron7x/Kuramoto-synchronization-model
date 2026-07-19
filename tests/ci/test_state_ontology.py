@@ -166,3 +166,47 @@ def test_badge_reflects_current_state() -> None:
     result = _run(str(GEN), "--format", "badge")
     assert result.returncode == 0, result.stderr
     assert data["current_state"] in result.stdout
+
+
+# --------------------------------------------------------------------------- #
+# Destroyer regression DS-02: homoglyph / zero-width / NUL evasion of the claim
+# firewall. Each evasive spelling of "validated" must still be flagged, while a
+# clean benign term still passes (non-vacuous twin).
+# --------------------------------------------------------------------------- #
+def test_ds02_cyrillic_homoglyph_validated_flagged() -> None:
+    # Cyrillic 'а' (U+0430) swapped for Latin 'a'.
+    result = _run(str(CHECK), "--check-text", "our alpha is vаlidаted")
+    assert result.returncode == 1, result.stdout + result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["status"] == "FLAGGED"
+    assert any(c["claim"] == "validated" for c in payload["contradictions"])
+
+
+def test_ds02_zero_width_space_validated_flagged() -> None:
+    # ZWSP (U+200B) spliced inside the word.
+    result = _run(str(CHECK), "--check-text", "our alpha is valid​ated")
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert json.loads(result.stdout)["status"] == "FLAGGED"
+
+
+def test_ds02_nul_byte_validated_flagged(tmp_path: Path) -> None:
+    # NUL cannot survive an argv, so exercise it via --check-file.
+    f = tmp_path / "nul.txt"
+    f.write_bytes(b"our alpha is valid\x00ated\n")
+    result = _run(str(CHECK), "--check-file", str(f))
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert json.loads(result.stdout)["status"] == "FLAGGED"
+
+
+def test_ds02_ascii_validated_still_flagged() -> None:
+    # Non-vacuous twin: the plain ASCII form is still caught (no over/under-fold).
+    result = _run(str(CHECK), "--check-text", "our alpha is validated")
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert json.loads(result.stdout)["status"] == "FLAGGED"
+
+
+def test_ds02_clean_term_still_passes() -> None:
+    # Benign twin: normalization must not manufacture a false positive.
+    result = _run(str(CHECK), "--check-text", "a synthetic descriptor", "--evidence-class", "SIMULATION")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert json.loads(result.stdout)["contradiction_count"] == 0

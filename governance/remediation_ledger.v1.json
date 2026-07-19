@@ -665,7 +665,7 @@
       "owner": "QA/Evals Lead",
       "source_evidence": "artifacts/tests/full_py312/(collected 8395, passed 8383 after 2 stale-path fixes, 0 collection-errors, 0 unexpected-skips; safe subset, mutation-lanes excluded). Canonical 0-fail receipt pending ENV-005 container.",
       "due_gate": "G2",
-      "status": "partial-env-limited",
+      "status": "in_progress",
       "waiver": null,
       "expiry": null,
       "residual_risk": "sandbox-subset-clean; full-canonical needs ENV-005 (GPU/network/market-data/at-floor deps)",

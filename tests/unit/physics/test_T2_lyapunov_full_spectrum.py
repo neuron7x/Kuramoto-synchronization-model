@@ -276,6 +276,55 @@ def test_INV_LY3_rejects_non_1d_initial_condition() -> None:
         lyapunov_spectrum(rhs, x0_2d, dt=0.01, n_steps=100, qr_every=1)
 
 
+# ── DS-13: non-finite x0 was fail-OPEN (returned a plausible finite spectrum) ─
+
+
+@pytest.mark.parametrize(
+    "bad_x0",
+    [
+        pytest.param(jnp.array([jnp.nan, 1.0, 1.0]), id="nan-first"),
+        pytest.param(jnp.array([1.0, jnp.nan, 1.0]), id="nan-middle"),
+        pytest.param(jnp.array([jnp.inf, 1.0, 1.0]), id="posinf"),
+        pytest.param(jnp.array([1.0, -jnp.inf, 1.0]), id="neginf"),
+        pytest.param(jnp.array([jnp.nan, jnp.inf, 1.0]), id="nan-and-inf"),
+    ],
+)
+def test_DS13_INV_LY3_rejects_non_finite_initial_condition(bad_x0: Array) -> None:
+    """DS-13 / INV-LY3: a non-finite ``x0`` seed is a contract violation.
+
+    Repro of the destroyer finding: ``x0=[nan, 1.0, 1.0]`` used to return a
+    plausible finite spectrum (only ``final_state`` visibly carried the NaN),
+    silently fail-OPEN against the "every contract violation → ValueError"
+    promise. The guard must now reject NaN/±Inf seeds fail-closed.
+    """
+    rhs = _lorenz63()
+    with pytest.raises(ValueError, match="x0 must be all-finite"):
+        lyapunov_spectrum(rhs, bad_x0, dt=0.01, n_steps=100, qr_every=1)
+
+
+def test_DS13_finite_x0_unchanged_spectrum() -> None:
+    """Non-vacuous negative: a FINITE ``x0`` still computes the correct
+    spectrum bit-for-bit (INV-LY1). The DS-13 guard only rejects non-finite
+    seeds; it must not perturb any valid input.
+
+    Uses a diagonal linear flow whose spectrum equals its eigenvalues, so the
+    expected answer is known analytically and the guard's no-op on finite
+    input is verifiable, not merely self-consistent.
+    """
+    eigs = (-0.5, -1.0, -1.5)
+    rhs, _ = _stable_diagonal(eigs)
+    x0 = jnp.array([1.0, 1.0, 1.0])
+    rep = lyapunov_spectrum(rhs, x0, dt=0.01, n_steps=5_000, qr_every=5)
+    got = np.sort(np.asarray(rep.spectrum))[::-1]
+    assert np.allclose(got, np.sort(np.array(eigs))[::-1], atol=1e-3), (
+        f"INV-LY1 VIOLATED after DS-13 guard: spectrum {got} != eigs {eigs}. "
+        "The finiteness guard must not perturb a valid finite-x0 result."
+    )
+    assert bool(jnp.all(jnp.isfinite(rep.final_state))), (
+        "final_state must stay finite for a finite x0 seed."
+    )
+
+
 # ── Negative control (proves the positive Lorenz test is not vacuous) ────────
 
 

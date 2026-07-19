@@ -321,48 +321,40 @@ def probe_s_dep_vulns(deep: bool) -> tuple[str, str]:
 # --------------------------------------------------------------------------
 # D. Provenance / evidence bundle
 # --------------------------------------------------------------------------
+def _load_generate_manifest() -> object:
+    """Load the canonical cold-verify implementation from the sibling module.
+
+    release_gate.py is loaded both as ``python scripts/ci/release_gate.py`` and
+    (in tests) via ``importlib.util.spec_from_file_location`` with no package
+    context, so a plain ``from scripts.ci import generate_manifest`` is not
+    reliable. Load it by path from this file's own directory instead.
+    """
+    import importlib.util
+
+    path = Path(__file__).resolve().parent / "generate_manifest.py"
+    spec = importlib.util.spec_from_file_location("geosync_generate_manifest", path)
+    if spec is None or spec.loader is None:  # pragma: no cover - import plumbing
+        raise ImportError(f"cannot load {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def probe_d_manifest_coldverify(deep: bool) -> tuple[str, str]:
-    manifest = ROOT / "MANIFEST.sha256"
-    if not manifest.exists():
-        return RED, "MANIFEST.sha256 absent"
-    mismatch = 0
-    missing = 0
-    total = 0
-    first_bad = ""
-    for line in manifest.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        parts = line.split(None, 1)
-        if len(parts) != 2:
-            continue
-        want, rel = parts
-        # Strip an optional sha256sum binary marker and a single "./" path
-        # prefix. NB: use prefix-stripping, not str.lstrip("./") — the latter
-        # is character-based and eats the leading dot of dotfiles
-        # (".claude/x" -> "claude/x"), reporting them as falsely missing.
-        if rel.startswith("*"):
-            rel = rel[1:]
-        if rel.startswith("./"):
-            rel = rel[2:]
-        target = ROOT / rel
-        total += 1
-        if not target.exists():
-            missing += 1
-            if not first_bad:
-                first_bad = f"missing:{rel}"
-            continue
-        if _sha256(target) != want:
-            mismatch += 1
-            if not first_bad:
-                first_bad = f"mismatch:{rel}"
-    bad = mismatch + missing
-    if bad == 0:
-        return GREEN, f"MANIFEST.sha256 cold-verify clean ({total} entries)"
-    return RED, (
-        f"MANIFEST.sha256 cold-verify FAILED: {bad}/{total} entries broken "
-        f"({mismatch} mismatch, {missing} missing; e.g. {first_bad})"
-    )
+    """Supply-chain integrity proof — delegates to the ONE canonical
+    cold-verify (``generate_manifest.cold_verify``), the same implementation
+    ``check_root_manifest.py`` drives via ``--check``.
+
+    The prior in-probe loop iterated only lines PRESENT in the manifest and so
+    was coverage-blind: dropping a file's line (and corrupting that file) or
+    adding a tracked file absent from the manifest both read GREEN. The
+    canonical implementation rebuilds the manifest from ``git ls-files`` and
+    does a symmetric set comparison, so the manifest must COVER the tracked
+    tree — the two surfaces can no longer diverge.
+    """
+    gm = _load_generate_manifest()
+    ok, detail = gm.cold_verify(ROOT)  # type: ignore[attr-defined]
+    return (GREEN, detail) if ok else (RED, detail)
 
 
 # --------------------------------------------------------------------------

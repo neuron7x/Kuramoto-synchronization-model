@@ -79,7 +79,7 @@ integrity-gates:
   timeout: 10m
   before_script:
     - apt-get update -qq && apt-get install -y -qq git >/dev/null
-    - python -m pip install --quiet pytest pyyaml
+    - python -m pip install --quiet pytest pyyaml jsonschema
   script:
     # --- release / supply-chain integrity (REL-001..003) ---
     # G-ROOT-MANIFEST: byte-for-byte cold-verify of the root source manifest
@@ -95,6 +95,8 @@ integrity-gates:
     - python scripts/ci/check_waivers.py --now "$(date -u +%Y-%m-%d)"
     # project state / claim-boundary ontology, structural validate (GOV-005)
     - python scripts/ci/check_state_ontology.py --validate
+    # remediation ledger SSOT: schema-valid, closed⟹PASS, evidence present (DS-11/GOV-003)
+    - python scripts/ci/check_remediation_ledger.py
     # physics law-witness index cold-verify, no stale (REL-004)
     - python scripts/ci/check_physics_law_witness_index.py
     # version SSOT consistency across bound surfaces (REL-008)
@@ -148,5 +150,5 @@ integrity-gates:
     # numpy, absent in this slim runner). tests/packaging/test_unicode_paths.py is
     # NOT run here (it would pull the root conftest); its enforcement is the
     # check_unicode_paths.py gate above.
-    - python -m pytest tests/ci/test_manifest_scope.py tests/ci/test_raci.py tests/ci/test_waivers.py tests/ci/test_state_ontology.py tests/ci/test_release_policy.py tests/ci/test_version_ssot.py tests/ci/test_evidence_class.py tests/ci/test_flagship_rq.py tests/ci/test_doc_status.py tests/ci/test_cff_claims.py tests/ci/test_preregistration.py tests/ci/test_ci_permissions.py tests/ci/test_lock_hashes.py tests/ci/test_py_matrix.py tests/ci/test_baselines.py tests/ci/test_preflight_environment.py tests/ci/test_links.py tests/ci/test_scan_toolchain.py tests/ci/test_dataset_manifests.py tests/ci/test_data_lineage.py tests/ci/test_population_frame.py tests/ci/test_selection_bias.py tests/ci/test_power_uq.py tests/ci/test_terminology.py tests/ci/test_physics_score.py tests/ci/test_hermetic_image.py tests/ci/test_reproducible_archive.py -q -p no:cacheprovider
+    - python -m pytest tests/ci/test_manifest_scope.py tests/ci/test_raci.py tests/ci/test_waivers.py tests/ci/test_state_ontology.py tests/ci/test_remediation_ledger.py tests/ci/test_release_policy.py tests/ci/test_version_ssot.py tests/ci/test_evidence_class.py tests/ci/test_flagship_rq.py tests/ci/test_doc_status.py tests/ci/test_cff_claims.py tests/ci/test_preregistration.py tests/ci/test_ci_permissions.py tests/ci/test_lock_hashes.py tests/ci/test_py_matrix.py tests/ci/test_baselines.py tests/ci/test_preflight_environment.py tests/ci/test_links.py tests/ci/test_scan_toolchain.py tests/ci/test_dataset_manifests.py tests/ci/test_data_lineage.py tests/ci/test_population_frame.py tests/ci/test_selection_bias.py tests/ci/test_power_uq.py tests/ci/test_terminology.py tests/ci/test_physics_score.py tests/ci/test_hermetic_image.py tests/ci/test_reproducible_archive.py -q -p no:cacheprovider
   allow_failure: false

@@ -52,7 +52,19 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import jsonschema
+try:
+    import jsonschema
+except ModuleNotFoundError as exc:  # DS-18: fail cleanly, never raw traceback
+    print(json.dumps({"status": "ERROR", "error": f"missing dependency: {exc.name}"}))
+    sys.exit(2)
+
+# Confusable/zero-width normalization so a term name carrying a homoglyph, ZWSP or
+# NUL still resolves to its ontology entry instead of reading as "undefined".
+try:
+    from _text_normalize import normalize_for_matching
+except ImportError:  # pragma: no cover - import path fallback
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from _text_normalize import normalize_for_matching
 
 ROOT = Path(__file__).resolve().parents[2]
 ONTOLOGY_FILE = ROOT / "governance/operational_definitions.json"
@@ -124,7 +136,9 @@ def semantic_issues(ontology: dict[str, Any]) -> list[str]:
 
         status = term.get("status")
         if status not in VALID_STATUSES:
-            issues.append(f"{label}: unknown status {status!r} (must be one of {list(VALID_STATUSES)})")
+            issues.append(
+                f"{label}: unknown status {status!r} (must be one of {list(VALID_STATUSES)})"
+            )
             # An unknown status cannot be reasoned about further; keep going.
             continue
 
@@ -172,11 +186,18 @@ def validate_report(ontology: dict[str, Any], schema_path: Path = SCHEMA_FILE) -
 
 
 def _find_term(ontology: dict[str, Any], name: str) -> dict[str, Any] | None:
+    # DS-02: match on the confusable/zero-width-folded form so an assertion that
+    # spells a term with a Cyrillic look-alike / ZWSP / NUL still resolves to its
+    # real ontology entry (and is judged on that entry's status) rather than
+    # reading as "no operational definition".
+    target = normalize_for_matching(name)
     for term in ontology.get("terms", []):
         if not isinstance(term, dict):
             continue
-        if term.get("name") == name or name in (term.get("aliases") or []):
-            return term
+        candidates = [term.get("name"), *(term.get("aliases") or [])]
+        for cand in candidates:
+            if isinstance(cand, str) and normalize_for_matching(cand) == target:
+                return term
     return None
 
 
@@ -188,9 +209,7 @@ def assert_report(ontology: dict[str, Any], name: str, claimed_status: str) -> d
     defined_status = term.get("status") if term else None
 
     if term is None:
-        contradictions.append(
-            f"term {name!r} has no operational definition in the ontology"
-        )
+        contradictions.append(f"term {name!r} has no operational definition in the ontology")
     elif defined_status != claimed_status:
         contradictions.append(
             f"term {name!r} is defined as {defined_status!r}, not {claimed_status!r}"
@@ -223,10 +242,20 @@ def _emit(report: dict[str, Any]) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Operational-definition terminology gate.")
     parser.add_argument("--validate", action="store_true", help="Validate the ontology (default).")
-    parser.add_argument("--assert", dest="assert_term", type=str, default=None,
-                        help="Claim gate: assert TERM is used as --as STATUS.")
-    parser.add_argument("--as", dest="claimed_status", type=str, default="mechanism",
-                        help="Status claimed for --assert TERM (default: mechanism).")
+    parser.add_argument(
+        "--assert",
+        dest="assert_term",
+        type=str,
+        default=None,
+        help="Claim gate: assert TERM is used as --as STATUS.",
+    )
+    parser.add_argument(
+        "--as",
+        dest="claimed_status",
+        type=str,
+        default="mechanism",
+        help="Status claimed for --assert TERM (default: mechanism).",
+    )
     parser.add_argument("--file", type=str, default=None, help="Override the ontology path.")
     parser.add_argument("--schema", type=str, default=None, help="Override the schema path.")
     args = parser.parse_args(argv)

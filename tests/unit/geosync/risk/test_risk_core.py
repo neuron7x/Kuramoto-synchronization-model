@@ -74,6 +74,40 @@ class TestKellyShrink:
         f = kelly_shrink(0.001, 0.0004, "KILL", 1.0)
         assert f == 0.0
 
+    @pytest.mark.parametrize(
+        "bad_regime",
+        ["UNKNOWN", "CATASTROPHE", "kill", "Caution", "EMERGENT ", "", None],
+    )
+    def test_unknown_regime_fails_closed_to_zero(self, bad_regime):
+        """Unrecognized/None/empty/wrong-case EWS regime must size to ZERO.
+
+        Regression for DS-05 (fail-OPEN): kelly_shrink previously defaulted an
+        unrecognized ews_level to lambda=0.5, laundering a HALF position size
+        past risk sizing for corrupted, new, or MORE-SEVERE early-warning
+        states. Exact-match contract: wrong-case ("kill") and whitespace
+        ("EMERGENT ") are NOT silently case-/space-folded — they are unknown
+        and must fail closed to 0.0.
+        """
+        f = kelly_shrink(0.001, 0.0004, bad_regime, 1.0)
+        assert f == 0.0, (
+            f"DS-05 fail-OPEN: unknown EWS regime {bad_regime!r} returned "
+            f"f={f} (expected 0.0 fail-closed). A non-flat size for an "
+            f"unrecognized regime is a safety inversion."
+        )
+
+    def test_recognized_regimes_unchanged(self):
+        """Non-vacuous guard: recognized regimes keep their EXACT prior factors.
+
+        The fail-closed default must not perturb the known shrink factors:
+        KILL=0.0, CAUTION=0.5, EMERGENT=1.0 of the raw Kelly f=mu/sigma2.
+        """
+        mu, sigma2 = 0.001, 0.0004
+        f_raw = mu / sigma2  # 2.5, capped to f_max=1.0
+        capped = min(1.0, f_raw)
+        assert kelly_shrink(mu, sigma2, "KILL", 1.0) == 0.0 * capped
+        assert kelly_shrink(mu, sigma2, "CAUTION", 1.0) == 0.5 * capped
+        assert kelly_shrink(mu, sigma2, "EMERGENT", 1.0) == 1.0 * capped
+
 
 class TestComputeFinalSize:
     """Test final size computation."""

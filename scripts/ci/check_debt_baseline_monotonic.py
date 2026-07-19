@@ -30,16 +30,33 @@ Exit codes::
 
     0  — every baseline total <= the base ref's total
     1  — a baseline total grew, or the base ref could not be read
+    2  — a baseline JSON is inadmissible (NaN/Infinity, or not an object)
 """
 
 from __future__ import annotations
 
 import argparse
-import json
+import importlib.util
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+
+# Load the sibling fail-closed JSON helper by absolute path. A plain
+# ``from scripts.ci._safe_json import ...`` only resolves when the repo root is
+# on ``sys.path`` (pytest / ``python -m``); when this gate runs exactly as its
+# acceptor documents — ``python scripts/ci/check_debt_baseline_monotonic.py``
+# from the repo root — ``sys.path[0]`` is ``scripts/ci`` and the package import
+# raises. We cannot ``sys.path.insert`` (the release-gate path-hack probe
+# fail-closes on any first-party ``sys.path`` mutation), so we load by path.
+_SAFE_JSON_PATH = Path(__file__).resolve().with_name("_safe_json.py")
+_safe_json_spec = importlib.util.spec_from_file_location("_geosync_safe_json", _SAFE_JSON_PATH)
+if _safe_json_spec is None or _safe_json_spec.loader is None:  # pragma: no cover - defensive
+    raise ImportError(f"cannot load fail-closed JSON helper at {_SAFE_JSON_PATH}")
+_safe_json = importlib.util.module_from_spec(_safe_json_spec)
+_safe_json_spec.loader.exec_module(_safe_json)
+loads_finite_dict = _safe_json.loads_finite_dict
+load_finite_dict = _safe_json.load_finite_dict
 
 # Each tracked baseline -> how to reduce its JSON payload to per-dimension totals.
 HYGIENE = "docs/CODE_DEBT_BASELINE.json"
@@ -69,7 +86,7 @@ _REDUCERS = {HYGIENE: _hygiene_totals, SKIP: _skip_totals}
 
 
 def _read_working(rel: str) -> dict[str, object]:
-    return json.loads((ROOT / rel).read_text(encoding="utf-8"))
+    return load_finite_dict(ROOT / rel)
 
 
 def _read_base(rel: str, base_ref: str) -> dict[str, object] | None:
@@ -82,7 +99,7 @@ def _read_base(rel: str, base_ref: str) -> dict[str, object] | None:
     )
     if proc.returncode != 0:
         return None
-    return json.loads(proc.stdout)
+    return loads_finite_dict(proc.stdout)
 
 
 # A baseline total may legitimately GROW only when the measurement itself
@@ -120,7 +137,7 @@ def _changed_files(base_ref: str) -> list[str] | None:
 
 
 def _runtime_roots() -> list[str]:
-    payload = json.loads((ROOT / "docs" / "CODE_QUALITY_MANIFEST.json").read_text(encoding="utf-8"))
+    payload = load_finite_dict(ROOT / "docs" / "CODE_QUALITY_MANIFEST.json")
     return list(payload["runtime_roots"])
 
 
@@ -153,7 +170,14 @@ def main(argv: list[str] | None = None) -> int:
 
     grew: list[tuple[str, str, int, int]] = []
     for rel, reducer in _REDUCERS.items():
-        base_payload = _read_base(rel, args.base_ref)
+        try:
+            base_payload = _read_base(rel, args.base_ref)
+        except (_safe_json.NonFiniteJSONError, TypeError, ValueError) as exc:
+            # A poisoned base baseline (NaN/Infinity, or a non-dict payload)
+            # cannot be reduced to a trustworthy total. Fail closed with a
+            # clear error rather than letting a nan sail past the > check.
+            print(f"ERROR: base baseline {rel}@{args.base_ref} is not admissible JSON: {exc}")
+            return 2
         if base_payload is None:
             # New baseline absent from base ref: any positive total is fresh
             # debt that must be justified, not silently admitted. Treat the
@@ -162,7 +186,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"NOTE: {rel} not found at {args.base_ref}; treating base totals as 0.")
         else:
             base_totals = reducer(base_payload)
-        cur_totals = reducer(_read_working(rel))
+        try:
+            cur_totals = reducer(_read_working(rel))
+        except (_safe_json.NonFiniteJSONError, TypeError, ValueError) as exc:
+            # A NaN/Infinity in the working baseline would make the reducer sum
+            # to nan, and ``nan > base`` is False — debt growth would go
+            # UNDETECTED and the gate would PASS. Reject the payload instead.
+            print(f"ERROR: working baseline {rel} is not admissible JSON: {exc}")
+            return 2
 
         for dim, cur in sorted(cur_totals.items()):
             base = base_totals.get(dim, 0)
