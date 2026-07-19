@@ -298,13 +298,18 @@
       "class": "KNOWN-DEFECT",
       "workstream": "REL",
       "owner": "Release Engineer / Docs Engineer",
-      "source_evidence": "tests/packaging/test_unicode_paths.py; archive receipt.",
+      "source_evidence": "Unicode NFC verified, archive round-trip byte-identical (display-artifact not corruption); check_unicode_paths.py; test(7)",
       "due_gate": "G1",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "REL-006"
+      "residual_risk": "closed-wave5",
+      "dependencies": "REL-006",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "REL-008",
@@ -457,13 +462,18 @@
       "class": "CONTROL-GAP",
       "workstream": "ENV",
       "owner": "Build Engineer",
-      "source_evidence": "artifacts/env/python311.json; matrix JUnit.",
+      "source_evidence": "artifacts/env/python311.json(contract); check_py_matrix.py; test(12); .github/workflows/python-matrix.yml(3.11+3.12)",
       "due_gate": "G2",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "ENV-001"
+      "residual_risk": "closed-wave5",
+      "dependencies": "ENV-001",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "ENV-003",
@@ -473,13 +483,18 @@
       "class": "KNOWN-BLOCKER",
       "workstream": "ENV",
       "owner": "Build Engineer / Security Engineer",
-      "source_evidence": "requirements*.lock; lock provenance report.",
+      "source_evidence": "requirements*.lock regenerated hash-locked(155/252/121,0 unhashed,0 drift); check_lock_hashes.py; test(14); lock_provenance.json",
       "due_gate": "G2",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "ENV-001"
+      "residual_risk": "closed-wave5",
+      "dependencies": "ENV-001",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "ENV-004",
@@ -1895,13 +1910,18 @@
       "class": "VALIDATION-DEBT",
       "workstream": "RES",
       "owner": "Research Engineer / Statistician",
-      "source_evidence": "benchmarks/flagship_baselines/*; comparison report.",
+      "source_evidence": "benchmarks/flagship_baselines/(4 tiers runnable); comparison_report.json(INSUFFICIENT_EVIDENCE honest); check_baselines.py; test(11)",
       "due_gate": "G4",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "RES-002"
+      "residual_risk": "closed-wave5",
+      "dependencies": "RES-002",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "RES-009",
@@ -2389,7 +2409,7 @@
       "dependencies": "All P0 tasks"
     }
   ],
-  "closed_count": 22,
+  "closed_count": 26,
   "followups": [
     {
       "id": "FUP-001",
@@ -2415,6 +2435,21 @@
       "id": "FUP-005",
       "ref": "SEC-006",
       "note": ".env.example ships a concrete bcrypt DASHBOARD_ADMIN_PASSWORD_HASH (one-way, non-blocking); placeholder cleaner. git-history not deep-scanned (--no-git)."
+    },
+    {
+      "id": "FUP-006",
+      "ref": "ENV-003",
+      "note": "base/dev cross-lock version split (rich 15→14.2, markdown-it-py 4.2→4.0) causes benign downgrade under sequential hash-mode install; pre-existing at HEAD, not introduced."
+    },
+    {
+      "id": "FUP-007",
+      "ref": "ENV-003",
+      "note": "ricci-microstructure-gate.yml has `|| pip install -r requirements.txt` fallback that would mask a hash failure; tighten later."
+    },
+    {
+      "id": "FUP-008",
+      "ref": "RES-008",
+      "note": "flagship verdict INSUFFICIENT_EVIDENCE: needs a same-pinned-snapshot rerun to confirm the 70-defect set reproducible before SUPPORTED."
     }
   ]
 }

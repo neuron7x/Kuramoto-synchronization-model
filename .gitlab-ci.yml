@@ -34,8 +34,12 @@ cache:
 
 .install_deps: &install_deps
   - python -m pip install --upgrade pip setuptools wheel
-  - pip install -c constraints/security.txt -r requirements.lock
-  - pip install -c constraints/security.txt -r requirements-dev.lock
+  # requirements*.lock are now fully pinned + sha256-hashed (ENV-003), which
+  # auto-enables pip --require-hashes. The security floors are already baked into
+  # the lock, so the previous `-c constraints/security.txt` (which carries
+  # unpinned ranges and is rejected in hash mode) is dropped.
+  - pip install -r requirements.lock
+  - pip install -r requirements-dev.lock
 
 lint:
   stage: lint
@@ -101,11 +105,24 @@ integrity-gates:
     - python scripts/ci/check_preregistration.py
     # CI workflow least-privilege permissions (SEC-011)
     - python scripts/ci/check_ci_permissions.py
+    # every requirements*.lock line is version-pinned + sha256-hashed (ENV-003)
+    - python scripts/ci/check_lock_hashes.py
+    # Python support-matrix contract consistency (ENV-002)
+    - python scripts/ci/check_py_matrix.py
+    # flagship baseline hierarchy complete + verdict re-derived (RES-008)
+    - python scripts/ci/check_baselines.py
+    # every tracked non-ASCII path is NFC + archive-stable (REL-007)
+    - python scripts/ci/check_unicode_paths.py
     # NOTE: check_env_preflight (ENV-001), full-tree check_secret_boundary AND
     # its test_secret_boundary (SEC-006) are NOT run here — the first needs the
     # full canonical dep set (enforced in the ENV-005 container), the secret
     # scanner needs gitleaks (absent in this slim image; its self-contained
     # negative-fixture teeth are proven locally + in the security workflow).
     # gate unit tests (manifest scope + governance + wave-3/4 falsification batteries)
-    - python -m pytest tests/ci/test_manifest_scope.py tests/ci/test_raci.py tests/ci/test_waivers.py tests/ci/test_state_ontology.py tests/ci/test_release_policy.py tests/ci/test_version_ssot.py tests/ci/test_evidence_class.py tests/ci/test_flagship_rq.py tests/ci/test_doc_status.py tests/ci/test_cff_claims.py tests/ci/test_preregistration.py tests/ci/test_ci_permissions.py -q -p no:cacheprovider
+    # NOTE: scoped to tests/ci/ only — that dir carries tests/ci/pytest.ini which
+    # pins rootdir to tests/ci and avoids the repo-root conftest.py (it imports
+    # numpy, absent in this slim runner). tests/packaging/test_unicode_paths.py is
+    # NOT run here (it would pull the root conftest); its enforcement is the
+    # check_unicode_paths.py gate above.
+    - python -m pytest tests/ci/test_manifest_scope.py tests/ci/test_raci.py tests/ci/test_waivers.py tests/ci/test_state_ontology.py tests/ci/test_release_policy.py tests/ci/test_version_ssot.py tests/ci/test_evidence_class.py tests/ci/test_flagship_rq.py tests/ci/test_doc_status.py tests/ci/test_cff_claims.py tests/ci/test_preregistration.py tests/ci/test_ci_permissions.py tests/ci/test_lock_hashes.py tests/ci/test_py_matrix.py tests/ci/test_baselines.py -q -p no:cacheprovider
   allow_failure: false
