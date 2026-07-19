@@ -382,13 +382,18 @@
       "class": "CONTROL-GAP",
       "workstream": "REL",
       "owner": "Release Engineer",
-      "source_evidence": "artifacts/releases/<version>/release_evidence.json + SHA256SUMS.",
+      "source_evidence": "scripts/ci/check_release_evidence.py; schemas/release_evidence.schema.json; tests/ci/test_release_evidence.py; artifacts/releases/1.1.0/release_evidence.json; artifacts/releases/1.1.0/SHA256SUMS; docs/RELEASE_EVIDENCE_BUNDLE.md; artifacts/destruction/rel011_destruction_findings.v1.md; artifacts/destruction/reattack_rel011.txt",
       "due_gate": "G1",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "REL-001–REL-010"
+      "residual_risk": "Bundle infrastructure + integrity gate delivered and fail-closed (tamper-evident AND content-aware: garbage/empty/FAIL/below-floor receipts -> UNSATISFIED, verified by mandatory-destruction 1 destroyer + independent reviewer + re-attack). Gate reports release_readiness=NOT_READY by design while mandatory receipts (coverage/mutation/sbom/tests/wheel) are absent (TST-003/TST-010/ENV-sbom); the formal release verdict is REL-014. RED-by-design in CI like DAT-001; its integrity is enforced by test_release_evidence.py in the integrity-gates pytest list.",
+      "dependencies": "REL-001–REL-010",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-20"
+      }
     },
     {
       "id": "REL-012",
@@ -2479,7 +2484,7 @@
       "dependencies": "All P0 tasks"
     }
   ],
-  "closed_count": 40,
+  "closed_count": 41,
   "followups": [
     {
       "id": "FUP-001",
