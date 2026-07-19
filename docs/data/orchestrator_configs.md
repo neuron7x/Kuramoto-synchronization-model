@@ -248,9 +248,9 @@ with open('artifacts/orchestrator_config_aggressive.json', 'w') as f:
 ## Related Documentation
 
 - [Orchestrator Implementation](../../examples/orchestrator_output_example.json)
-- [Neuro-Orchestrator Guide](../../NEURO_ORCHESTRATOR_IMPLEMENTATION.md)
-- [Dopamine Loop Documentation](../../DOPAMINE_LOOP_IMPLEMENTATION.md)
-- [Risk Assessment](../../core/risk/)
+- [Neuro-Orchestrator Guide](../MODULE_INTERACTION_ORCHESTRATOR.md)
+- [Dopamine Loop Documentation](../neuromodulators/dopamine.md)
+- [Risk Assessment](../risk_controls.md)
 
 ## Troubleshooting
 

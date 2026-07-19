@@ -33,7 +33,7 @@ Each sphere inherits the contribution workflow defined below and maps to program
 | **Published** | Merged to `main`, site regenerated, navigation updated. | MkDocs build green, links verified by `make docs-check`. | Release note entry generated, documentation summary updated. |
 | **Operationalised** | Page referenced in runbooks, onboarding, or policy automation. | Quarterly validation, telemetry instrumentation if data-driven. | Remains evergreen or re-enters Draft upon scope change. |
 
-Lifecycle transitions are recorded in [`DOCUMENTATION_SUMMARY.md`](../DOCUMENTATION_SUMMARY.md) with links to
+Lifecycle transitions are recorded in [`DOCUMENTATION_SUMMARY.md`](operations/DOCUMENTATION_SUMMARY.md) with links to
 supporting issues, ADRs, and retrospectives.
 
 ## Ownership & Stewardship

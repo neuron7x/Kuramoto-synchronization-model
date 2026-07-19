@@ -786,9 +786,9 @@ sequenceDiagram
 - [Основна архітектурна схема](ARCHITECTURE.md)
 - [Системний огляд](architecture/system_overview.md)
 - [Документація TACL](TACL.md)
-- [Керівництво з нейромодуляторів](docs/neuromodulators/)
-- [Специфікація індикаторів](core/indicators/README.md)
-- [DSL стратегій FETE](core/strategies/README.md)
+- [Керівництво з нейромодуляторів](neuromodulators/)
+- [Специфікація індикаторів](../core/indicators/README.md)
+- [DSL стратегій FETE](../core/strategies/README.md)
 
 ### Діаграми та активи
 

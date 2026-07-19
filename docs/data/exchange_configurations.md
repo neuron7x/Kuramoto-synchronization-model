@@ -411,7 +411,7 @@ engine = ExecutionEngine(unified_config)
 - [Execution System Documentation](../../execution/)
 - [Application Settings](../../application/settings.py)
 - [Exchange Integration Guide](../../docs/integrations/)
-- [Security Framework](../../SECURITY_FRAMEWORK_SUMMARY.md)
+- [Security Framework](../security/SECURITY_FRAMEWORK_INDEX.md)
 
 ## Changelog
 

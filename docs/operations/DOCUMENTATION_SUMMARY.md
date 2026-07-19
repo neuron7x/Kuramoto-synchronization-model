@@ -50,7 +50,7 @@ GeoSync maintains **enterprise-grade documentation** across multiple categories:
 
 1. **Formalization:** Complete ADR coverage for all architectural decisions
 2. **Argumentation:** Strengthen rationale and justification in key documents
-3. **Traceability:** Requirements matrix with lineage, registry, and runbook coverage ([traceability_matrix.md](docs/requirements/traceability_matrix.md))
+3. **Traceability:** Requirements matrix with lineage, registry, and runbook coverage ([traceability_matrix.md](../requirements/traceability_matrix.md))
 4. **Consistency:** 100% template adoption across document types
 5. **Freshness:** Achieve 90%+ review compliance within cadence
 
@@ -139,22 +139,22 @@ GeoSync/
 
 ### Published ADRs (linked)
 
-- [ADR 0001: Fractal Indicator Composition Architecture](docs/adr/0001-fractal-indicator-composition-architecture.md)
-- [ADR 0001: Security, Compliance, and Documentation Automation](docs/adr/0001-security-compliance-automation.md)
-- [ADR 0002: Versioned Market Data Storage](docs/adr/0002-versioned-market-data-storage.md)
-- [ADR 0002: Serotonin Controller - Hysteretic Hold Logic with SRE Observability](docs/adr/0002-serotonin-controller-architecture.md)
-- [ADR 0003: Automated Data Quality Framework](docs/adr/0003-automated-data-quality-framework.md)
-- [ADR 0003: Principal System Architect Security Framework](docs/adr/0003-principal-architect-security-framework.md)
-- [ADR 0004: Contract-First Modular Architecture](docs/adr/0004-contract-first-modular-architecture.md)
-- [ADR 0005: Multi-Exchange Adapter Framework](docs/adr/0005-multi-exchange-adapter-framework.md)
-- [ADR 0006: TACL / Thermodynamic Control Layer](docs/adr/0006-tacl-thermo-control-layer.md)
-- [ADR 0007: Core State Lattice and Canonical Feature Fabric](docs/adr/0007-core-state-lattice-canonical-features.md)
-- [ADR 0008: Execution Risk-Aware Order Router](docs/adr/0008-execution-risk-aware-order-router.md)
-- [ADR 0009: Runtime Deterministic Scheduler and Isolation Rings](docs/adr/0009-runtime-deterministic-scheduler.md)
-- [ADR 0010: Observability Unified Telemetry Fabric](docs/adr/0010-observability-unified-telemetry-fabric.md)
-- [ADR 0011: TACL Adaptive Thermal Governor for System Load](docs/adr/0011-tacl-adaptive-thermal-governor.md)
-- [ADR 0012: Contract Boundaries for Control Plane Coordination](docs/adr/0012-contract-boundaries-control-plane.md)
-- [ADR 0013: Failure Mode Drills and Autonomous Fallbacks](docs/adr/0013-failure-mode-drills-and-fallbacks.md)
+- [ADR 0001: Fractal Indicator Composition Architecture](../adr/0001-fractal-indicator-composition-architecture.md)
+- [ADR 0001: Security, Compliance, and Documentation Automation](../adr/0001-security-compliance-automation.md)
+- [ADR 0002: Versioned Market Data Storage](../adr/0002-versioned-market-data-storage.md)
+- [ADR 0002: Serotonin Controller - Hysteretic Hold Logic with SRE Observability](../adr/0002-serotonin-controller-architecture.md)
+- [ADR 0003: Automated Data Quality Framework](../adr/0003-automated-data-quality-framework.md)
+- [ADR 0003: Principal System Architect Security Framework](../adr/0003-principal-architect-security-framework.md)
+- [ADR 0004: Contract-First Modular Architecture](../adr/0004-contract-first-modular-architecture.md)
+- [ADR 0005: Multi-Exchange Adapter Framework](../adr/0005-multi-exchange-adapter-framework.md)
+- [ADR 0006: TACL / Thermodynamic Control Layer](../adr/0006-tacl-thermo-control-layer.md)
+- [ADR 0007: Core State Lattice and Canonical Feature Fabric](../adr/0007-core-state-lattice-canonical-features.md)
+- [ADR 0008: Execution Risk-Aware Order Router](../adr/0008-execution-risk-aware-order-router.md)
+- [ADR 0009: Runtime Deterministic Scheduler and Isolation Rings](../adr/0009-runtime-deterministic-scheduler.md)
+- [ADR 0010: Observability Unified Telemetry Fabric](../adr/0010-observability-unified-telemetry-fabric.md)
+- [ADR 0011: TACL Adaptive Thermal Governor for System Load](../adr/0011-tacl-adaptive-thermal-governor.md)
+- [ADR 0012: Contract Boundaries for Control Plane Coordination](../adr/0012-contract-boundaries-control-plane.md)
+- [ADR 0013: Failure Mode Drills and Autonomous Fallbacks](../adr/0013-failure-mode-drills-and-fallbacks.md)
 
 ### Coverage Gaps (<90%) & Missing Artifacts
 
@@ -617,11 +617,11 @@ The creation of this document addresses a critical gap in the documentation gove
 
 ### References
 
-- [Documentation Governance Framework](docs/documentation_governance.md)
-- [Standardization Playbook](docs/documentation_standardisation_playbook.md)
-- [Quality Metrics Handbook](docs/documentation_quality_metrics.md)
-- [Formalization Index](docs/FORMALIZATION_INDEX.md)
-- [Template Registry](docs/templates/README.md)
+- [Documentation Governance Framework](../documentation_governance.md)
+- [Standardization Playbook](../documentation_standardisation_playbook.md)
+- [Quality Metrics Handbook](../documentation_quality_metrics.md)
+- [Formalization Index](../FORMALIZATION_INDEX.md)
+- [Template Registry](../templates/README.md)
 
 ### Glossary
 

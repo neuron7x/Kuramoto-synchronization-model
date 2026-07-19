@@ -679,5 +679,5 @@ with initialize(version_base=None, config_path="../conf"):
 
 - [Indicator Guide](./indicators.md) - Detailed indicator documentation
 - [Architecture](./ARCHITECTURE.md) - System design overview
-- [Risk Management](./risk_management.md) - Risk control mechanisms
+- [Risk Management](./risk_controls.md) - Risk control mechanisms
 - [Backtesting](./backtest.md) - Backtesting framework guide

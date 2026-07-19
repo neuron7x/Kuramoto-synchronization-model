@@ -170,4 +170,4 @@ Key points:
 
 - [Architecture Overview](../ARCHITECTURE.md)
 - [Contributing Guide](../../CONTRIBUTING.md)
-- [Development Setup](../../SETUP.md)
+- [Development Setup](../operations/SETUP.md)

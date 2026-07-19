@@ -99,8 +99,8 @@ These sample datasets should be:
 ## References
 
 - [Data Generation Documentation](../templates/sample_data.md)
-- [Market Feed Implementation](../../MARKET_FEED_IMPLEMENTATION_SUMMARY.md)
-- [Testing Guide](../../TESTING.md)
+- [Market Feed Implementation](../market_feed_recordings.md)
+- [Testing Guide](../operations/TESTING.md)
 
 ## Changelog
 

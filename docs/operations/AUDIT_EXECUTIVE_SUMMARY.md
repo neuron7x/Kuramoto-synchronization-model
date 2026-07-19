@@ -143,17 +143,17 @@ All audit deliverables are located in the repository:
    - Top 10 prioritized remediations
    - OWASP/NIST compliance mapping
 
-2. **[audit/findings.json](audit/findings.json)** (9KB)
+2. **[audit/findings.json](../../audit/findings.json)** (9KB)
    - Machine-readable format
    - 10 findings with severity, area, evidence
    - Remediation steps and verification commands
 
-3. **[audit/artifacts/](audit/artifacts/)** (1.1MB)
+3. **[audit/artifacts/](../../audit/artifacts/)** (1.1MB)
    - 21 raw tool outputs
    - Reproducible evidence
    - Timestamps and versions
 
-4. **[audit/README.md](audit/README.md)** (5KB)
+4. **[audit/README.md](../../audit/README.md)** (5KB)
    - Quick reference guide
    - Verification commands
    - Next steps

@@ -56,7 +56,7 @@ Links use `../` because this document lives under `docs/`; they resolve to the r
 - `observability` passively consumes metrics/traces/logs from every module; no reverse imports allowed.
 - `tacl` subscribes to latency/coherency/cost metrics and can only actuate `runtime` via the control API with human-approved gates.
 
-Schema and API diagrams live in [`docs/architecture/system_overview.md`](architecture/system_overview.md); any cross-module change must update the relevant schema version and cross-reference the change in [`DOCUMENTATION_SUMMARY.md`](../DOCUMENTATION_SUMMARY.md).
+Schema and API diagrams live in [`docs/architecture/system_overview.md`](architecture/system_overview.md); any cross-module change must update the relevant schema version and cross-reference the change in [`DOCUMENTATION_SUMMARY.md`](operations/DOCUMENTATION_SUMMARY.md).
 
 ## Data and Knowledge Fabric
 
@@ -114,7 +114,7 @@ cross-module dependencies.
 - **Compliance:** Trade surveillance, retention, and audit obligations referenced in
   [`docs/governance.md`](governance.md) and incident playbooks.
 - **Documentation:** Every architectural change must include updates to this blueprint, affected diagrams,
-  and cross-references tracked in [`DOCUMENTATION_SUMMARY.md`](../DOCUMENTATION_SUMMARY.md).
+  and cross-references tracked in [`DOCUMENTATION_SUMMARY.md`](operations/DOCUMENTATION_SUMMARY.md).
 
 ## Change Management & Documentation Map
 

@@ -36,19 +36,26 @@ Regeneration requires **pip-tools** and **network access to the index**. Run
 from the repo root with a Python 3.12 interpreter:
 
 ```bash
-# runtime lock
-pip-compile --generate-hashes --constraint=constraints/security.txt \
+# runtime lock (--allow-unsafe pins+hashes the backends, FUP-009)
+pip-compile --generate-hashes --allow-unsafe --constraint=constraints/security.txt \
     --no-strip-extras --output-file=requirements.lock pyproject.toml
 
-# dev lock (see curated addendum note below)
-pip-compile --generate-hashes --constraint=constraints/security.txt \
-    --extra=dev --no-strip-extras --output-file=requirements-dev.lock pyproject.toml
+# dev lock (--allow-unsafe + see curated addendum note below)
+pip-compile --generate-hashes --allow-unsafe --constraint=constraints/security.txt \
+    --extra=dev --no-strip-extras --output-file=requirements-dev.lock pyproject.toml <curated-addendum.in>
 
-# scan lock — constrained to the runtime lock so it can never drift below it
-pip-compile --generate-hashes --constraint=constraints/security.txt \
+# scan lock — constrained to the runtime lock so it can never drift below it;
+# --allow-unsafe pins the backends, and the pip-audit scanner is a curated
+# addendum (SEC-002, see docs/SCAN_TOOLCHAIN_POLICY.md)
+pip-compile --generate-hashes --allow-unsafe --constraint=constraints/security.txt \
     --constraint=requirements.lock --no-annotate \
-    --output-file=requirements-scan.lock --strip-extras requirements-scan.txt
+    --output-file=requirements-scan.lock --strip-extras requirements-scan.txt <scan-addendum.in>
 ```
+
+Seed each output path with the current lock first (no-drift discipline) and pass
+the curated pins (`POT`, `pytest-timeout` for the dev lock; `pip-audit==2.10.1`
+for the scan lock) as an additional input file so they are retained and hashed;
+then restore the documented header note.
 
 ### No-drift discipline
 
@@ -76,14 +83,24 @@ Both are declared in `requirements-dev.txt`; pin them to the versions already in
 the dev lock and pass them as an additional input file when regenerating so they
 resolve and receive `--hash` entries. Verify no other version drifts afterward.
 
-## Known caveat: build backends
+## Build backends now pinned + hashed (FUP-009)
 
-The locks intentionally do **not** pin `setuptools`/`pip`/`wheel` (pip-compile's
-"unsafe" set). Under `pip install --require-hashes`, pip requires hashes for a
-package only when it must *install* it; these backends are expected to already
-be present in the hermetic base image (ENV-005). If a fully self-contained,
-backend-hashed lock is later required, regenerate with `--allow-unsafe` — note
-that this is a reviewable addition of new pinned lines, not a silent change.
+The locks are regenerated with **`--allow-unsafe`**, so pip-compile's "unsafe"
+set (`setuptools`/`pip`/`wheel`) is now **pinned and hashed** wherever the
+resolution actually pulls it — e.g. `setuptools==81.0.0` (pinned by
+`constraints/security.txt`) enters the runtime lock via `ccxt`/`torch`. This
+closes the ENV-003 gap where `pip install --require-hashes -r requirements.lock`
+failed because `ccxt` pulled an unpinned `setuptools>=60.9.0`.
+
+The `--allow-unsafe` flag is a **reviewable addition of new pinned lines**, not
+a silent change: the resolver diff shows only the added backend blocks (plus
+their hashes) and no existing package version moves. `pip` and `wheel` appear in
+a lock only when that lock's dependency tree actually requires them (e.g. `pip`
+enters the dev lock via `pip-tools`); the runtime lock only needs `setuptools`.
+
+`check_lock_hashes.py` still exempts the backend names from the *mandatory*-hash
+rule (`ALLOW_UNHASHED_NAMES`), but they are now hashed regardless, so the
+`--require-hashes` install is fully self-contained.
 
 ## Verification (CI)
 

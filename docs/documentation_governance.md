@@ -302,7 +302,7 @@ Key quality indicators tracked in the metrics snapshot:
 - Identify automation opportunities
 - Update governance framework
 
-**Output:** Prioritized improvements documented in [DOCUMENTATION_SUMMARY.md](../DOCUMENTATION_SUMMARY.md)
+**Output:** Prioritized improvements documented in [DOCUMENTATION_SUMMARY.md](operations/DOCUMENTATION_SUMMARY.md)
 
 #### 2. Documentation Debt Tracking
 **Purpose:** Capture and prioritize technical debt in documentation
@@ -310,7 +310,7 @@ Key quality indicators tracked in the metrics snapshot:
 **Process:**
 - Contributors raise "Docs Debt" issues for: stale content, missing verifications, incomplete metadata, broken links
 - Documentation Steward triages and assigns owners
-- Tracked in [Issue Tracking](../DOCUMENTATION_SUMMARY.md#issue-tracking)
+- Tracked in [Issue Tracking](operations/DOCUMENTATION_SUMMARY.md#issue-tracking)
 
 **Metrics:** Debt age distribution, resolution velocity, debt creation rate
 

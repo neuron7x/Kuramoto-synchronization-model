@@ -253,8 +253,8 @@ deriv(system_free_energy[5m])
 
 ### Related Documents
 
-- **[HPC_AI_FINAL_REPORT.md](../../HPC_AI_FINAL_REPORT.md)**: HPC-AI integration
-- **[SYSTEM_OPTIMIZATION_SUMMARY.md](../../SYSTEM_OPTIMIZATION_SUMMARY.md)**: System optimizations
+- **[HPC_AI_FINAL_REPORT.md](README.md)**: HPC-AI integration
+- **[SYSTEM_OPTIMIZATION_SUMMARY.md](../operations/SYSTEM_OPTIMIZATION_SUMMARY.md)**: System optimizations
 
 ## Operational Procedures
 
@@ -411,7 +411,7 @@ python scripts/generate_thermo_compliance_report.py \
 ### External Links
 
 - [GitHub Repository](https://github.com/neuron7xLab/GeoSync)
-- [CI/CD Pipeline](../.github/workflows/thermo-evolution.yml)
+- [CI/CD Pipeline](../../.github/workflows/physics-2026-gate.yml)
 - [Prometheus Metrics](http://localhost:9090)
 - [API Documentation](http://localhost:8080/docs)
 

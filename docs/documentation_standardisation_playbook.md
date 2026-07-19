@@ -291,6 +291,6 @@ Allow flexibility when:
 
 - [Documentation Governance and Quality Framework](documentation_governance.md)
 - [Documentation Template Catalogue](templates/README.md)
-- [Documentation Enhancement Summary](../DOCUMENTATION_SUMMARY.md)
+- [Documentation Enhancement Summary](operations/DOCUMENTATION_SUMMARY.md)
 - [Quality Gates](quality_gates.md)
 - [Operational Readiness Runbooks](operational_readiness_runbooks.md)

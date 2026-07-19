@@ -1,6 +1,6 @@
 # Remediation Ledger (generated)
 
-SSOT. Items 142, closed 26. Follow-ups 8.
+SSOT. Items 142, closed 30. Follow-ups 8. Escalations 1.
 
 ## Gate G1 — 15/22 closed
 | ID | Sev | Stream | Status |
@@ -28,7 +28,7 @@ SSOT. Items 142, closed 26. Follow-ups 8.
 | REL-013 | high | REL | open |
 | REL-014 | crit | REL | open |
 
-## Gate G2 — 6/46 closed
+## Gate G2 — 8/46 closed
 | ID | Sev | Stream | Status |
 |---|---|---|---|
 | ENV-001 | crit | ENV | closed |
@@ -39,12 +39,12 @@ SSOT. Items 142, closed 26. Follow-ups 8.
 | ENV-006 | medi | ENV | open |
 | ENV-007 | high | ENV | open |
 | ENV-008 | high | ENV | open |
-| ENV-009 | crit | ENV | open |
+| ENV-009 | crit | ENV | closed |
 | ENV-010 | high | ENV | open |
 | ENV-011 | high | ENV | open |
 | ENV-012 | high | ENV | open |
 | SEC-001 | crit | SEC | closed |
-| SEC-002 | crit | SEC | open |
+| SEC-002 | crit | SEC | closed |
 | SEC-003 | crit | SEC | open |
 | SEC-004 | high | SEC | open |
 | SEC-005 | high | SEC | open |
@@ -78,7 +78,7 @@ SSOT. Items 142, closed 26. Follow-ups 8.
 | TST-017 | crit | TST | open |
 | TST-018 | high | TST | open |
 
-## Gate G3 — 1/36 closed
+## Gate G3 — 2/36 closed
 | ID | Sev | Stream | Status |
 |---|---|---|---|
 | ARC-001 | crit | ARC | open |
@@ -99,7 +99,7 @@ SSOT. Items 142, closed 26. Follow-ups 8.
 | ARC-016 | crit | ARC | open |
 | ARC-017 | crit | ARC | open |
 | ARC-018 | medi | ARC | open |
-| DAT-001 | crit | DAT | open |
+| DAT-001 | crit | DAT | closed |
 | DAT-002 | crit | DAT | open |
 | DAT-003 | crit | DAT | open |
 | DAT-004 | high | DAT | open |
@@ -118,10 +118,10 @@ SSOT. Items 142, closed 26. Follow-ups 8.
 | PKG-007 | medi | PKG | open |
 | PKG-008 | high | PKG | open |
 
-## Gate G4 — 4/38 closed
+## Gate G4 — 5/38 closed
 | ID | Sev | Stream | Status |
 |---|---|---|---|
-| DOC-001 | crit | DOC | open |
+| DOC-001 | crit | DOC | closed |
 | DOC-002 | high | DOC | open |
 | DOC-003 | crit | DOC | closed |
 | DOC-004 | high | DOC | open |

@@ -441,7 +441,7 @@ If resolution requires follow-up work:
    - Assign owner and due date
 
 2. **Update Action Item Register**
-   - Add to [`reports/incidents/action_item_register.md`](../reports/incidents/action_item_register.md)
+   - Add to [`reports/incidents/action_item_register.md`](INCIDENT_RUNBOOK.md)
    - Track until completion
 
 3. **Schedule Review**
@@ -477,7 +477,7 @@ Optional but recommended for:
 ### Process
 
 **Step 1: Create Postmortem Document**
-- Use template: [`reports/incidents/postmortem_template.md`](../reports/incidents/postmortem_template.md)
+- Use template: [`reports/incidents/postmortem_template.md`](POSTMORTEM_TEMPLATE.md)
 - Create directory: `reports/incidents/YYYY/incident-YYYYMMDD-brief-name/`
 - Gather artifacts: logs, dashboards, screenshots, metrics
 
@@ -503,7 +503,7 @@ Optional but recommended for:
 - Share in all-hands if significant
 
 **Step 5: Track Action Items**
-- Add all action items to [`reports/incidents/action_item_register.md`](../reports/incidents/action_item_register.md)
+- Add all action items to [`reports/incidents/action_item_register.md`](INCIDENT_RUNBOOK.md)
 - Assign owners and due dates
 - Track in weekly incident review
 

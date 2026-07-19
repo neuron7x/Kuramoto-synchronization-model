@@ -1,6 +1,6 @@
 # Deployment Guide
 
-This guide outlines how to run GeoSync with Docker Compose for workstation and staging setups and how to prepare a Helm-based deployment for Kubernetes clusters. It also explains how to manage sensitive configuration and wire health checks into your automation pipelines. For a visual overview of the services involved in each environment, refer to the [architecture diagrams](docs/architecture/system_overview.md) and [feature-store topology](docs/architecture/feature_store.md) before proceeding with environment-specific steps.
+This guide outlines how to run GeoSync with Docker Compose for workstation and staging setups and how to prepare a Helm-based deployment for Kubernetes clusters. It also explains how to manage sensitive configuration and wire health checks into your automation pipelines. For a visual overview of the services involved in each environment, refer to the [architecture diagrams](../architecture/system_overview.md) and [feature-store topology](../architecture/feature_store.md) before proceeding with environment-specific steps.
 
 ## Prerequisites
 
@@ -13,7 +13,7 @@ Before deploying, install the following tools:
 
 ### Dependency security guardrails
 
-⚠️ **CRITICAL**: As of 2025-11-17, the security constraint policy has been significantly enhanced to address a critical supply chain vulnerability. See [SECURITY_CONSTRAINT_POLICY.md](SECURITY_CONSTRAINT_POLICY.md) for full details.
+⚠️ **CRITICAL**: As of 2025-11-17, the security constraint policy has been significantly enhanced to address a critical supply chain vulnerability. See [SECURITY_CONSTRAINT_POLICY.md](../security/dependency_policy.md) for full details.
 
 - The repository ships with `constraints/security.txt`, which enforces exact versions of **all security-critical packages**:
   - **HTTP Stack**: `requests`, `urllib3`, `certifi`, `idna`, `charset-normalizer`
@@ -54,7 +54,7 @@ Before deploying, install the following tools:
 
 - Commit the updated constraint and regenerated lock files. Dependabot is configured to watch `/constraints/security.txt`, so
   CVE-driven updates will surface as automated pull requests that follow the same workflow.
-  See [docs/SECURITY_DEPENDENCIES.md](docs/SECURITY_DEPENDENCIES.md) for the complete dependency hardening playbook.
+  See [docs/SECURITY_DEPENDENCIES.md](../SECURITY_DEPENDENCIES.md) for the complete dependency hardening playbook.
 
 ## Configuration Management
 

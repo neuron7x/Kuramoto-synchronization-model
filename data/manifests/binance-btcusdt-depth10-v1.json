@@ -1,0 +1,53 @@
+{
+  "manifest_version": "dataset_manifest.v1",
+  "id": "binance-btcusdt-depth10-v1",
+  "source": {
+    "vendor": "Binance",
+    "origin": "exchange_public",
+    "uri": "https://fapi.binance.com/fapi/v1/depth?symbol=BTCUSDT&limit=10",
+    "retrieval_method": "collect_binance_l2.v1 public REST (no auth)"
+  },
+  "retrieval_time": "2026-06-20T00:00:00Z",
+  "query": "BINANCE_FUTURES_DEPTH symbol=BTCUSDT limit=10 (see data/l2_manifest.json)",
+  "license": "PUBLIC_NO_LICENSE",
+  "license_verified": false,
+  "checksum": {
+    "algorithm": "sha256",
+    "value": "03e73c0189b975545df16b7f2001cacc13c4d602d4bae9eb4945d5a2d54912e0"
+  },
+  "bytes": 206533,
+  "schema": {
+    "format": "csv",
+    "columns": [
+      "timestamp",
+      "price",
+      "bid_px_1..10",
+      "bid_sz_1..10",
+      "ask_px_1..10",
+      "ask_sz_1..10"
+    ],
+    "description": "Real Binance USD-M futures L2 depth snapshot (BTCUSDT, 10 levels)."
+  },
+  "coverage": {
+    "rows": null,
+    "start": "2026-06-20",
+    "end": "2026-06-20",
+    "assets": 1,
+    "description": "Single-venue real order-book depth capture; venue=binance-usdm-futures."
+  },
+  "revision_status": "FROZEN",
+  "access_restrictions": "Binance API terms of use apply; redistribution rights NOT established. No license granted.",
+  "evidence_class": "MEASURED",
+  "files": [
+    {
+      "path": "data/raw/binance_btcusdt_depth10.csv",
+      "checksum_sha256": "2e648fdfd49a05db8858d6202d884b9d227941e38737e10e8aedbf4406d080c8",
+      "bytes": 206533
+    }
+  ],
+  "flags": [
+    "REAL_DATA_CONTRADICTS_SYNTHETIC_ONLY_BOUNDARY",
+    "UNLICENSED_PENDING_SEC-015"
+  ],
+  "notes": "REAL market data in a synthetic-only/NO_DEPLOY repo. license=PUBLIC_NO_LICENSE is NOT a granted license -> gate fails closed until SEC-015 clears or the data is removed."
+}

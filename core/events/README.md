@@ -165,7 +165,7 @@ if event_id in processed_cache:
 ### Runbooks:
 - [Event Bus Recovery](../../docs/operational_handbook.md#event-bus-recovery)
 - [Event Replay Procedure](../../docs/operational_handbook.md#event-replay)
-- [Schema Evolution Guide](../../docs/schemas/README.md)
+- [Schema Evolution Guide](../../docs/schemas/index.json)
 - [Dead Letter Queue Management](../../docs/operational_handbook.md#dlq-management)
 
 ## Testing Strategy
@@ -519,6 +519,6 @@ FillEvent(
 ## See Also
 
 - [System Modules Reference](../../docs/architecture/system_modules_reference.md)
-- [Event Schema Registry](../../docs/schemas/README.md)
+- [Event Schema Registry](../../docs/schemas/index.json)
 - [Operational Handbook: Event Bus](../../docs/operational_handbook.md#event-bus)
-- [Testing Guide: Event-Driven Systems](../../docs/testing/event_driven.md)
+- [Testing Guide: Event-Driven Systems](../../docs/integrations/event_channels.md)

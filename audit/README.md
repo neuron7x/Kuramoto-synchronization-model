@@ -15,7 +15,7 @@
 
 ## Quick Links
 
-- **[AUDIT_REPORT.md](../AUDIT_REPORT.md)** - Full 27KB report with detailed findings
+- **[AUDIT_REPORT.md](../docs/operations/AUDIT_REPORT.md)** - Full 27KB report with detailed findings
 - **[findings.json](findings.json)** - Machine-readable findings (10 items)
 - **[artifacts/](artifacts/)** - Raw tool outputs (675KB)
 

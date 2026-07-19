@@ -584,13 +584,18 @@
       "class": "CONTROL-GAP",
       "workstream": "ENV",
       "owner": "Build Engineer",
-      "source_evidence": "scripts/ci/preflight_environment.py; tests.",
+      "source_evidence": "preflight_environment.py(11-class exit codes,editable-detect); test(17)",
       "due_gate": "G2",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "ENV-001–ENV-003"
+      "residual_risk": "closed-wave6",
+      "dependencies": "ENV-001–ENV-003",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "ENV-010",
@@ -1373,13 +1378,18 @@
       "class": "KNOWN-DEFECT",
       "workstream": "SEC",
       "owner": "Security Engineer",
-      "source_evidence": "requirements-scan.lock; workflow receipt.",
+      "source_evidence": "requirements-scan.lock pip-audit==2.10.1 pinned+hashed; check_scan_toolchain.py(offline→RED,no false-GREEN); test(16); receipt",
       "due_gate": "G2",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "ENV-003"
+      "residual_risk": "closed-wave6",
+      "dependencies": "ENV-003",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "SEC-003",
@@ -1623,13 +1633,18 @@
       "class": "KNOWN-DEFECT",
       "workstream": "DOC",
       "owner": "Documentation Engineer",
-      "source_evidence": "geosync_link_audit.json; docs link JUnit.",
+      "source_evidence": "check_links.py(1097 md,0 broken/0 outside-root); 149 links fixed; link_allowlist.json; test(7); geosync_link_audit.json",
       "due_gate": "G4",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "REL-007"
+      "residual_risk": "closed-wave6",
+      "dependencies": "REL-007",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "DOC-002",
@@ -2123,13 +2138,18 @@
       "class": "CONTROL-GAP",
       "workstream": "DAT",
       "owner": "Data Steward",
-      "source_evidence": "data/manifests/*.json; schema validation.",
+      "source_evidence": "data/manifests/*(9); dataset_manifest.schema.json; check_dataset_manifests.py(fail-closed RED on unlicensed); test(16). RED by design — real unlicensed data alarm.",
       "due_gate": "G3",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "SEC-015"
+      "residual_risk": "closed-wave6",
+      "dependencies": "SEC-015",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "DAT-002",
@@ -2409,7 +2429,7 @@
       "dependencies": "All P0 tasks"
     }
   ],
-  "closed_count": 26,
+  "closed_count": 30,
   "followups": [
     {
       "id": "FUP-001",
@@ -2450,6 +2470,18 @@
       "id": "FUP-008",
       "ref": "RES-008",
       "note": "flagship verdict INSUFFICIENT_EVIDENCE: needs a same-pinned-snapshot rerun to confirm the 70-defect set reproducible before SUPPORTED."
+    }
+  ],
+  "escalations": [
+    {
+      "id": "ESC-001",
+      "severity": "HIGH",
+      "ref": "DAT-001 → SEC-015",
+      "date": "2026-07-19",
+      "finding": "Repo publicly framed synthetic-only/NO_DEPLOY contains committed REAL UNLICENSED empirical market data: data/askar/+data/askar_full/ (53 named instruments incl SPDR S&P500 ETF, XAUUSD, EURUSD, 2003-2026) + data/raw/binance_btcusdt_depth10.csv (PUBLIC_NO_LICENSE). Independently reviewer-confirmed TRUE POSITIVE (real prices/timestamps, checksums bit-match, recorded MEASURED not laundered).",
+      "risk": "IP/license exposure; contradicts GOV-005 synthetic-only boundary framing.",
+      "resolution": "SEC-015 governance decision: establish+record a license (license_verified:true) OR remove the data. check_dataset_manifests.py stays RED until resolved.",
+      "status": "OPEN"
     }
   ]
 }

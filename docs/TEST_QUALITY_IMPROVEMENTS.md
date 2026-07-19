@@ -311,7 +311,7 @@ The improvements provide a solid foundation for continued test quality enhanceme
 
 ## References
 
-- [TESTING.md](../TESTING.md) - General testing guide
+- [TESTING.md](operations/TESTING.md) - General testing guide
 - [TEST_ARCHITECTURE.md](TEST_ARCHITECTURE.md) - Test architecture and patterns
 - pytest documentation: https://docs.pytest.org/
 - Test analysis script: `/tmp/improve_tests.py`

@@ -384,12 +384,12 @@ REVIEW_NOTES:
 ### Getting Help
 
 1. **Check documentation:**
-   - [Agent Configuration](.github/agents/README.md)
-   - [Integration Guide](.github/agents/INTEGRATION.md)
-   - [4C Principles](.github/agents/4C-PRINCIPLES.md)
+   - [Agent Configuration](../../.github/agents/README.md)
+   - [Integration Guide](../../.github/agents/INTEGRATION.md)
+   - [4C Principles](../../.github/agents/4C-PRINCIPLES.md)
 
 2. **Review examples:**
-   - [Example Output](.github/agents/example-output.md)
+   - [Example Output](../../.github/agents/example-output.md)
    - Real PR comments from the agent
 
 3. **Open an issue:**
@@ -414,10 +414,10 @@ To improve the agent:
 
 ## Related Documentation
 
-- [4C Principles](.github/agents/4C-PRINCIPLES.md) - Documentation standards
-- [Integration Guide](.github/agents/INTEGRATION.md) - Technical setup
-- [Example Output](.github/agents/example-output.md) - Sample responses
-- [Agent Configuration](.github/agents/README.md) - All available agents
+- [4C Principles](../../.github/agents/4C-PRINCIPLES.md) - Documentation standards
+- [Integration Guide](../../.github/agents/INTEGRATION.md) - Technical setup
+- [Example Output](../../.github/agents/example-output.md) - Sample responses
+- [Agent Configuration](../../.github/agents/README.md) - All available agents
 
 ## Changelog
 

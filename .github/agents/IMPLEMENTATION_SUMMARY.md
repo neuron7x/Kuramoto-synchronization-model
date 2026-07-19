@@ -211,11 +211,11 @@ response = openai.ChatCompletion.create(
 ## References
 
 ### Internal Documentation
-- [Agent Configuration](.github/agents/README.md)
-- [User Guide](../docs/DOC_PR_COPILOT_GUIDE.md)
-- [Integration Guide](.github/agents/INTEGRATION.md)
-- [4C Principles](.github/agents/4C-PRINCIPLES.md)
-- [Example Outputs](.github/agents/example-output.md)
+- [Agent Configuration](README.md)
+- [User Guide](doc-pr-copilot-v2.md)
+- [Integration Guide](INTEGRATION.md)
+- [4C Principles](4C-PRINCIPLES.md)
+- [Example Outputs](example-output.md)
 
 ### External Standards
 - [Plain Language Guidelines](https://www.plainlanguage.gov/)

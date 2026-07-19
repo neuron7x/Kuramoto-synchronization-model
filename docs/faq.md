@@ -340,7 +340,7 @@ pytest tests/integration/
 pytest tests/property/
 ```
 
-See [TESTING.md](../TESTING.md) for comprehensive testing documentation.
+See [TESTING.md](operations/TESTING.md) for comprehensive testing documentation.
 
 ### What is property-based testing?
 

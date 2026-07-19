@@ -46,7 +46,7 @@ GeoSync indicators derive from validated theoretical frameworks:
 - **Multiscale Fractal Analysis** (Mandelbrot, Hurst) — multi-timeframe self-similarity measures for trend regime identification
 - **Information-Theoretic Entropy** (Shannon, Tsallis) — cross-asset mutual information and complexity measures
 
-Full citation map: [`docs/BIBLIOGRAPHY.md`](docs/BIBLIOGRAPHY.md) · [`docs/CITATION_MAP.md`](docs/CITATION_MAP.md)
+Full citation map: [`docs/BIBLIOGRAPHY.md`](../BIBLIOGRAPHY.md) · [`docs/CITATION_MAP.md`](../CITATION_MAP.md)
 
 ---
 
@@ -202,11 +202,11 @@ GeoSync is available for institutional evaluation under a mutual NDA. The evalua
 
 ## References
 
-Full scientific bibliography: [`docs/BIBLIOGRAPHY.md`](docs/BIBLIOGRAPHY.md)  
-Citation policy and sourcing standards: [`docs/CITATION_POLICY.md`](docs/CITATION_POLICY.md)  
-Architecture Decision Records: [`docs/adr/`](docs/adr/)  
-Security documentation: [`docs/security/`](docs/security/) · [`SECURITY.md`](SECURITY.md)  
-Full technical documentation: [`docs/`](docs/) · [`README.md`](README.md)
+Full scientific bibliography: [`docs/BIBLIOGRAPHY.md`](../BIBLIOGRAPHY.md)  
+Citation policy and sourcing standards: [`docs/CITATION_POLICY.md`](../CITATION_POLICY.md)  
+Architecture Decision Records: [`docs/adr/`](../adr/)  
+Security documentation: [`docs/security/`](../security/) · [`SECURITY.md`](../../SECURITY.md)  
+Full technical documentation: [`docs/`](../) · [`README.md`](../../README.md)
 
 ---
 

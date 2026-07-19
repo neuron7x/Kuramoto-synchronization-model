@@ -90,6 +90,10 @@
       "sha256": "0da684ef26189993918c8ef0611dc305e2a2ab5de7997b9ffa48d259e2fa93c5"
     },
     {
+      "path": "scripts/ci/check_dataset_manifests.py",
+      "sha256": "894c5087dc9251c41ebb219496bbf4b3f8313ed61954690a1ed02774e95d3566"
+    },
+    {
       "path": "scripts/ci/check_debt_baseline_monotonic.py",
       "sha256": "aa67b98e8be4d75626a0dc04447485697d068cf83902eed32f28807dbe887e00"
     },
@@ -156,6 +160,10 @@
     {
       "path": "scripts/ci/check_inventory_sync.py",
       "sha256": "d2c2143d107f6124d62b295cf7b1baa7aa85778f0e2e99839fed07303b63d8a9"
+    },
+    {
+      "path": "scripts/ci/check_links.py",
+      "sha256": "443896c02d8e6fe2938746a9f90724c9e6541f806ac1c6fee5a94fcd51e69d8b"
     },
     {
       "path": "scripts/ci/check_lock_hashes.py",
@@ -240,6 +248,10 @@
     {
       "path": "scripts/ci/check_root_manifest.py",
       "sha256": "5123cb4eec9d83cd05e22a9ee6c6ad86ba14cb345b8fea4bd384700bef42d385"
+    },
+    {
+      "path": "scripts/ci/check_scan_toolchain.py",
+      "sha256": "2250c7e7a1355dcd7b65b9f3c6d26897f40d291f5259678fe7d3d4ad1f877b5e"
     },
     {
       "path": "scripts/ci/check_secret_boundary.py",
@@ -352,6 +364,10 @@
     {
       "path": "scripts/ci/pr_quality_sentinel.py",
       "sha256": "47e975016c3a2cf56b43c6e5c99ca04a0d9bdedbceacdd9fd61056cf18d75d47"
+    },
+    {
+      "path": "scripts/ci/preflight_environment.py",
+      "sha256": "48cfaee9bb3a6cab7d88350e77be7fb1bc72807d4018f54a51e08cde28961f4c"
     },
     {
       "path": "scripts/ci/probe_clean_clone.py",
