@@ -1634,7 +1634,6 @@
 3ba2db24fa30d67958f0c79a4a3a406c6a26da7f26350b7f1245e7343d365155  ./tests/optimization/test_optimization_examples.py
 3ba3ac4679a8b0ee40d4f19069cd66626d1febff0df894f0f1c37d378f342fe0  ./tests/core/cross_asset_kuramoto/test_walkforward_integrity.py
 3ba49cf254e1a408153c6060b19c2343e1f890a4b659529796a30b5a769446fe  ./tests/interfaces/test_live_runner_secrets.py
-3bc10cc4946e233fd8d69323ea5cb6dcd943fe8d7331cc47f4d153abb2566530  ./.gitlab-ci.yml
 3bc9036490c7b7962f21c50e0e2c6d82a1ef7720b2ea544ebea94de82e8f3a4e  ./.claude/commit_acceptors/T4-thermo-risk-lyapunov-objective.yaml
 3bd031363dec5e6766387d82e346d90fa689d1b28c1f959c2c161ded420696cb  ./src/geosync/core/security/incident.py
 3bd2b0a2b551bdf303085a5241d3aa369ed3cbb4a2fa689748faa8e6cc228001  ./src/geosync/research/transformer/contracts.py
@@ -3630,6 +3629,7 @@
 867793798d5a1b9ded141efe9fea9881d97ee48d85716d268e7165853d588c03  ./docs/api/API_REFERENCE.md
 867bc9b528ab7fb0c8c88caa5960bceec794120f0cbbff15419210246b19aa62  ./docs/zero_downtime_schema_migrations.md
 867ebeabdc5dbe45787c9349fe6fab8c3166ef8597d2cf7576497fa1ade4b357  ./reports/test_audit/baseline_run_20260522T145545Z/pip_freeze.txt
+8693e3d89c41d8e6fda58ef90a305c71aaf4bdece80e8d0b0039f99bc71ceaa4  ./.gitlab-ci.yml
 86a34e329e0183feeefe4707da5fd9529e330774792145df0a35ae4bbf4acc68  ./tests/governance/test_quantize_claim_exit_code.py
 86a935647957a5eb4cfc9d778bea377b600e6fbdfd424f44ef9fc4c28b600787  ./tests/unit/physics/test_T16_signalbus_dag.py
 86b264764ecbbc11e8067d2e5ab5c1c4fd202da83c0ad899171f0e13e259848e  ./apps/web/app/__tests__/web-vitals-reporter.test.tsx

@@ -80,5 +80,7 @@ integrity-gates:
     # INVENTORY managed-scope sync (tracked-managed delta must be 0)
     - python scripts/ci/check_inventory_sync.py
     # prove the two manifest gates are distinct, non-substitutable scopes
-    - python -m pytest tests/ci/test_manifest_scope.py -q --timeout=120
+    # (no --timeout flag: pytest-timeout is not installed here; the job-level
+    # timeout:10m bounds it and the test runs in <2s)
+    - python -m pytest tests/ci/test_manifest_scope.py -q -p no:cacheprovider
   allow_failure: false
