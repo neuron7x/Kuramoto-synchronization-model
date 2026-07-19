@@ -139,6 +139,12 @@ integrity-gates:
     # and check_dataset_manifests.py (DAT-001) is RED-by-design (real unlicensed
     # data pending SEC-015 governance) — neither runs in this slim gate; their
     # logic is covered by the falsification batteries below.
+    # NOTE: check_release_evidence.py (REL-011) is likewise RED-by-design — the
+    # release evidence bundle honestly reports release_readiness=NOT_READY while
+    # mandatory receipts (coverage/mutation/sbom/tests/wheel = TST-003/TST-010/…)
+    # are absent; the formal release verdict is REL-014's job. The bundle's
+    # integrity (digest-binding, determinism, schema, tamper-detection) is
+    # enforced by test_release_evidence.py below.
     # NOTE: check_env_preflight (ENV-001), full-tree check_secret_boundary AND
     # its test_secret_boundary (SEC-006) are NOT run here — the first needs the
     # full canonical dep set (enforced in the ENV-005 container), the secret
@@ -150,5 +156,5 @@ integrity-gates:
     # numpy, absent in this slim runner). tests/packaging/test_unicode_paths.py is
     # NOT run here (it would pull the root conftest); its enforcement is the
     # check_unicode_paths.py gate above.
-    - python -m pytest tests/ci/test_manifest_scope.py tests/ci/test_raci.py tests/ci/test_waivers.py tests/ci/test_state_ontology.py tests/ci/test_remediation_ledger.py tests/ci/test_release_policy.py tests/ci/test_version_ssot.py tests/ci/test_evidence_class.py tests/ci/test_flagship_rq.py tests/ci/test_doc_status.py tests/ci/test_cff_claims.py tests/ci/test_preregistration.py tests/ci/test_ci_permissions.py tests/ci/test_lock_hashes.py tests/ci/test_py_matrix.py tests/ci/test_baselines.py tests/ci/test_preflight_environment.py tests/ci/test_links.py tests/ci/test_scan_toolchain.py tests/ci/test_dataset_manifests.py tests/ci/test_data_lineage.py tests/ci/test_population_frame.py tests/ci/test_selection_bias.py tests/ci/test_power_uq.py tests/ci/test_terminology.py tests/ci/test_physics_score.py tests/ci/test_hermetic_image.py tests/ci/test_reproducible_archive.py -q -p no:cacheprovider
+    - python -m pytest tests/ci/test_manifest_scope.py tests/ci/test_raci.py tests/ci/test_waivers.py tests/ci/test_state_ontology.py tests/ci/test_remediation_ledger.py tests/ci/test_release_policy.py tests/ci/test_version_ssot.py tests/ci/test_evidence_class.py tests/ci/test_flagship_rq.py tests/ci/test_doc_status.py tests/ci/test_cff_claims.py tests/ci/test_preregistration.py tests/ci/test_ci_permissions.py tests/ci/test_lock_hashes.py tests/ci/test_py_matrix.py tests/ci/test_baselines.py tests/ci/test_preflight_environment.py tests/ci/test_links.py tests/ci/test_scan_toolchain.py tests/ci/test_dataset_manifests.py tests/ci/test_data_lineage.py tests/ci/test_population_frame.py tests/ci/test_selection_bias.py tests/ci/test_power_uq.py tests/ci/test_terminology.py tests/ci/test_physics_score.py tests/ci/test_hermetic_image.py tests/ci/test_reproducible_archive.py tests/ci/test_release_evidence.py -q -p no:cacheprovider
   allow_failure: false
