@@ -105,10 +105,17 @@ class RosensteinLyapunov:
         avg_div = np.zeros_like(divergence)
         avg_div[valid_mask] = divergence[valid_mask] / counts[valid_mask]
 
-        # 4. Linear regression on first 10 steps (or less)
-        fit_len = min(10, int(valid_mask.sum()))
-        t_vals = np.arange(fit_len, dtype=np.float64)
-        d_vals = avg_div[:fit_len]
+        # 4. Linear regression over the VALID scaling steps only.
+        # avg_div is zero-filled at invalid steps (np.zeros_like); those zeros
+        # are finite and would slip past np.isfinite, dragging the polyfit slope
+        # toward a spurious 0.0 anchor. Select by valid_mask so the time axis
+        # (step index k) stays aligned with its divergence value, since valid
+        # steps are not guaranteed to be a contiguous prefix.
+        valid_idx = np.flatnonzero(valid_mask)
+        fit_len = min(10, valid_idx.size)
+        sel = valid_idx[:fit_len]
+        t_vals = sel.astype(np.float64)
+        d_vals = avg_div[sel]
 
         if len(t_vals) < 3 or not np.all(np.isfinite(d_vals)):
             return LyapunovEstimate(0.0, False, math.inf, 0.0, False)
@@ -117,6 +124,19 @@ class RosensteinLyapunov:
         lambda_max = float(coeffs[0])
 
         if not math.isfinite(lambda_max):
+            return LyapunovEstimate(0.0, False, math.inf, 0.0, False)
+
+        # INV-LE3: Rosenstein λ is valid ONLY on the LINEAR scaling region.
+        # Gate on the coefficient of determination of the fit; below R2_MIN the
+        # divergence curve is non-scaling, so demote to is_valid=False and fail
+        # closed to λ=0.0 rather than returning a silent (unreliable) slope.
+        # bounds: R2_MIN=0.80 per INV-LE3; ss_tot==0 (flat curve) → non-scaling.
+        r2_min = 0.80
+        fit_vals = np.polyval(coeffs, t_vals)
+        ss_res = float(np.sum((d_vals - fit_vals) ** 2))
+        ss_tot = float(np.sum((d_vals - float(np.mean(d_vals))) ** 2))
+        r_squared = 1.0 - ss_res / ss_tot if ss_tot > 0.0 else 0.0
+        if r_squared < r2_min:
             return LyapunovEstimate(0.0, False, math.inf, 0.0, False)
 
         is_chaotic = lambda_max > 0.01  # small positive threshold

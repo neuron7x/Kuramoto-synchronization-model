@@ -172,6 +172,60 @@ def test_validator_requires_audit_frequency(sample_metadata: dict[str, object]) 
     assert any("Audit cadence" in issue.message for issue in report.issues)
 
 
+def test_explicit_false_independent_not_overridden_by_enabled(
+    sample_metadata: dict[str, object],
+) -> None:
+    """DEFECT 5: `{independent: false, enabled: true}` must read as non-independent.
+
+    The old `independent or enabled` let a truthy secondary key resurrect an
+    explicitly-disabled primary flag, greenlighting an un-audited system.
+    """
+
+    sample_metadata["independent_audit"] = {
+        "independent": False,
+        "enabled": True,
+        "frequency_days": 180,
+    }
+    validator = RegulatoryComplianceValidator()
+    report = validator.validate(sample_metadata)
+
+    assert not report.compliant
+    assert "Independent audit coverage is not confirmed" in {
+        issue.message for issue in report.issues
+    }
+
+
+def test_explicit_false_aligned_not_overridden_by_approved(
+    sample_metadata: dict[str, object],
+) -> None:
+    """DEFECT 5: `{aligned: false, approved: true}` must read as not-aligned."""
+
+    sample_metadata["remediation_alignment"] = {
+        "aligned": False,
+        "approved": True,
+        "reference": "jira://risk-123",
+    }
+    validator = RegulatoryComplianceValidator()
+    report = validator.validate(sample_metadata)
+
+    assert not report.compliant
+    assert any(
+        "Remediation commitments are not aligned" in issue.message for issue in report.issues
+    )
+
+
+def test_enabled_fallback_used_only_when_independent_absent(
+    sample_metadata: dict[str, object],
+) -> None:
+    """Fallback still works: `enabled` counts when `independent` is ABSENT."""
+
+    sample_metadata["independent_audit"] = {"enabled": True, "frequency_days": 180}
+    validator = RegulatoryComplianceValidator()
+    report = validator.validate(sample_metadata)
+
+    assert report.compliant
+
+
 def test_validator_accepts_string_remediation_reference(
     sample_metadata: dict[str, object],
 ) -> None:

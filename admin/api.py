@@ -10,6 +10,7 @@ Provides endpoints for:
 
 from __future__ import annotations
 
+import hmac
 import os
 from typing import Optional
 
@@ -68,7 +69,7 @@ def verify_token(
             detail="Admin API token not configured",
         )
 
-    if credentials.credentials != expected_token:
+    if not hmac.compare_digest(credentials.credentials, expected_token):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid authentication credentials",

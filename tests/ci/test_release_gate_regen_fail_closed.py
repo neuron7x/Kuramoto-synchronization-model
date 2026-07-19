@@ -29,6 +29,9 @@ _CASES: list[tuple[Callable[[bool], tuple[str, str]], dict[str, object]]] = [
         {"status": "PASS", "claim_boundary_enforced": True, "scope": "backtest"},
     ),
     (rg.probe_m_benchmarks, {"status": "PASS", "hardware_id": "x"}),
+    # DEFECT 1: probe_g_real_data ignored the regen returncode and read the
+    # (possibly stale) committed manifest -> GREEN on a crashed generator.
+    (rg.probe_g_real_data, {"status": "MEASURED_SINGLE", "manifests_found": 1}),
 ]
 
 

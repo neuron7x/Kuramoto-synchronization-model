@@ -17,7 +17,10 @@ from dataclasses import dataclass, field
 
 
 def args_hash(args: dict) -> str:
-    return hashlib.sha256(json.dumps(args, sort_keys=True).encode()).hexdigest()
+    # default=repr keeps the hash total on non-JSON-native values (datetimes,
+    # Decimals, custom objects) instead of raising TypeError on the authorize
+    # hot path — a crash there would be an availability failure, not a safe deny.
+    return hashlib.sha256(json.dumps(args, sort_keys=True, default=repr).encode()).hexdigest()
 
 
 @dataclass
@@ -34,6 +37,16 @@ class ActionCertificate:
 
 @dataclass
 class Gateway:
+    """Proof-carrying action gateway.
+
+    Replay protection is scoped to ``_used_nonces``, which lives on THIS
+    instance. Across processes / restarts / a distributed fleet, pass a shared,
+    durable nonce ledger (``Gateway(_used_nonces=shared_set)``) — otherwise the
+    same certificate can replay once per instance. ``expiry`` is inclusive: a
+    certificate is valid through ``clock == expiry`` and denied once the clock
+    advances past it.
+    """
+
     live_authorities: set = field(default_factory=set)  # currently granted authorities
     approvals: set = field(default_factory=set)  # {(action,destination,approval_class)}
     clock: int = 0

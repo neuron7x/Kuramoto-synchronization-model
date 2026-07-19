@@ -86,6 +86,32 @@ def test_fixed_single_edge_curvature_is_half() -> None:
     assert result["kappa_min"] == pytest.approx(0.5, abs=1e-12)
 
 
+def test_star_edge_curvature_uses_per_node_neighbor_mass() -> None:
+    """Regression: μ_v must be normalized by v's OWN degree, not u's.
+
+    Star graph, center (deg 4) -- leaf (deg 1), alpha=0.5. The transported
+    measure μ_v is uniform over v's neighbors and must sum to 1. The prior
+    defect reused the center's neighbor mass (1-alpha)/deg(u)=0.125 for the
+    leaf's measure, so μ_v summed to only 0.625, inflating the Wasserstein
+    transport and returning kappa=0.3125. With per-node mass the leaf measure
+    sums to 1 (self 0.5, center 0.5) and the correct curvature is:
+
+        W = 0.875 over unit edge distance  ->  kappa = 1 - 0.875 = 0.125
+
+    Symmetric by construction: kappa(center,leaf) == kappa(leaf,center).
+    """
+    nx = pytest.importorskip("networkx")
+    graph = nx.star_graph(4)  # node 0 = center (deg 4), nodes 1..4 = leaves
+    detector = RicciCurvatureGraph(alpha=0.5)
+    shortest_paths = dict(nx.all_pairs_shortest_path_length(graph))
+
+    kappa_cl = detector._edge_curvature(graph, 0, 1, shortest_paths)
+    kappa_lc = detector._edge_curvature(graph, 1, 0, shortest_paths)
+
+    assert kappa_cl == pytest.approx(0.125, abs=1e-12)
+    assert kappa_lc == pytest.approx(0.125, abs=1e-12)
+
+
 def test_non_finite_input_excluded_no_phantom_edges() -> None:
     """NaN/inf columns are excluded, never crashing or fabricating an edge.
 

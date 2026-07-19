@@ -469,7 +469,8 @@ def probe_e_clean_clone(deep: bool) -> tuple[str, str]:
 def probe_g_real_data(deep: bool) -> tuple[str, str]:
     if not deep:
         return MANUAL, "requires --deep (real-data evidence manifest validation)"
-    _regenerate("scripts.ci.real_data_probe")
+    if _regenerate("scripts.ci.real_data_probe") != 0:
+        return RED, "regeneration failed (stale artifact refused)"
     art = _read_artifact("artifacts/evidence/real_data_manifest.json")
     if art is None:
         return RED, "real_data_manifest.json not produced by real_data_probe.py"

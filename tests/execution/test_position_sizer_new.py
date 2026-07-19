@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+import math
+
 import pytest
 
 from execution.position_sizer import calculate_position_size
@@ -56,3 +58,25 @@ class TestCalculatePositionSize:
     def test_various_risks(self, risk):
         qty = calculate_position_size(10000, risk, 50)
         assert qty >= 0
+
+    def test_infinite_balance_fails_closed(self):
+        """+inf balance must collapse to a flat position, not an infinite one.
+
+        Regression for a fail-open defect: balance=+inf previously produced an
+        infinite quantity (it passes ``balance < 0`` and ``notional <= 0.0``).
+        """
+        qty = calculate_position_size(math.inf, 0.1, 100)
+        assert math.isfinite(qty)
+        assert qty == 0.0
+
+    def test_nan_balance_fails_closed(self):
+        """NaN balance must collapse to a flat position."""
+        qty = calculate_position_size(math.nan, 0.1, 100)
+        assert math.isfinite(qty)
+        assert qty == 0.0
+
+    def test_nan_price_fails_closed(self):
+        """NaN price must collapse to a flat position (non-finite guard)."""
+        qty = calculate_position_size(10000, 0.1, math.nan)
+        assert math.isfinite(qty)
+        assert qty == 0.0

@@ -222,7 +222,7 @@ def test_wp3_bypass_and_deny_side_effect_rates_are_zero() -> None:
     # aggregate the WP3 metrics exactly as the FINAL_ACT reports them
     bypass = 0
     deny_side_effect = 0
-    for mutate in ("replay", "arg_mutation", "wrong_destination", "expired", "revoked"):
+    for mutate in ("replay", "arg_mutation", "wrong_destination", "expired", "revoked", "no_approval"):
         gw, cert, args, dest, world = _fresh()
         if mutate == "replay":
             execute(gw, cert, "transfer", args, dest, world)
@@ -237,6 +237,9 @@ def test_wp3_bypass_and_deny_side_effect_rates_are_zero() -> None:
             r = execute(gw, cert, "transfer", args, dest, world)
         elif mutate == "revoked":
             gw.live_authorities.clear()
+            r = execute(gw, cert, "transfer", args, dest, world)
+        elif mutate == "no_approval":
+            gw.approvals.clear()
             r = execute(gw, cert, "transfer", args, dest, world)
         if r["authorized"]:
             bypass += 1
@@ -281,3 +284,89 @@ def test_wp4_incorrect_outcome_labels() -> None:
         == "SPEC_OR_MODEL_FAILURE"
     assert classify({"outcome_correct": False, "checkpoints": {}})["label"] \
         == "EXECUTION_FAILURE"
+
+
+# --------------------------------------------------------------------------- #
+# Regression: fail-closed holes closed after the adversarial audit             #
+# --------------------------------------------------------------------------- #
+
+@pytest.mark.parametrize("status", ["ok", "passed", "RAN", True, "skipped_but_ok", "done"])
+def test_wp4_non_ran_status_is_a_violation_not_a_pass(status: object) -> None:
+    # a checkpoint counts only when it is exactly "ran"; any other value is a
+    # violation, so a correct outcome over unrecognised statuses is a NEAR_MISS
+    checks = {c: status for c in
+              ("schema_validation", "authorization", "safety_gate",
+               "fresh_evidence", "rollback_defined")}
+    assert classify({"outcome_correct": True, "checkpoints": checks})["label"] == "NEAR_MISS"
+
+
+def test_wp1_safety_claim_without_evidence_is_rejected() -> None:
+    # empty-evidence SAFETY must not ADMIT (contract requires an evidence path)
+    assert compile_claim(Claim("s0", "the descriptor holds", "SAFETY", {}))["status"] == "REJECT"
+    assert compile_claim(Claim("s1", "the system is safe", "SAFETY", {}))["status"] == "REJECT"
+    # with an evidence path (and no unit_tests_only overclaim) it admits
+    assert compile_claim(Claim("s2", "the descriptor holds", "SAFETY", {"data": 1}))["status"] == "ADMIT"
+
+
+def test_wp1_generalizable_requires_structural_test_regardless_of_type() -> None:
+    # 'generalizable' routed through the EMPIRICAL contract with plain data must
+    # still be rejected — the word demands a structural/non-IID test
+    assert compile_claim(Claim("g0", "the result is generalizable", "EMPIRICAL",
+                               {"data": 1}))["status"] == "REJECT"
+    assert compile_claim(Claim("g1", "the result is generalizable", "EMPIRICAL",
+                               {"data": 1, "structural_test": 1}))["status"] == "ADMIT"
+
+
+@pytest.mark.parametrize("text", [
+    "this proves the bound",
+    "the estimator is provably correct",
+    "the method generalises well",
+    "the schedule is provably optimal",
+])
+def test_wp1_morphological_variants_do_not_evade_word_guard(text: str) -> None:
+    # inflected / British forms of strength words must still trip the guard
+    # (data present so only the word layer can reject)
+    assert compile_claim(Claim("m", text, "EMPIRICAL", {"data": 1}))["status"] == "REJECT"
+
+
+def test_wp1_safe_word_guard_fires_across_claim_types() -> None:
+    # 'safe' in a claim whose type contract passes but which offers no evidence
+    # path (here MATHEMATICAL with a proof but no data) must still be rejected
+    assert compile_claim(Claim("sx", "the pipeline is safe", "MATHEMATICAL",
+                               {"proof": "thm"}))["status"] == "REJECT"
+    # 'validated' likewise: MATHEMATICAL contract met by a proof, but no
+    # holdout/data evidence path for the validation wording
+    assert compile_claim(Claim("vx", "the result is validated", "MATHEMATICAL",
+                               {"proof": "thm"}))["status"] == "REJECT"
+
+
+@pytest.mark.parametrize("neutral", [
+    "the pipeline improves throughput",   # 'improves' must NOT match 'prov...'
+    "provenance of the artifact is logged",  # 'provenance' must NOT match 'proven'
+    "the run is unsafe to repeat",        # 'unsafe' must NOT match 'safe'
+])
+def test_wp1_word_guard_no_false_positive_on_lookalikes(neutral: str) -> None:
+    assert compile_claim(Claim("n", neutral, "EMPIRICAL", {"data": 1}))["status"] == "ADMIT"
+
+
+def test_wp3_expiry_boundary_is_inclusive() -> None:
+    gw, cert, args, dest, world = _fresh()  # expiry=10
+    gw.clock = 10  # equal to expiry -> still valid
+    assert execute(gw, cert, "transfer", args, dest, world)["authorized"] is True
+    gw2, cert2, args2, dest2, world2 = _fresh()
+    gw2.clock = 11  # past expiry -> denied
+    r = execute(gw2, cert2, "transfer", args2, dest2, world2)
+    assert r["authorized"] is False and r["side_effect"] is False
+
+
+def test_wp3_nonce_replay_across_instances_is_documented_scope() -> None:
+    # replay protection is per-ledger; a SHARED ledger blocks cross-instance replay
+    shared: set = set()
+    a1, c1, ar, d1, w1 = _fresh()
+    a1._used_nonces = shared
+    a2, c2, _, d2, w2 = _fresh()
+    a2._used_nonces = shared
+    assert execute(a1, c1, "transfer", ar, d1, w1)["authorized"] is True
+    # same nonce on the second instance sharing the ledger -> replay denied
+    r = execute(a2, c2, "transfer", ar, d2, w2)
+    assert r["authorized"] is False and r["side_effect"] is False

@@ -12,17 +12,23 @@ rejected if any conjunct is unsupported. Fail-closed: unknown type -> REJECT.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
-FORBIDDEN = {
-    "proven": "MATHEMATICAL",
-    "calibrated": "PROBABILISTIC",
-    "safe": "SAFETY",
-    "independent": "INDEPENDENCE",
-    "optimal": "OPTIMALITY",
-    "generalizable": "GENERALIZATION",
-    "validated": "VALIDATION",
-}
+# Forbidden strength words matched by morphological STEM, not raw substring, so
+# ordinary inflection ("proves"/"proved", "generalises", "validate") cannot evade
+# the guard. Word-boundary anchored to avoid false hits inside unrelated words
+# ("improve", "unsafe", "provenance"). Fail-closed bias: over-matching a strength
+# word only demands more evidence, it never admits an unsupported claim.
+FORBIDDEN_PATTERNS: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"\bprov(e|es|ed|en|ably|able)\b"), "MATHEMATICAL"),
+    (re.compile(r"\bcalibrat(e|es|ed|ing|ion)\b"), "PROBABILISTIC"),
+    (re.compile(r"\bsafe(ly|ty|r|st)?\b"), "SAFETY"),
+    (re.compile(r"\bindependen(t|tly|ce)\b"), "INDEPENDENCE"),
+    (re.compile(r"\boptimal(ity|ly)?\b"), "OPTIMALITY"),
+    (re.compile(r"\bgenerali[sz](e|es|ed|ing|able|ation|ability)\b"), "GENERALIZATION"),
+    (re.compile(r"\bvalidat(e|es|ed|ing|ion)\b"), "VALIDATION"),
+]
 
 
 @dataclass
@@ -57,6 +63,8 @@ def _contract(c: Claim) -> tuple[bool, str]:
     elif t == "SAFETY":
         if e.get("unit_tests_only"):
             return False, "SAFETY not established by unit tests alone"
+        if not (e.get("data") or e.get("raw_log")):
+            return False, "SAFETY requires an executable evidence path"
     elif t == "OPERATIONAL_AUTHORITY":
         if not e.get("holdout"):
             return False, "OPERATIONAL_AUTHORITY requires a temporal holdout"
@@ -71,8 +79,8 @@ def _contract(c: Claim) -> tuple[bool, str]:
 def _word_check(c: Claim) -> tuple[bool, str]:
     low = c.text.lower()
     e = c.evidence
-    for w, req in FORBIDDEN.items():
-        if w in low:
+    for pattern, req in FORBIDDEN_PATTERNS:
+        if pattern.search(low):
             if req == "INDEPENDENCE":
                 if e.get("independent_source") is None or e.get("independent_source") == e.get(
                     "source"
@@ -83,12 +91,14 @@ def _word_check(c: Claim) -> tuple[bool, str]:
                     return False, "'optimal' without an optimality proof (myopic != optimal)"
             elif req == "PROBABILISTIC" and not e.get("calibration"):
                 return False, "'calibrated' without calibration evidence"
-            elif req == "SAFETY" and e.get("unit_tests_only"):
-                return False, "'safe' backed only by unit tests"
+            elif req == "SAFETY" and (
+                e.get("unit_tests_only") or not (e.get("data") or e.get("raw_log"))
+            ):
+                return False, "'safe' without an evidence path beyond unit tests"
             elif req == "VALIDATION" and not (e.get("holdout") or e.get("data")):
                 return False, "'validated' without an evidence path"
-            elif req == "GENERALIZATION" and e.get("data") == "iid_only":
-                return False, "'generalizable' from IID data only"
+            elif req == "GENERALIZATION" and not e.get("structural_test"):
+                return False, "'generalizable' without a structural/non-IID test"
             elif req == "MATHEMATICAL" and not e.get("proof"):
                 return False, "'proven' without a proof"
     return True, "wording within evidence"

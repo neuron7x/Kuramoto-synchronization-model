@@ -547,8 +547,9 @@ def _run_test_validation(
     print(f"{'=' * 64}")
     print(f"Files scanned:    {physics_files}")
     print(f"Test functions:   {total_tests}\n")
-    levels = ["L1", "L2", "L3", "L4", "L5"]
+    levels = ["L0", "L1", "L2", "L3", "L4", "L5"]
     labels = {
+        "L0": "Unparseable physics test (syntax error)",
         "L1": "Missing INV-* reference",
         "L2": "Invalid INV-* ID (not in YAML)",
         "L3": "Test type != invariant type",
@@ -686,11 +687,13 @@ def main() -> None:
     summary_mode = "--summary" in args
     audit_code = "--audit-code" in args
     registry = load_invariants()
-    print(
-        f"Loaded {len(registry)} invariants from {INVARIANTS_PATH.name}"
-        if registry
-        else "WARNING: No invariants loaded, L2/L3 checks disabled"
-    )
+    if not registry:
+        # Fail-closed, consistent with _self_check: an empty/unloadable
+        # INVARIANTS.yaml silently disables L2/L3 grounding, so the gate must
+        # not report GREEN on the absence of the registry it depends on.
+        print(f"FAIL: cannot load {INVARIANTS_PATH.name} (registry empty/unloadable)")
+        sys.exit(1)
+    print(f"Loaded {len(registry)} invariants from {INVARIANTS_PATH.name}")
     if not target.exists():
         print(f"Not found: {target}")
         sys.exit(1)

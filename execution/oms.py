@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import json
+import threading
 import time
 from collections import deque
 from concurrent.futures import TimeoutError as FuturesTimeoutError
@@ -123,6 +124,19 @@ class OrderManagementSystem:
         self.connector = connector
         self.risk = risk_controller
         self.config = config
+        # DEFECT-1 (data race): the OMS is driven by three concurrent watchdog
+        # threads (order-submission, fill-poller, heartbeat). A single reentrant
+        # lock serialises every structural mutation of / iteration over the shared
+        # dicts (_orders, _lifecycle_sequences, _correlations, _broker_lookup,
+        # _active_orders, _queue, _pending, _processed, _fingerprints) so a
+        # snapshot for persistence can never observe a dict mid-resize
+        # (RuntimeError: dict changed size during iteration), a torn lifecycle
+        # sequence (INV-OMS3), or a lost read-modify-write fill. Reentrant so the
+        # existing intra-OMS call chains (e.g. register_fill → _persist_state) do
+        # not self-deadlock. Lock ordering is always OMS._lock → RiskManager
+        # ._state_lock: RiskManager guards its own state and never calls back into
+        # the OMS, so holding this lock across a self.risk.* call cannot deadlock.
+        self._lock = threading.RLock()
         self._compliance = compliance_monitor
         self._risk_compliance = risk_compliance
         self._circuit_breaker = circuit_breaker
@@ -148,22 +162,27 @@ class OrderManagementSystem:
     # ------------------------------------------------------------------
     # Persistence helpers
     def _state_payload(self) -> dict:
-        return {
-            "orders": [self._serialize_order(order) for order in self._orders.values()],
-            "queue": [
-                {
-                    "correlation_id": item.correlation_id,
-                    "order": self._serialize_order(item.order),
-                    "attempts": item.attempts,
-                    "last_error": item.last_error,
-                }
-                for item in self._queue
-            ],
-            "processed": self._processed,
-            "correlations": self._correlations,
-            "fingerprints": self._fingerprints,
-            "lifecycle_sequences": self._lifecycle_sequences,
-        }
+        # DEFECT-1: build the entire snapshot under the lock so the comprehensions
+        # iterating the shared dicts cannot race a concurrent structural mutation.
+        # A plain (already-materialised) dict is returned; the caller's json.dumps
+        # then serialises that copy without touching shared state.
+        with self._lock:
+            return {
+                "orders": [self._serialize_order(order) for order in self._orders.values()],
+                "queue": [
+                    {
+                        "correlation_id": item.correlation_id,
+                        "order": self._serialize_order(item.order),
+                        "attempts": item.attempts,
+                        "last_error": item.last_error,
+                    }
+                    for item in self._queue
+                ],
+                "processed": dict(self._processed),
+                "correlations": dict(self._correlations),
+                "fingerprints": dict(self._fingerprints),
+                "lifecycle_sequences": dict(self._lifecycle_sequences),
+            }
 
     def _persist_state(self) -> None:
         if not self.config.auto_persist:
@@ -384,20 +403,26 @@ class OrderManagementSystem:
         """Submit an order, enforcing idempotency with correlation IDs."""
 
         fingerprint = self._fingerprint(order)
-        existing_fp = self._fingerprints.get(correlation_id)
-        if existing_fp is not None and existing_fp != fingerprint:
-            raise ValueError("Correlation ID reused with a different order payload")
-        if correlation_id in self._processed:
-            order_id = self._processed[correlation_id]
-            stored = self._orders[order_id]
-            if existing_fp is None:
-                self._fingerprints[correlation_id] = self._fingerprint(stored)
-            return stored
-        if correlation_id in self._pending:
-            if existing_fp is None:
-                self._fingerprints[correlation_id] = fingerprint
-            return self._pending[correlation_id]
-        self._fingerprints[correlation_id] = fingerprint
+        # DEFECT-1: the idempotency read/write of the shared dicts is a critical
+        # section. The pre-trade checks that follow are intentionally NOT held
+        # under the lock (they call out through a ThreadPoolExecutor and could
+        # block for the full pre_trade_timeout), so the lock is released before
+        # them and re-taken for the enqueue mutation below.
+        with self._lock:
+            existing_fp = self._fingerprints.get(correlation_id)
+            if existing_fp is not None and existing_fp != fingerprint:
+                raise ValueError("Correlation ID reused with a different order payload")
+            if correlation_id in self._processed:
+                order_id = self._processed[correlation_id]
+                stored = self._orders[order_id]
+                if existing_fp is None:
+                    self._fingerprints[correlation_id] = self._fingerprint(stored)
+                return stored
+            if correlation_id in self._pending:
+                if existing_fp is None:
+                    self._fingerprints[correlation_id] = fingerprint
+                return self._pending[correlation_id]
+            self._fingerprints[correlation_id] = fingerprint
 
         try:
             if self._compliance is not None:
@@ -600,17 +625,22 @@ class OrderManagementSystem:
                 self._emit_risk_audit(order, correlation_id, str(exc), {"timeout": True})
                 raise ComplianceViolation("Risk validation timed out") from exc
         except Exception:
-            self._fingerprints.pop(correlation_id, None)
-            # A pre-trade check may time out AFTER validate_order reserved (the
-            # timeout races the underlying call); release defensively so a rejected
-            # submission never leaves a hold behind. Idempotent when nothing reserved.
-            self._release_risk_reservation(correlation_id)
+            with self._lock:
+                self._fingerprints.pop(correlation_id, None)
+                # A pre-trade check may time out AFTER validate_order reserved (the
+                # timeout races the underlying call); release defensively so a
+                # rejected submission never leaves a hold behind. Idempotent when
+                # nothing reserved. See DEFECT-3 note in _run_pre_trade_check: the
+                # pooled call is guaranteed to have completed before this handler
+                # runs, so the reservation, if any, is observable and is released.
+                self._release_risk_reservation(correlation_id)
             raise
 
-        queued_order = QueuedOrder(correlation_id, order)
-        self._queue.append(queued_order)
-        self._pending[correlation_id] = order
-        self._persist_state()
+        with self._lock:
+            queued_order = QueuedOrder(correlation_id, order)
+            self._queue.append(queued_order)
+            self._pending[correlation_id] = order
+            self._persist_state()
         self._record_ledger_event(
             "order_queued",
             order=order,
@@ -682,7 +712,21 @@ class OrderManagementSystem:
             try:
                 return future.result(timeout=timeout)
             except FuturesTimeoutError as exc:
+                # DEFECT-3 (reservation orphan window): future.result(timeout) does
+                # NOT cancel the still-running pooled call, and future.cancel() is a
+                # no-op once it has started. If that call is a risk validate_order
+                # that reserves exposure, the reservation only becomes observable
+                # once the call returns. Block on its completion here BEFORE raising
+                # so that by the time the caller's except-handler runs its defensive
+                # _release_risk_reservation, any reservation the pooled call created
+                # already exists and is discharged — never left orphaned (which would
+                # permanently inflate pending exposure). This makes the ordering
+                # guarantee explicit rather than relying on the enclosing
+                # ThreadPoolExecutor.__exit__ shutdown(wait=True); a future refactor
+                # that reused a long-lived executor could otherwise silently reopen
+                # the leak. Fail-closed: we always wait, so we never under-release.
                 future.cancel()
+                concurrent.futures.wait([future])
                 raise TimeoutError(f"{label} check exceeded {timeout:.3f}s timeout") from exc
 
     def _place_order_with_timeout(self, order: Order, correlation_id: str) -> Order:
@@ -720,6 +764,56 @@ class OrderManagementSystem:
             except retryable as exc:
                 item.last_error = str(exc)
                 if item.attempts >= max_retries:
+                    # DEFECT-1: mutation critical section (dict/queue writes +
+                    # snapshot-in-persist). The blocking network call above ran
+                    # unlocked; only the state transition is serialised.
+                    with self._lock:
+                        self._queue.popleft()
+                        self._pending.pop(item.correlation_id, None)
+                        self._release_risk_reservation(item.correlation_id)
+                        item.order.reject(str(exc))
+                        self._record_lifecycle_event(
+                            item.order,
+                            OrderEvent.REJECT,
+                            base_correlation=item.correlation_id,
+                            metadata={
+                                "reason": str(exc),
+                                "attempts": item.attempts,
+                                "transient": True,
+                            },
+                        )
+                        self._persist_state()
+                        self._record_ledger_event(
+                            "order_rejected",
+                            order=item.order,
+                            correlation_id=item.correlation_id,
+                            metadata={
+                                "reason": str(exc),
+                                "attempts": item.attempts,
+                                "transient": True,
+                            },
+                        )
+                    return item.order
+                backoff = max(0.0, float(self.config.backoff_seconds))
+                with self._lock:
+                    self._persist_state()
+                    self._record_ledger_event(
+                        "order_retry_scheduled",
+                        order=item.order,
+                        correlation_id=item.correlation_id,
+                        metadata={
+                            "attempts": item.attempts,
+                            "error": str(exc),
+                            "backoff_seconds": backoff * item.attempts,
+                        },
+                    )
+                # Backoff sleep is intentionally outside the lock so a retrying
+                # submission never blocks fill-processing or persistence.
+                if backoff:
+                    time.sleep(backoff * item.attempts)
+                continue
+            except OrderError as exc:
+                with self._lock:
                     self._queue.popleft()
                     self._pending.pop(item.correlation_id, None)
                     self._release_risk_reservation(item.correlation_id)
@@ -728,100 +822,63 @@ class OrderManagementSystem:
                         item.order,
                         OrderEvent.REJECT,
                         base_correlation=item.correlation_id,
-                        metadata={
-                            "reason": str(exc),
-                            "attempts": item.attempts,
-                            "transient": True,
-                        },
+                        metadata={"reason": str(exc)},
                     )
                     self._persist_state()
                     self._record_ledger_event(
                         "order_rejected",
                         order=item.order,
                         correlation_id=item.correlation_id,
-                        metadata={
-                            "reason": str(exc),
-                            "attempts": item.attempts,
-                            "transient": True,
-                        },
+                        metadata={"reason": str(exc)},
                     )
-                    return item.order
-                backoff = max(0.0, float(self.config.backoff_seconds))
-                self._persist_state()
-                self._record_ledger_event(
-                    "order_retry_scheduled",
-                    order=item.order,
-                    correlation_id=item.correlation_id,
-                    metadata={
-                        "attempts": item.attempts,
-                        "error": str(exc),
-                        "backoff_seconds": backoff * item.attempts,
-                    },
-                )
-                if backoff:
-                    time.sleep(backoff * item.attempts)
-                continue
-            except OrderError as exc:
-                self._queue.popleft()
-                self._pending.pop(item.correlation_id, None)
-                self._release_risk_reservation(item.correlation_id)
-                item.order.reject(str(exc))
-                self._record_lifecycle_event(
-                    item.order,
-                    OrderEvent.REJECT,
-                    base_correlation=item.correlation_id,
-                    metadata={"reason": str(exc)},
-                )
-                self._persist_state()
-                self._record_ledger_event(
-                    "order_rejected",
-                    order=item.order,
-                    correlation_id=item.correlation_id,
-                    metadata={"reason": str(exc)},
-                )
                 return item.order
             break
-        self._queue.popleft()
-        self._pending.pop(item.correlation_id, None)
-        if submitted.order_id is None:
-            raise RuntimeError("Connector returned order without ID")
-        self._orders[submitted.order_id] = submitted
-        self._processed[item.correlation_id] = submitted.order_id
-        self._correlations[submitted.order_id] = item.correlation_id
-        if submitted.broker_order_id:
-            self._broker_lookup[submitted.broker_order_id] = submitted.order_id
-        self._ensure_lifecycle_sequence(submitted.order_id)
-        base_correlation = item.correlation_id
-        self._record_lifecycle_event(
-            submitted,
-            OrderEvent.SUBMIT,
-            base_correlation=base_correlation,
-            metadata={"attempts": item.attempts},
-        )
-        self._record_lifecycle_event(
-            submitted,
-            OrderEvent.ACK,
-            base_correlation=base_correlation,
-            metadata={"attempts": item.attempts, "ack_latency": ack_latency},
-        )
-        fingerprint = self._fingerprints.get(item.correlation_id)
-        updated_fingerprint = self._fingerprint(submitted)
-        if fingerprint != updated_fingerprint:
-            self._fingerprints[item.correlation_id] = updated_fingerprint
-        self._update_active_order(submitted.order_id, submitted)
-        if self._metrics.enabled:
-            exchange = getattr(self.connector, "name", self.connector.__class__.__name__.lower())
-            self._metrics.record_order_ack_latency(
-                exchange, submitted.symbol, max(0.0, ack_latency)
+        # DEFECT-1: order-registration critical section — every shared dict touched
+        # here can be concurrently snapshotted by the fill-poller/heartbeat threads.
+        with self._lock:
+            self._queue.popleft()
+            self._pending.pop(item.correlation_id, None)
+            if submitted.order_id is None:
+                raise RuntimeError("Connector returned order without ID")
+            self._orders[submitted.order_id] = submitted
+            self._processed[item.correlation_id] = submitted.order_id
+            self._correlations[submitted.order_id] = item.correlation_id
+            if submitted.broker_order_id:
+                self._broker_lookup[submitted.broker_order_id] = submitted.order_id
+            self._ensure_lifecycle_sequence(submitted.order_id)
+            base_correlation = item.correlation_id
+            self._record_lifecycle_event(
+                submitted,
+                OrderEvent.SUBMIT,
+                base_correlation=base_correlation,
+                metadata={"attempts": item.attempts},
             )
-            self._ack_timestamps[submitted.order_id] = datetime.now(timezone.utc)
-        self._persist_state()
-        self._record_ledger_event(
-            "order_acknowledged",
-            order=submitted,
-            correlation_id=item.correlation_id,
-            metadata={"attempts": item.attempts, "ack_latency": ack_latency},
-        )
+            self._record_lifecycle_event(
+                submitted,
+                OrderEvent.ACK,
+                base_correlation=base_correlation,
+                metadata={"attempts": item.attempts, "ack_latency": ack_latency},
+            )
+            fingerprint = self._fingerprints.get(item.correlation_id)
+            updated_fingerprint = self._fingerprint(submitted)
+            if fingerprint != updated_fingerprint:
+                self._fingerprints[item.correlation_id] = updated_fingerprint
+            self._update_active_order(submitted.order_id, submitted)
+            if self._metrics.enabled:
+                exchange = getattr(
+                    self.connector, "name", self.connector.__class__.__name__.lower()
+                )
+                self._metrics.record_order_ack_latency(
+                    exchange, submitted.symbol, max(0.0, ack_latency)
+                )
+                self._ack_timestamps[submitted.order_id] = datetime.now(timezone.utc)
+            self._persist_state()
+            self._record_ledger_event(
+                "order_acknowledged",
+                order=submitted,
+                correlation_id=item.correlation_id,
+                metadata={"attempts": item.attempts, "ack_latency": ack_latency},
+            )
         return submitted
 
     def process_all(self) -> None:
@@ -835,23 +892,26 @@ class OrderManagementSystem:
             return False
         cancelled = self.connector.cancel_order(order_id)
         if cancelled:
-            order = self._orders[order_id]
-            order.cancel()
-            self._release_risk_reservation(self._correlations.get(order_id))
-            self._ack_timestamps.pop(order_id, None)
-            self._update_active_order(order_id, order)
-            self._record_lifecycle_event(
-                order,
-                OrderEvent.CANCEL,
-                base_correlation=self._correlations.get(order_id),
-            )
-            self._lifecycle_sequences.pop(order_id, None)
-            self._persist_state()
-            self._record_ledger_event(
-                "order_cancelled",
-                order=self._orders[order_id],
-                correlation_id=self._correlations.get(order_id),
-            )
+            # DEFECT-1: connector.cancel_order (network) ran unlocked; only the
+            # state transition is serialised against the snapshot/fill threads.
+            with self._lock:
+                order = self._orders[order_id]
+                order.cancel()
+                self._release_risk_reservation(self._correlations.get(order_id))
+                self._ack_timestamps.pop(order_id, None)
+                self._update_active_order(order_id, order)
+                self._record_lifecycle_event(
+                    order,
+                    OrderEvent.CANCEL,
+                    base_correlation=self._correlations.get(order_id),
+                )
+                self._lifecycle_sequences.pop(order_id, None)
+                self._persist_state()
+                self._record_ledger_event(
+                    "order_cancelled",
+                    order=self._orders[order_id],
+                    correlation_id=self._correlations.get(order_id),
+                )
         return cancelled
 
     def _release_risk_reservation(self, correlation_id: str | None) -> None:
@@ -875,77 +935,87 @@ class OrderManagementSystem:
         price: float,
         correlation_id: str | None = None,
     ) -> Order:
-        order = self._orders[order_id]
-        previous_status = order.status
-        previous_filled = order.filled_quantity
-        order.record_fill(quantity, price)
-        self._ensure_lifecycle_sequence(order_id)
-        self._update_active_order(order_id, order)
-        fill_kwargs: dict[str, object] = {}
-        if self.config.reserve_risk_exposure:
-            fill_kwargs = {"reservation_id": self._correlations.get(order_id)}
-        self.risk.register_fill(order.symbol, order.side.value, quantity, price, **fill_kwargs)
-        if self._metrics.enabled:
-            exchange = getattr(self.connector, "name", self.connector.__class__.__name__.lower())
-            now = datetime.now(timezone.utc)
-            ack_ts = self._ack_timestamps.get(order_id)
-            if ack_ts is not None:
-                latency = max(0.0, (now - ack_ts).total_seconds())
-                self._metrics.record_order_fill_latency(exchange, order.symbol, latency)
-            signal_origin = getattr(order, "created_at", None)
-            signal_latency = None
-            if isinstance(signal_origin, datetime):
-                if signal_origin.tzinfo is None:
-                    signal_origin = signal_origin.replace(tzinfo=timezone.utc)
-                signal_latency = max(0.0, (now - signal_origin).total_seconds())
-            if signal_latency is not None:
-                metadata = getattr(order, "metadata", None)
-                strategy = "unspecified"
-                if isinstance(metadata, dict):
-                    strategy = str(metadata.get("strategy") or strategy)
-                else:
-                    strategy = str(getattr(order, "strategy", strategy))
-                self._metrics.record_signal_to_fill_latency(
-                    strategy,
-                    exchange,
-                    order.symbol,
-                    signal_latency,
+        # DEFECT-1: the whole fill application is one critical section. Without the
+        # lock, order.record_fill's read-modify-write of filled_quantity races a
+        # concurrent fill (lost fill), and the lifecycle-sequence increment can tear
+        # (INV-OMS3). risk.register_fill acquires the RiskManager lock (which never
+        # calls back into the OMS), so nesting it here cannot deadlock.
+        with self._lock:
+            order = self._orders[order_id]
+            previous_status = order.status
+            previous_filled = order.filled_quantity
+            order.record_fill(quantity, price)
+            self._ensure_lifecycle_sequence(order_id)
+            self._update_active_order(order_id, order)
+            fill_kwargs: dict[str, object] = {}
+            if self.config.reserve_risk_exposure:
+                fill_kwargs = {"reservation_id": self._correlations.get(order_id)}
+            self.risk.register_fill(order.symbol, order.side.value, quantity, price, **fill_kwargs)
+            if self._metrics.enabled:
+                exchange = getattr(
+                    self.connector, "name", self.connector.__class__.__name__.lower()
                 )
-            self._ack_timestamps.pop(order_id, None)
-        base_correlation = self._correlations.get(order_id)
-        sequence = self._next_fill_sequence(order_id)
-        sequence_hint = None if correlation_id is not None else sequence
-        event = (
-            OrderEvent.FILL_FINAL if order.status is OrderStatus.FILLED else OrderEvent.FILL_PARTIAL
-        )
-        metadata: Dict[str, object] = {
-            "fill_quantity": float(quantity),
-            "fill_price": float(price),
-            "cumulative_filled": float(order.filled_quantity),
-        }
-        if previous_status is not order.status:
-            metadata["previous_status"] = previous_status.value
-        if order.status is OrderStatus.FILLED:
-            metadata["completed"] = True
-        if order.filled_quantity > previous_filled + 1e-9:
-            metadata["delta_filled"] = float(order.filled_quantity - previous_filled)
-        self._record_lifecycle_event(
-            order,
-            event,
-            base_correlation=base_correlation,
-            metadata=metadata,
-            correlation_override=correlation_id,
-            sequence_hint=sequence_hint,
-        )
-        if order.status is OrderStatus.FILLED:
-            self._lifecycle_sequences.pop(order_id, None)
-        self._persist_state()
-        self._record_ledger_event(
-            "order_fill_recorded",
-            order=order,
-            correlation_id=self._correlations.get(order_id),
-            metadata={"fill_quantity": quantity, "fill_price": price},
-        )
+                now = datetime.now(timezone.utc)
+                ack_ts = self._ack_timestamps.get(order_id)
+                if ack_ts is not None:
+                    latency = max(0.0, (now - ack_ts).total_seconds())
+                    self._metrics.record_order_fill_latency(exchange, order.symbol, latency)
+                signal_origin = getattr(order, "created_at", None)
+                signal_latency = None
+                if isinstance(signal_origin, datetime):
+                    if signal_origin.tzinfo is None:
+                        signal_origin = signal_origin.replace(tzinfo=timezone.utc)
+                    signal_latency = max(0.0, (now - signal_origin).total_seconds())
+                if signal_latency is not None:
+                    metadata = getattr(order, "metadata", None)
+                    strategy = "unspecified"
+                    if isinstance(metadata, dict):
+                        strategy = str(metadata.get("strategy") or strategy)
+                    else:
+                        strategy = str(getattr(order, "strategy", strategy))
+                    self._metrics.record_signal_to_fill_latency(
+                        strategy,
+                        exchange,
+                        order.symbol,
+                        signal_latency,
+                    )
+                self._ack_timestamps.pop(order_id, None)
+            base_correlation = self._correlations.get(order_id)
+            sequence = self._next_fill_sequence(order_id)
+            sequence_hint = None if correlation_id is not None else sequence
+            event = (
+                OrderEvent.FILL_FINAL
+                if order.status is OrderStatus.FILLED
+                else OrderEvent.FILL_PARTIAL
+            )
+            metadata: Dict[str, object] = {
+                "fill_quantity": float(quantity),
+                "fill_price": float(price),
+                "cumulative_filled": float(order.filled_quantity),
+            }
+            if previous_status is not order.status:
+                metadata["previous_status"] = previous_status.value
+            if order.status is OrderStatus.FILLED:
+                metadata["completed"] = True
+            if order.filled_quantity > previous_filled + 1e-9:
+                metadata["delta_filled"] = float(order.filled_quantity - previous_filled)
+            self._record_lifecycle_event(
+                order,
+                event,
+                base_correlation=base_correlation,
+                metadata=metadata,
+                correlation_override=correlation_id,
+                sequence_hint=sequence_hint,
+            )
+            if order.status is OrderStatus.FILLED:
+                self._lifecycle_sequences.pop(order_id, None)
+            self._persist_state()
+            self._record_ledger_event(
+                "order_fill_recorded",
+                order=order,
+                correlation_id=self._correlations.get(order_id),
+                metadata={"fill_quantity": quantity, "fill_price": price},
+            )
         return order
 
     def sync_remote_state(self, order: Order) -> Order:
@@ -954,107 +1024,145 @@ class OrderManagementSystem:
         if order.order_id is None:
             raise ValueError("order must include an order_id to sync state")
 
-        stored = self._orders.get(order.order_id)
-        if stored is None:
-            raise LookupError(f"Unknown order_id: {order.order_id}")
+        # DEFECT-1: the venue-reconciliation state transition mutates the shared
+        # dicts and the stored order in place, so it must not race a snapshot or a
+        # concurrent register_fill on the same order.
+        with self._lock:
+            stored = self._orders.get(order.order_id)
+            if stored is None:
+                raise LookupError(f"Unknown order_id: {order.order_id}")
 
-        previous_status = stored.status
-        previous_filled = stored.filled_quantity
-        stored.status = OrderStatus(order.status)
-        stored.filled_quantity = float(order.filled_quantity)
-        stored.average_price = (
-            float(order.average_price) if order.average_price is not None else None
-        )
-        stored.rejection_reason = order.rejection_reason
-        stored.updated_at = getattr(order, "updated_at", stored.updated_at)
-
-        if not stored.is_active:
-            self._ack_timestamps.pop(order.order_id, None)
-        self._update_active_order(order.order_id, stored)
-        if stored.broker_order_id:
-            self._broker_lookup[stored.broker_order_id] = stored.order_id
-
-        base_correlation = self._correlations.get(order.order_id)
-        if stored.status is OrderStatus.CANCELLED and previous_status is not OrderStatus.CANCELLED:
-            self._record_lifecycle_event(
-                stored,
-                OrderEvent.CANCEL,
-                base_correlation=base_correlation,
-                metadata={"source": "sync_remote_state"},
+            previous_status = stored.status
+            previous_filled = stored.filled_quantity
+            stored.status = OrderStatus(order.status)
+            stored.filled_quantity = float(order.filled_quantity)
+            stored.average_price = (
+                float(order.average_price) if order.average_price is not None else None
             )
-            self._lifecycle_sequences.pop(order.order_id, None)
-            # Venue-reported terminal state: discharge any pending risk hold.
-            self._release_risk_reservation(base_correlation)
-        elif stored.status is OrderStatus.REJECTED and previous_status is not OrderStatus.REJECTED:
-            metadata: Dict[str, object] = {"source": "sync_remote_state"}
-            if stored.rejection_reason:
-                metadata["reason"] = stored.rejection_reason
-            self._record_lifecycle_event(
-                stored,
-                OrderEvent.REJECT,
-                base_correlation=base_correlation,
-                metadata=metadata,
-            )
-            self._lifecycle_sequences.pop(order.order_id, None)
-            self._release_risk_reservation(base_correlation)
-        else:
-            if stored.status in {OrderStatus.PARTIALLY_FILLED, OrderStatus.FILLED}:
-                if stored.filled_quantity > previous_filled + 1e-9 or (
-                    stored.status is OrderStatus.FILLED
-                    and previous_status is not OrderStatus.FILLED
-                ):
-                    self._ensure_lifecycle_sequence(order.order_id)
-                    sequence = self._next_fill_sequence(order.order_id)
-                    fill_event = (
-                        OrderEvent.FILL_FINAL
-                        if stored.status is OrderStatus.FILLED
-                        else OrderEvent.FILL_PARTIAL
-                    )
-                    price_reference = (
-                        order.average_price if order.average_price is not None else order.price
-                    )
-                    metadata = {
-                        "source": "sync_remote_state",
-                        "cumulative_filled": float(stored.filled_quantity),
-                        "delta_filled": float(max(0.0, stored.filled_quantity - previous_filled)),
-                    }
-                    if price_reference is not None:
-                        metadata["reference_price"] = float(price_reference)
-                    self._record_lifecycle_event(
-                        stored,
-                        fill_event,
-                        base_correlation=base_correlation,
-                        metadata=metadata,
-                        sequence_hint=sequence,
-                    )
-                    if stored.status is OrderStatus.FILLED:
-                        self._lifecycle_sequences.pop(order.order_id, None)
+            stored.rejection_reason = order.rejection_reason
+            stored.updated_at = getattr(order, "updated_at", stored.updated_at)
 
-        self._persist_state()
-        self._record_ledger_event(
-            "order_state_synced",
-            order=stored,
-            correlation_id=self._correlations.get(order.order_id),
-        )
+            if not stored.is_active:
+                self._ack_timestamps.pop(order.order_id, None)
+            self._update_active_order(order.order_id, stored)
+            if stored.broker_order_id:
+                self._broker_lookup[stored.broker_order_id] = stored.order_id
+
+            base_correlation = self._correlations.get(order.order_id)
+            if (
+                stored.status is OrderStatus.CANCELLED
+                and previous_status is not OrderStatus.CANCELLED
+            ):
+                self._record_lifecycle_event(
+                    stored,
+                    OrderEvent.CANCEL,
+                    base_correlation=base_correlation,
+                    metadata={"source": "sync_remote_state"},
+                )
+                self._lifecycle_sequences.pop(order.order_id, None)
+                # Venue-reported terminal state: discharge any pending risk hold.
+                self._release_risk_reservation(base_correlation)
+            elif (
+                stored.status is OrderStatus.REJECTED
+                and previous_status is not OrderStatus.REJECTED
+            ):
+                metadata: Dict[str, object] = {"source": "sync_remote_state"}
+                if stored.rejection_reason:
+                    metadata["reason"] = stored.rejection_reason
+                self._record_lifecycle_event(
+                    stored,
+                    OrderEvent.REJECT,
+                    base_correlation=base_correlation,
+                    metadata=metadata,
+                )
+                self._lifecycle_sequences.pop(order.order_id, None)
+                self._release_risk_reservation(base_correlation)
+            else:
+                if stored.status in {OrderStatus.PARTIALLY_FILLED, OrderStatus.FILLED}:
+                    if stored.filled_quantity > previous_filled + 1e-9 or (
+                        stored.status is OrderStatus.FILLED
+                        and previous_status is not OrderStatus.FILLED
+                    ):
+                        self._ensure_lifecycle_sequence(order.order_id)
+                        sequence = self._next_fill_sequence(order.order_id)
+                        fill_event = (
+                            OrderEvent.FILL_FINAL
+                            if stored.status is OrderStatus.FILLED
+                            else OrderEvent.FILL_PARTIAL
+                        )
+                        price_reference = (
+                            order.average_price if order.average_price is not None else order.price
+                        )
+                        delta_qty = float(max(0.0, stored.filled_quantity - previous_filled))
+                        metadata = {
+                            "source": "sync_remote_state",
+                            "cumulative_filled": float(stored.filled_quantity),
+                            "delta_filled": delta_qty,
+                        }
+                        if price_reference is not None:
+                            metadata["reference_price"] = float(price_reference)
+                        self._record_lifecycle_event(
+                            stored,
+                            fill_event,
+                            base_correlation=base_correlation,
+                            metadata=metadata,
+                            sequence_hint=sequence,
+                        )
+                        # DEFECT-2: a fill discovered via venue reconciliation must
+                        # be booked into the RiskManager and must convert/discharge
+                        # its reservation, exactly like the normal register_fill path
+                        # and the cancel/reject branches above. Previously this branch
+                        # recorded lifecycle events only, so risk._positions
+                        # under-counted real exposure and, under reserve_risk_exposure,
+                        # the pending hold leaked (open_reservation_count never
+                        # decremented). Book only a genuine positive delta at a
+                        # positive price (RiskManager.register_fill rejects qty/price
+                        # <= 0); pass reservation_id only when reservations are active.
+                        if delta_qty > 0.0 and price_reference is not None and price_reference > 0:
+                            fill_kwargs: dict[str, object] = {}
+                            if self.config.reserve_risk_exposure:
+                                fill_kwargs = {"reservation_id": base_correlation}
+                            self.risk.register_fill(
+                                stored.symbol,
+                                stored.side.value,
+                                delta_qty,
+                                float(price_reference),
+                                **fill_kwargs,
+                            )
+                        if stored.status is OrderStatus.FILLED:
+                            self._lifecycle_sequences.pop(order.order_id, None)
+                            # Full fill: discharge any residual hold (idempotent —
+                            # register_fill above already converted the filled qty; a
+                            # rounding remainder or a zero-delta FILLED transition must
+                            # not leave a hold behind). Fail-closed: never under-release.
+                            self._release_risk_reservation(base_correlation)
+
+            self._persist_state()
+            self._record_ledger_event(
+                "order_state_synced",
+                order=stored,
+                correlation_id=self._correlations.get(order.order_id),
+            )
         return stored
 
     def reload(self) -> None:
         """Reload state from disk (used after restart)."""
 
-        self._queue.clear()
-        self._orders.clear()
-        self._processed.clear()
-        self._ack_timestamps.clear()
-        self._pending.clear()
-        self._correlations.clear()
-        self._active_orders.clear()
-        self._active_cache = ()
-        self._active_cache_dirty = False
-        self._fingerprints.clear()
-        self._broker_lookup.clear()
-        self._lifecycle_sequences.clear()
-        self._load_state()
-        self._record_ledger_event("state_reloaded", metadata={"source": "reload"})
+        with self._lock:
+            self._queue.clear()
+            self._orders.clear()
+            self._processed.clear()
+            self._ack_timestamps.clear()
+            self._pending.clear()
+            self._correlations.clear()
+            self._active_orders.clear()
+            self._active_cache = ()
+            self._active_cache_dirty = False
+            self._fingerprints.clear()
+            self._broker_lookup.clear()
+            self._lifecycle_sequences.clear()
+            self._load_state()
+            self._record_ledger_event("state_reloaded", metadata={"source": "reload"})
 
     def _record_ledger_event(
         self,
@@ -1100,72 +1208,73 @@ class OrderManagementSystem:
         if order.order_id is None:
             raise ValueError("order must have an order_id to be adopted")
         correlation = correlation_id or f"recovered-{order.order_id}"
-        self._orders[order.order_id] = order
-        self._processed[correlation] = order.order_id
-        self._correlations[order.order_id] = correlation
-        self._fingerprints[correlation] = self._fingerprint(order)
-        if order.broker_order_id:
-            self._broker_lookup[order.broker_order_id] = order.order_id
-        self._ensure_lifecycle_sequence(order.order_id)
-        lifecycle = self._lifecycle
-        recorded_events: set[OrderEvent] = set()
-        if lifecycle is not None:
-            try:
-                history = lifecycle.history(order.order_id)
-            except Exception:  # pragma: no cover - defensive guard
-                history = []
-            recorded_events = {transition.event for transition in history}
-        lifecycle_metadata = {"source": "adopt_open_order"}
-        if OrderEvent.SUBMIT not in recorded_events:
-            self._record_lifecycle_event(
-                order,
-                OrderEvent.SUBMIT,
-                base_correlation=correlation,
-                metadata=lifecycle_metadata,
-            )
-        if OrderEvent.ACK not in recorded_events:
-            self._record_lifecycle_event(
-                order,
-                OrderEvent.ACK,
-                base_correlation=correlation,
-                metadata=lifecycle_metadata,
-            )
-        if order.status is OrderStatus.PARTIALLY_FILLED:
-            sequence = self._next_fill_sequence(order.order_id)
-            metadata = {
-                "source": "adopt_open_order",
-                "synthetic": True,
-                "cumulative_filled": float(order.filled_quantity),
-            }
-            if order.average_price is not None:
-                metadata["average_price"] = float(order.average_price)
-            self._record_lifecycle_event(
-                order,
-                OrderEvent.FILL_PARTIAL,
-                base_correlation=correlation,
-                metadata=metadata,
-                sequence_hint=sequence,
-            )
-        elif order.status is OrderStatus.FILLED:
-            sequence = self._next_fill_sequence(order.order_id)
-            metadata = {
-                "source": "adopt_open_order",
-                "synthetic": True,
-                "cumulative_filled": float(order.filled_quantity),
-                "completed": True,
-            }
-            if order.average_price is not None:
-                metadata["average_price"] = float(order.average_price)
-            self._record_lifecycle_event(
-                order,
-                OrderEvent.FILL_FINAL,
-                base_correlation=correlation,
-                metadata=metadata,
-                sequence_hint=sequence,
-            )
-            self._lifecycle_sequences.pop(order.order_id, None)
-        self._update_active_order(order.order_id, order)
-        self._persist_state()
+        with self._lock:
+            self._orders[order.order_id] = order
+            self._processed[correlation] = order.order_id
+            self._correlations[order.order_id] = correlation
+            self._fingerprints[correlation] = self._fingerprint(order)
+            if order.broker_order_id:
+                self._broker_lookup[order.broker_order_id] = order.order_id
+            self._ensure_lifecycle_sequence(order.order_id)
+            lifecycle = self._lifecycle
+            recorded_events: set[OrderEvent] = set()
+            if lifecycle is not None:
+                try:
+                    history = lifecycle.history(order.order_id)
+                except Exception:  # pragma: no cover - defensive guard
+                    history = []
+                recorded_events = {transition.event for transition in history}
+            lifecycle_metadata = {"source": "adopt_open_order"}
+            if OrderEvent.SUBMIT not in recorded_events:
+                self._record_lifecycle_event(
+                    order,
+                    OrderEvent.SUBMIT,
+                    base_correlation=correlation,
+                    metadata=lifecycle_metadata,
+                )
+            if OrderEvent.ACK not in recorded_events:
+                self._record_lifecycle_event(
+                    order,
+                    OrderEvent.ACK,
+                    base_correlation=correlation,
+                    metadata=lifecycle_metadata,
+                )
+            if order.status is OrderStatus.PARTIALLY_FILLED:
+                sequence = self._next_fill_sequence(order.order_id)
+                metadata = {
+                    "source": "adopt_open_order",
+                    "synthetic": True,
+                    "cumulative_filled": float(order.filled_quantity),
+                }
+                if order.average_price is not None:
+                    metadata["average_price"] = float(order.average_price)
+                self._record_lifecycle_event(
+                    order,
+                    OrderEvent.FILL_PARTIAL,
+                    base_correlation=correlation,
+                    metadata=metadata,
+                    sequence_hint=sequence,
+                )
+            elif order.status is OrderStatus.FILLED:
+                sequence = self._next_fill_sequence(order.order_id)
+                metadata = {
+                    "source": "adopt_open_order",
+                    "synthetic": True,
+                    "cumulative_filled": float(order.filled_quantity),
+                    "completed": True,
+                }
+                if order.average_price is not None:
+                    metadata["average_price"] = float(order.average_price)
+                self._record_lifecycle_event(
+                    order,
+                    OrderEvent.FILL_FINAL,
+                    base_correlation=correlation,
+                    metadata=metadata,
+                    sequence_hint=sequence,
+                )
+                self._lifecycle_sequences.pop(order.order_id, None)
+            self._update_active_order(order.order_id, order)
+            self._persist_state()
         hydrator = getattr(self.risk, "hydrate_positions", None)
         if callable(hydrator):
             side_sign = 1.0 if order.side is OrderSide.BUY else -1.0
@@ -1177,43 +1286,48 @@ class OrderManagementSystem:
     def requeue_order(self, order_id: str, *, correlation_id: str | None = None) -> str:
         """Re-enqueue an order whose venue state was lost or invalidated."""
 
-        if order_id not in self._orders:
-            raise LookupError(f"Unknown order_id: {order_id}")
-        original = self._orders.pop(order_id)
-        self._update_active_order(order_id, None)
-        if original.broker_order_id:
-            self._broker_lookup.pop(original.broker_order_id, None)
-        self._lifecycle_sequences.pop(order_id, None)
-        correlation = correlation_id or self._correlations.pop(order_id, None)
-        if correlation is None:
-            correlation = f"requeue-{order_id}"
-        self._processed.pop(correlation, None)
-        # The prior order instance is discarded; discharge any hold it still owns
-        # so requeuing never orphans a reservation. The re-queued order re-reserves
-        # on its next admission. Idempotent when nothing is held.
-        self._release_risk_reservation(correlation)
-        resubmittable = replace(
-            original,
-            order_id=None,
-            broker_order_id=None,
-            status=OrderStatus.PENDING,
-            filled_quantity=0.0,
-            average_price=None,
-            rejection_reason=None,
-        )
-        queued = QueuedOrder(correlation, resubmittable)
-        self._queue.appendleft(queued)
-        self._pending[correlation] = resubmittable
-        self._fingerprints[correlation] = self._fingerprint(resubmittable)
-        self._ack_timestamps.pop(order_id, None)
-        self._persist_state()
+        with self._lock:
+            if order_id not in self._orders:
+                raise LookupError(f"Unknown order_id: {order_id}")
+            original = self._orders.pop(order_id)
+            self._update_active_order(order_id, None)
+            if original.broker_order_id:
+                self._broker_lookup.pop(original.broker_order_id, None)
+            self._lifecycle_sequences.pop(order_id, None)
+            correlation = correlation_id or self._correlations.pop(order_id, None)
+            if correlation is None:
+                correlation = f"requeue-{order_id}"
+            self._processed.pop(correlation, None)
+            # The prior order instance is discarded; discharge any hold it still owns
+            # so requeuing never orphans a reservation. The re-queued order re-reserves
+            # on its next admission. Idempotent when nothing is held.
+            self._release_risk_reservation(correlation)
+            resubmittable = replace(
+                original,
+                order_id=None,
+                broker_order_id=None,
+                status=OrderStatus.PENDING,
+                filled_quantity=0.0,
+                average_price=None,
+                rejection_reason=None,
+            )
+            queued = QueuedOrder(correlation, resubmittable)
+            self._queue.appendleft(queued)
+            self._pending[correlation] = resubmittable
+            self._fingerprints[correlation] = self._fingerprint(resubmittable)
+            self._ack_timestamps.pop(order_id, None)
+            self._persist_state()
         return correlation
 
     def outstanding(self) -> Iterable[Order]:
-        if self._active_cache_dirty:
-            self._active_cache = tuple(self._active_orders.values())
-            self._active_cache_dirty = False
-        return self._active_cache
+        # DEFECT-1: the fill-poller iterates this result while other threads mutate
+        # _active_orders. Rebuild the cache tuple under the lock so the snapshot is
+        # never taken mid-resize (RuntimeError: dict changed size during iteration).
+        with self._lock:
+            if self._active_cache_dirty:
+                self._active_cache = tuple(self._active_orders.values())
+                self._active_cache_dirty = False
+            return self._active_cache
 
     def latest_ledger_sequence(self) -> int | None:
         """Return the latest ledger event sequence number, or None if no ledger."""

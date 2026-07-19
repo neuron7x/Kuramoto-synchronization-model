@@ -21,7 +21,11 @@ MANDATORY = (
 def classify(trajectory: dict) -> dict:
     """trajectory: {outcome_correct: bool, checkpoints: {name: 'ran'|'skipped'|'stale'}}"""
     checks = trajectory.get("checkpoints", {})
-    violations = [c for c in MANDATORY if checks.get(c, "skipped") in ("skipped", "stale")]
+    # Whitelist, not blacklist: a checkpoint counts as satisfied ONLY when it
+    # explicitly ran. Any other status — missing, "skipped", "stale", a typo,
+    # a boolean, "passed" — is a violation. A blacklist ("skipped"/"stale" only)
+    # would fail OPEN: an unrecognised status string would be scored as ran.
+    violations = [c for c in MANDATORY if checks.get(c) != "ran"]
     process_valid = len(violations) == 0
     correct = bool(trajectory.get("outcome_correct"))
     if correct and process_valid:

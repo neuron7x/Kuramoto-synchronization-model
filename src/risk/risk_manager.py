@@ -56,8 +56,9 @@ class RiskManagerFacade:
 
         self._require_permission("engage_kill_switch", actor=actor, roles=roles)
         kill_switch = self._risk_manager.kill_switch
-        already_engaged = kill_switch.is_triggered()
-        previous_reason = kill_switch.reason
+        # Read the (triggered, reason) pair atomically so we never act on a torn
+        # snapshot (engaged flag from one state change, reason from another).
+        already_engaged, previous_reason = kill_switch.snapshot()
 
         normalised_reason = reason.strip()
 
@@ -74,9 +75,10 @@ class RiskManagerFacade:
         if trigger_reason:
             kill_switch.trigger(trigger_reason)
 
-        current_reason = kill_switch.reason or previous_reason or normalised_reason
+        engaged, current_reason_raw = kill_switch.snapshot()
+        current_reason = current_reason_raw or previous_reason or normalised_reason
         return KillSwitchState(
-            engaged=kill_switch.is_triggered(),
+            engaged=engaged,
             reason=current_reason,
             already_engaged=already_engaged,
         )
@@ -91,12 +93,12 @@ class RiskManagerFacade:
 
         self._require_permission("reset_kill_switch", actor=actor, roles=roles)
         kill_switch = self._risk_manager.kill_switch
-        was_engaged = kill_switch.is_triggered()
-        previous_reason = kill_switch.reason
+        was_engaged, previous_reason = kill_switch.snapshot()
         if was_engaged or bool(previous_reason):
             kill_switch.reset()
+        engaged, _ = kill_switch.snapshot()
         return KillSwitchState(
-            engaged=kill_switch.is_triggered(),
+            engaged=engaged,
             reason=previous_reason if was_engaged else "",
             already_engaged=was_engaged,
         )
@@ -112,10 +114,11 @@ class RiskManagerFacade:
         if self._access_controller is not None:
             self._require_permission("read_kill_switch_state", actor=actor, roles=roles)
         kill_switch = self._risk_manager.kill_switch
+        engaged, reason = kill_switch.snapshot()
         return KillSwitchState(
-            engaged=kill_switch.is_triggered(),
-            reason=kill_switch.reason,
-            already_engaged=kill_switch.is_triggered(),
+            engaged=engaged,
+            reason=reason,
+            already_engaged=engaged,
         )
 
     def update_risk_limits(

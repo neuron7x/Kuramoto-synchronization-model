@@ -67,7 +67,12 @@ def var_es(returns: np.ndarray, alpha: float = 0.975) -> tuple[float, float]:
     finite_returns = returns_array[np.isfinite(returns_array)]
 
     if len(finite_returns) == 0:
-        return 0.0, 0.0
+        # Fail-closed: no finite data means tail risk is UNKNOWN, not zero.
+        # Returning 0.0 would be a *legal* riskless ES that launders empty /
+        # all-NaN input straight past check_risk_breach (a book of unknown risk
+        # would read "OK"). NaN routes into check_risk_breach's non-finite path,
+        # which fails closed to "BREACH".
+        return float("nan"), float("nan")
 
     # Convert to losses (negative returns)
     losses = -finite_returns

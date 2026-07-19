@@ -50,6 +50,13 @@ def calculate_position_size(
     Raises:
         ValueError: If balance is negative or price is non-positive.
     """
+    # Fail-closed on non-finite balance/price. balance=+inf otherwise propagates
+    # to an infinite quantity, and balance=NaN only collapses to 0.0 by accident
+    # of the trailing max(); both are unknown inputs, not tradable sizes. Collapse
+    # to a flat position, mirroring the risk=NaN handling below.
+    if not math.isfinite(balance) or not math.isfinite(price):
+        return 0.0
+
     # Fast path validation - single condition check
     if balance < 0 or price <= 0:
         if balance < 0:
@@ -59,6 +66,11 @@ def calculate_position_size(
     # Clip risk to valid range [0, 1]
     clipped_risk = max(0.0, min(risk, 1.0))
     notional = balance * clipped_risk
+
+    # Early fail-closed: a non-finite notional (e.g. NaN risk laundered through
+    # arithmetic) is not a legal size. Flat instead of NaN quantity.
+    if not math.isfinite(notional):
+        return 0.0
 
     # Early exit for zero notional
     if notional <= 0.0:

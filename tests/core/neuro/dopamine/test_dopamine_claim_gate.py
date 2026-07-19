@@ -56,3 +56,37 @@ def test_claim_evaluator_allows_structural_research_boundary() -> None:
         manifest_exists=False,
     )
     assert reasons == []
+
+
+def test_zero_byte_manifest_is_not_evidence(tmp_path: Path) -> None:
+    # DEFECT 4: existence != integrity. A zero-byte or garbage manifest must NOT
+    # satisfy the evidence condition that greenlights "extrapolated" wording.
+    module: Any = importlib.import_module("scripts.ci.check_dopamine_claim_promotion")
+
+    empty = tmp_path / "ARTIFACT_MANIFEST.sha256"
+    empty.write_text("", encoding="utf-8")
+    assert empty.exists() and module.manifest_present(empty) is False
+
+    garbage = tmp_path / "garbage.sha256"
+    garbage.write_text("not a sha256 manifest\n", encoding="utf-8")
+    assert module.manifest_present(garbage) is False
+
+    valid = tmp_path / "valid.sha256"
+    valid.write_text(f"{'a' * 64}  CLAIM_PROMOTION_VERDICT.json\n", encoding="utf-8")
+    assert module.manifest_present(valid) is True
+
+
+def test_zero_byte_manifest_does_not_promote_extrapolated_claim(tmp_path: Path) -> None:
+    # Wiring: an "extrapolated" dopamine claim must be blocked when the only
+    # manifest present is zero-byte. Before the fix `manifest_exists` came from
+    # MANIFEST.exists() (True for a zero-byte file) and the claim passed.
+    module: Any = importlib.import_module("scripts.ci.check_dopamine_claim_promotion")
+    manifest = tmp_path / "ARTIFACT_MANIFEST.sha256"
+    manifest.write_text("", encoding="utf-8")  # exists() is True, integrity is False
+
+    reasons = module.evaluate_text(
+        "Dopamine extrapolated performance is claimed here.",
+        eval_exists=False,
+        manifest_exists=module.manifest_present(manifest),
+    )
+    assert any("extrapolated" in reason for reason in reasons)

@@ -43,6 +43,33 @@ def _now_epoch_seconds() -> float:
     return default_clock().epoch_ns() / 1_000_000_000
 
 
+class KillSwitchCallbackError(RuntimeError):
+    """Raised when one or more kill-switch state-change callbacks failed.
+
+    A registered halt action (flatten/disconnect) that raises during a trip is
+    isolated so the remaining callbacks still run, but the failure is surfaced
+    (fail-closed) so the trip is NOT reported as fully effected. The internal
+    state transition has already completed and is deliberately NOT rolled back:
+    a halt whose protective side-effect failed must fail CLOSED (state stays
+    changed) while still signalling the failure to the caller.
+    """
+
+    def __init__(
+        self,
+        is_active: bool,
+        reason: str,
+        errors: List[BaseException],
+    ) -> None:
+        self.is_active = is_active
+        self.reason = reason
+        self.errors = list(errors)
+        joined = "; ".join(f"{type(e).__name__}: {e}" for e in self.errors)
+        super().__init__(
+            f"{len(self.errors)} kill-switch callback(s) failed during state "
+            f"change (active={is_active}, reason={reason!r}): {joined}"
+        )
+
+
 class KillSwitchReason(Enum):
     """Predefined reasons for kill switch activation."""
 
@@ -410,12 +437,24 @@ class KillSwitchManager:
             self.audit_log = self.audit_log[-self.max_audit_entries :]
 
     def _notify_callbacks(self, is_active: bool, reason: str) -> None:
-        """Notify all registered callbacks of a state change."""
+        """Notify all registered callbacks of a state change.
+
+        Per-callback isolation is preserved (one failing callback must not stop
+        the others), but failures are aggregated and surfaced: if ANY callback
+        raised, a :class:`KillSwitchCallbackError` is raised after every callback
+        has been invoked. Callers of :meth:`activate` / :meth:`deactivate` thus
+        cannot receive a plain ``True`` when a protective halt action failed —
+        the trip is not silently reported as fully effected.
+        """
+        errors: List[BaseException] = []
         for callback in self.callbacks:
             try:
                 callback(is_active, reason)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - isolate per callback, aggregate below
                 logger.error("Kill switch callback error: %s", e)
+                errors.append(e)
+        if errors:
+            raise KillSwitchCallbackError(is_active, reason, errors)
 
     def _persist_state(self) -> None:
         """Persist current state to disk for recovery."""
@@ -506,14 +545,26 @@ def is_kill_switch_active() -> bool:
 def activate_kill_switch(
     reason: KillSwitchReason | str = KillSwitchReason.MANUAL,
     source: str = "legacy_api",
-) -> None:
+) -> bool:
     """Activate the kill switch.
+
+    A safety trip must not be suppressible by the anti-toggle cooldown, so this
+    public helper calls :meth:`KillSwitchManager.activate` with ``force=True``
+    (matching :func:`kill_switch_guard`). ``force=True`` bypasses the cooldown
+    window in ``activate`` (the ``if not force and not self.state.active`` guard
+    short-circuits), so an automated trip within ``cooldown_seconds`` of a prior
+    state change (e.g. right after an operator deactivate) is no longer silently
+    refused. The ``bool`` result is propagated so callers can detect a failed or
+    ineffective trip.
 
     Args:
         reason: Reason for activation
         source: Identifier of the caller
+
+    Returns:
+        True if the activation took effect, False otherwise.
     """
-    _get_manager().activate(reason=reason, source=source)
+    return _get_manager().activate(reason=reason, source=source, force=True)
 
 
 def deactivate_kill_switch(
@@ -580,6 +631,7 @@ __all__ = [
     "KillSwitchReason",
     "KillSwitchEvent",
     "KillSwitchState",
+    "KillSwitchCallbackError",
     "get_kill_switch_status",
     "get_kill_switch_audit_log",
     # Legacy API
