@@ -653,12 +653,12 @@
       "class": "KNOWN-BLOCKER",
       "workstream": "TST",
       "owner": "QA/Evals Lead",
-      "source_evidence": "artifacts/tests/full_py312/junit.xml; summary.json.",
+      "source_evidence": "artifacts/tests/full_py312/(collected 8395, passed 8383 after 2 stale-path fixes, 0 collection-errors, 0 unexpected-skips; safe subset, mutation-lanes excluded). Canonical 0-fail receipt pending ENV-005 container.",
       "due_gate": "G2",
-      "status": "open",
+      "status": "partial-env-limited",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
+      "residual_risk": "sandbox-subset-clean; full-canonical needs ENV-005 (GPU/network/market-data/at-floor deps)",
       "dependencies": "ENV-001, ENV-003, ENV-009"
     },
     {
@@ -1893,13 +1893,18 @@
       "class": "VALIDATION-DEBT",
       "workstream": "RES",
       "owner": "Data Steward / Statistician",
-      "source_evidence": "data/manifests/flagship_population.json.",
+      "source_evidence": "data/frames/flagship_population.json(infra-modules 1539, digest recomputes from git); check_population_frame.py; test(15)",
       "due_gate": "G4",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "DAT-001"
+      "residual_risk": "closed-wave7",
+      "dependencies": "DAT-001",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "RES-007",
@@ -2159,13 +2164,18 @@
       "class": "CONTROL-GAP",
       "workstream": "DAT",
       "owner": "Data Engineer",
-      "source_evidence": "data/lineage/*.json; lineage graph.",
+      "source_evidence": "data/lineage/*(12); check_data_lineage.py(content-addressed,determinism verified); test(9); chain derived→validated→raw-digest",
       "due_gate": "G3",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "DAT-001"
+      "residual_risk": "closed-wave7",
+      "dependencies": "DAT-001",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "DAT-003",
@@ -2429,7 +2439,7 @@
       "dependencies": "All P0 tasks"
     }
   ],
-  "closed_count": 30,
+  "closed_count": 32,
   "followups": [
     {
       "id": "FUP-001",
@@ -2482,6 +2492,15 @@
       "risk": "IP/license exposure; contradicts GOV-005 synthetic-only boundary framing.",
       "resolution": "SEC-015 governance decision: establish+record a license (license_verified:true) OR remove the data. check_dataset_manifests.py stays RED until resolved.",
       "status": "OPEN"
+    }
+  ],
+  "findings": [
+    {
+      "id": "FND-001",
+      "ref": "TST-001",
+      "severity": "MEDIUM",
+      "status": "FIXED",
+      "note": "2 stale post-migration import paths (geosync.core.physics -> core.physics) in tests/unit/physics/test_T6_wave_propagation.py:190 + test_mle_finite_guard.py:267 caused the only 2 suite failures. Fixed in wave-7 commit; both re-verified PASS."
     }
   ]
 }

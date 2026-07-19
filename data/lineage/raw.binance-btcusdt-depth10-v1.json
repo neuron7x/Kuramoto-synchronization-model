@@ -1,0 +1,11 @@
+{
+  "lineage_version": "data_lineage.v1",
+  "node_id": "raw.binance-btcusdt-depth10-v1",
+  "tier": "raw",
+  "manifest_ref": "binance-btcusdt-depth10-v1",
+  "content_address": "03e73c0189b975545df16b7f2001cacc13c4d602d4bae9eb4945d5a2d54912e0",
+  "inputs": [],
+  "transform": null,
+  "evidence_class": "MEASURED",
+  "description": "Immutable raw root pinned by DAT-001 manifest 'binance-btcusdt-depth10-v1'. Its content-address is the manifest dataset digest."
+}

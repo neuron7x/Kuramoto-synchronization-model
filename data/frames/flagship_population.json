@@ -1,0 +1,109 @@
+{
+  "_copyright": "Copyright (c) 2023-2026 Yaroslav Vasylenko (neuron7xLab)",
+  "_license": "SPDX-License-Identifier: MIT",
+  "_kind_note": "This is a POPULATION FRAME manifest (population_frame.v1), NOT a dataset_manifest.v1. It defines the sampling frame for FLAGSHIP-RQ-001 (an infrastructure/synthetic-only RQ). It is validated by scripts/ci/check_population_frame.py, NOT by scripts/ci/check_dataset_manifests.py. See docs/POPULATION_FRAME_POLICY.md (section 'Collision with the dataset-manifest gate').",
+  "manifest_version": "population_frame.v1",
+  "id": "flagship-population-v1",
+  "rq_id": "FLAGSHIP-RQ-001",
+  "boundary": "RESEARCH_ALPHA_SYNTHETIC_ONLY_NO_DEPLOY",
+  "domain_kind": "infrastructure",
+  "license": "MIT",
+  "license_verified": true,
+  "revision_status": "FROZEN",
+  "immutable": true,
+  "evidence_class": "FACT",
+
+  "interpretation": "infrastructure-modules",
+  "interpretation_rationale": "FLAGSHIP-RQ-001 is an infrastructure/synthetic-only question about wheel-contract reproducibility over the repository/build artifact (does a clean-archive wheel-contract check surface latent first-party reproducibility defects). Its own preregistered `population` field is 'all first-party modules packaged into the wheel ... plus every console_scripts entry point'. The unit of analysis is therefore a first-party module / import site in the repo snapshot, NOT a market, instrument, or time series. Defining a market population (askar/binance DAT-001 datasets) would be dishonest: the RQ neither samples nor claims anything about market data. This manifest adopts the infra-modules interpretation the RQ actually uses.",
+
+  "unit_of_analysis": "A single first-party Python module (its import site) that is packaged from the repository snapshot. The estimand counts latent reproducibility defects over exactly these units plus the console_scripts entry points declared in packaging metadata.",
+
+  "target_population": "The first-party module/import-site population of THIS GeoSync repository at the pinned snapshot ONLY. The claim generalizes to no other commit, no other repository, and no market/live universe. External validity is explicitly disclaimed.",
+  "generalizes_beyond_snapshot": false,
+  "external_validity_claim": null,
+
+  "pinned_snapshot": {
+    "resolved_from": "HEAD@wave3-p0 (RQ pinned_commit token)",
+    "commit": "b012d3da99772b549d6b8a870596bd35b4d7601c",
+    "tree": "35b344a9327c798693623463b4dcc27db3331e52",
+    "resolved_at": "2026-07-19",
+    "note": "The frame is frozen at this pre-remediation commit. The remediation commit that adds this manifest is a DESCENDANT of the pinned commit; the digest below is computed over the pinned tree and is therefore immutable regardless of later branch advancement."
+  },
+
+  "frame": {
+    "definition": "All git-tracked '*.py' files whose top-level directory is a first-party packaged namespace at the pinned tree, after applying the exclusion rules below.",
+    "authoritative_source": "The first-party namespace set is the setuptools [tool.setuptools.packages.find].include list in pyproject.toml — i.e. exactly the namespaces packaged into the distributable wheel. This ties the sampling frame to the packaging contract the RQ interrogates.",
+    "namespaces": [
+      "analytics", "application", "backtest", "core", "domain", "execution",
+      "interfaces", "libs", "geosync", "geosync_research", "modules",
+      "geosync_pro", "observability", "tools", "scripts", "src"
+    ],
+    "size": 1539,
+    "selection_command": "git ls-tree -r <pinned_commit> | awk '$2==\"blob\"' ; keep paths matching '*.py' whose first path segment is in `frame.namespaces`; then drop paths matching the exclusion rules; enumeration is order-independent (sorted before digesting).",
+    "reproducible": true
+  },
+
+  "inclusion_rules": [
+    "The file is tracked by git at the pinned commit (git ls-files / git ls-tree blob).",
+    "The path ends with '.py'.",
+    "The first path segment is one of `frame.namespaces` (a first-party packaged namespace declared in pyproject.toml packages.find.include)."
+  ],
+  "exclusion_rules": [
+    "Test code: any path whose first segment is 'tests' (the packaging 'exclude' list drops tests.*; the RQ studies packaged modules, not the test harness). 1898 tracked test *.py excluded.",
+    "Docs: any path whose first segment is 'docs' (packaging exclude).",
+    "Vendored / third-party code: any path containing '/vendor/', '/vendored/', '/third_party/', or '/_vendor/' (not first-party; outside the estimand). 8 excluded.",
+    "Generated code: any path ending '_pb2.py' or '_pb2_grpc.py', or containing '/generated/' or '/_generated/' (machine-emitted, not authored import sites). 5 excluded.",
+    "Non-packaged first-party namespaces: top-level dirs with *.py that are NOT in packages.find.include (e.g. agent, markets, sandbox, experiments, bench, benchmarks, apps, envs, admin, formal, ...). 650 excluded — they are not shipped in the wheel and thus outside the RQ estimand."
+  ],
+
+  "coverage": {
+    "description": "Per-namespace count of frame members (first-party packaged *.py) at the pinned tree. Sum == frame.size.",
+    "by_namespace": {
+      "core": 367,
+      "scripts": 341,
+      "tools": 224,
+      "src": 190,
+      "geosync": 95,
+      "analytics": 91,
+      "application": 49,
+      "execution": 45,
+      "observability": 21,
+      "geosync_pro": 20,
+      "backtest": 19,
+      "modules": 18,
+      "libs": 17,
+      "interfaces": 15,
+      "domain": 14,
+      "geosync_research": 13
+    },
+    "entry_points_note": "The RQ estimand also covers console_scripts entry points declared in [project.scripts] (12 declared at the pinned snapshot). Those are enumerated by the wheel-contract instrument (scripts/ci/check_wheel_contract.py) from packaging metadata; they are part of the population but are not *.py frame members and are counted separately."
+  },
+
+  "missingness": {
+    "policy": "No sampling and no imputation. The frame is a complete census (finite, enumerable repository artifact), so there is no sampling missingness. A file that is git-tracked but absent on disk would be a working-tree anomaly, not frame missingness; the digest is computed from git object blob SHAs (git ls-tree), so it is independent of on-disk working-tree state.",
+    "unresolvable_units": "None expected. Any *.py that fails to parse or import is an OUTCOME (a candidate defect the RQ measures), not a reason to drop it from the frame — it stays in the population.",
+    "coverage_gaps": "Namespaces excluded by rule (tests/docs/vendored/generated/non-packaged) are documented, counted, and intentional — they are outside the estimand, not missing data."
+  },
+
+  "population_digest": {
+    "algorithm": "sha256",
+    "value": "6c09f00747338aa92e681ae3099e1a231a9f2d9295894e4612e4e8c0d7a549be",
+    "construction": "sha256 over the concatenation of sorted lines 'path blobsha\\n', one per frame member, where blobsha is the git object SHA of the file at the pinned tree. Reproducible via: for each frame member p -> `git ls-tree -r <pinned_commit>` blob sha; sort by path; join with newline; sha256. scripts/ci/check_population_frame.py recomputes and compares.",
+    "immutable": true
+  },
+
+  "limitations": [
+    "SNAPSHOT-ONLY: the frame, coverage, and digest describe exactly commit b012d3da at tree 35b344a9. They generalize to NO other commit and NO other repository. No external validity is claimed.",
+    "SYNTHETIC-ONLY / NO_DEPLOY: this is an infrastructure RQ over the build artifact. The population contains modules/import sites, NOT market data; nothing here supports any market, alpha, edge, PnL, or out-of-sample claim.",
+    "FRAME == PACKAGING CONTRACT: the frame is defined by the pyproject packages.find.include set. If packaging config changes in a future snapshot, the frame changes — which is why the frame is pinned and requires a NEW study id to redefine (scope_change_requires_new_study).",
+    "MARGINAL, NOT TOTAL: consistent with the RQ estimand, the population supports counting defects surfaced ONLY by the wheel contract; it is not a claim about total module quality.",
+    "NO SUBSAMPLING: this is a full census; there are no sampling-error or representativeness claims to make and none are made."
+  ],
+
+  "acceptance": {
+    "immutable_digest": true,
+    "reproducible_selection": true,
+    "external_validity_disclaimed": true,
+    "validated_by": "scripts/ci/check_population_frame.py"
+  }
+}

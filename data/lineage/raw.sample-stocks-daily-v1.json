@@ -1,0 +1,11 @@
+{
+  "lineage_version": "data_lineage.v1",
+  "node_id": "raw.sample-stocks-daily-v1",
+  "tier": "raw",
+  "manifest_ref": "sample-stocks-daily-v1",
+  "content_address": "846bc02cd4dd10822bd5618de89817dbb91d8df36e4198f8ea75ee2638274858",
+  "inputs": [],
+  "transform": null,
+  "evidence_class": "SIMULATION",
+  "description": "Immutable raw root pinned by DAT-001 manifest 'sample-stocks-daily-v1'. Its content-address is the manifest dataset digest."
+}

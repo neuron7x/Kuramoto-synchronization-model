@@ -1,0 +1,11 @@
+{
+  "lineage_version": "data_lineage.v1",
+  "node_id": "raw.golden-macd-baseline-v1",
+  "tier": "raw",
+  "manifest_ref": "golden-macd-baseline-v1",
+  "content_address": "e05854b33965f4d8b745f112e8f6ad481eab863036bebd3594f299131c4b9b89",
+  "inputs": [],
+  "transform": null,
+  "evidence_class": "SIMULATION",
+  "description": "Immutable raw root pinned by DAT-001 manifest 'golden-macd-baseline-v1'. Its content-address is the manifest dataset digest."
+}
