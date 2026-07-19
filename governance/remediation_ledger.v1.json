@@ -335,13 +335,18 @@
       "class": "KNOWN-DEFECT",
       "workstream": "REL",
       "owner": "Research Methodologist / Docs Engineer",
-      "source_evidence": "CITATION.cff; claim-boundary report.",
+      "source_evidence": "CITATION.cff overclaims removed (1→0 SSOT); check_cff_claims.py; test(7); claim_boundary_report.json",
       "due_gate": "G1",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "GOV-005, REL-008"
+      "residual_risk": "closed-wave4",
+      "dependencies": "GOV-005, REL-008",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "REL-010",
@@ -431,13 +436,18 @@
       "class": "KNOWN-BLOCKER",
       "workstream": "ENV",
       "owner": "Build Engineer",
-      "source_evidence": "envs/python312.lock; artifacts/env/python312.json.",
+      "source_evidence": "envs/python312.lock(pin-only,honest); artifacts/env/python312.json; check_env_preflight.py(--strict catches 8 below-floor); test(9); py3.12.3 pandas2.3.3 46/46",
       "due_gate": "G2",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "REL-008"
+      "residual_risk": "closed-wave4",
+      "dependencies": "REL-008",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "ENV-002",
@@ -1412,13 +1422,18 @@
       "class": "CONTROL-GAP",
       "workstream": "SEC",
       "owner": "Security Engineer / Data Steward",
-      "source_evidence": "artifacts/security/secret_audit.json.",
+      "source_evidence": "check_secret_boundary.py(gitleaks+regex fallback); secret_audit.json(745 allowlisted,0 high-conf,neg-fixture caught); test(9)",
       "due_gate": "G2",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "REL-006"
+      "residual_risk": "closed-wave4",
+      "dependencies": "REL-006",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "SEC-007",
@@ -1492,13 +1507,18 @@
       "class": "KNOWN-RISK",
       "workstream": "SEC",
       "owner": "Platform Security Engineer",
-      "source_evidence": "workflow security test report.",
+      "source_evidence": "check_ci_permissions.py(YAML-parse,70/70 permissions); workflow_security_report.json(0 flagged); test(9)",
       "due_gate": "G2",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "SEC-001"
+      "residual_risk": "closed-wave4",
+      "dependencies": "SEC-001",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "SEC-012",
@@ -1774,13 +1794,18 @@
       "class": "VALIDATION-DEBT",
       "workstream": "RES",
       "owner": "Research Methodologist / Statistician",
-      "source_evidence": "protocols/flagship_preregistration.yaml + digest.",
+      "source_evidence": "protocols/flagship_preregistration.yaml(12 sections,sha256 digest); check_preregistration.py; test(10); tamper-evident",
       "due_gate": "G4",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "RES-001"
+      "residual_risk": "closed-wave4",
+      "dependencies": "RES-001",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "RES-003",
@@ -2364,7 +2389,7 @@
       "dependencies": "All P0 tasks"
     }
   ],
-  "closed_count": 17,
+  "closed_count": 22,
   "followups": [
     {
       "id": "FUP-001",
@@ -2375,6 +2400,21 @@
       "id": "FUP-002",
       "ref": "SEC-001",
       "note": "stale version COMMENTS on some pre-existing setup-python pins (# v5 for v6.2.0 SHA in rvg.yml etc); refs immutable SHA, comments only."
+    },
+    {
+      "id": "FUP-003",
+      "ref": "ENV-001",
+      "note": "lock is pin-only (no hashes) + 8 deps below security floors in sandbox; ENV-005 hermetic container closes both (--strict already certifies it)."
+    },
+    {
+      "id": "FUP-004",
+      "ref": "SEC-011",
+      "note": "check_ci_permissions globs *.yml only; a future *.yaml workflow would be skipped (none exist now)."
+    },
+    {
+      "id": "FUP-005",
+      "ref": "SEC-006",
+      "note": ".env.example ships a concrete bcrypt DASHBOARD_ADMIN_PASSWORD_HASH (one-way, non-blocking); placeholder cleaner. git-history not deep-scanned (--no-git)."
     }
   ]
 }
