@@ -3171,7 +3171,6 @@
 7334a2367cfd917b1ab06a859fde8844a3ed835f47db05672cfd6f18bbbbc07d  ./tests/data/test_versioning.py
 734cbeb32abd50e5669f81c1ad960cfd6e80d428c57aa70aa03bf1ce4d651926  ./ui/dashboard/screenshots/geosync-dashboard-neuron7xLab-top.png
 7358bba489de76e4ccfba517050c43a5cd70ecec090a2bd7ec0fa48abbb8b09f  ./docs/governance/AUTONOMOUS_AGENT_EXECUTION_PROTOCOL.md
-735955e78455769912bb8e44fb529c35cc54a8f06ac28c9be8de93f18e23bb6f  ./.gitlab-ci.yml
 735f34cb679a62fc5f1cf55bf2457b5f322236bbd5b73f90dfb64d236bc55c81  ./tests/unit/test_utils_logging.py
 736461c03c4e1a94a1a71b3d43cd15c644a3a713fe9854d764aa291d8f3e5074  ./tests/research/systemic_risk/test_occam_penalty.py
 736a8277614c6b00b8a2be1b2d8a6f10751928d884abdf5dbd8c619212ca3025  ./tests/unit/regimes/test_structured_absence.py
@@ -3358,6 +3357,7 @@
 79c5e3e39e1c06c4992a62294bf121f851aab176e34f5564092e87c14c41a66c  ./docs/audit/ierd_phase0_findings.md
 79cc2fd8a900704fb26006a761721e570ac5f094d0961ec74ea784bb54721b16  ./sandbox/execution/app.py
 79cfab863072874718511db34b8b4502066076c52cc98673e2e41af59ee52398  ./analytics/amm_metrics.py
+79d1d969e4e66a9075a73048f0503b813ebc185820eb8c40dd5529cbbdd8932e  ./.gitlab-ci.yml
 79d73c8e9cb21f9294033835748abc27db11b99ced8a2e2c23b74909f34180f5  ./runtime/cns_stabilizer.py
 79dcead11e40a62728c9075847eff14cde8cf72121893e875ab15ea1d844d966  ./tests/api/test_system_rest_api.py
 79e478e99eea5593728bfaa1ed27abc2525e7194cf2a7924cfaa868b1ff50a25  ./audit/schema/opponency_lyapunov.schema.json
