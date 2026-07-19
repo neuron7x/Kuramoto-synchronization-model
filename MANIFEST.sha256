@@ -259,6 +259,7 @@
 092f554234671a7226c15f909cde90b1c53b00693f3a65d94ac9d4bc97507016  ./application/runtime/decision_telemetry.py
 094c147be99ffb6765c5ee1c697a41629b569e83bb685b153613bbe662d24b52  ./tools/audit_overclaim.sh
 095a8edc67fc7441086902e029e0ca14a611778a9ab357edb1d381b8261166ba  ./.github/workflows/l2-demo-gate.yml
+095cf2b92ae71e82e42a73089f27af50ad85b3eecaab006966e955dc41143b06  ./docs/PYTHON_MATRIX_POLICY.md
 095d8161f3d02ab92b2434f687a5f7baad5dddd229bbb071e3074c02cc2eef43  ./core/orchestrator/__init__.py
 095f799c160876d2539ee3de511c9bd033e03955fc884d4937dbff826c966d24  ./application/secrets/manager.py
 0961917ae9f116e6d48f67cdef6daca540ac1ec3fa507c4a0034e9bf5f7652c3  ./src/data/macro/models.py
@@ -379,6 +380,7 @@
 0cd9f371df6ca082b2e4a7f1145e0f9a7650f44e28447aeb01dbb802c43af7ac  ./data/l2_manifest.json
 0cdf22faf917a3ef60fe97b34944a07397432c2bb29b0f10a4a62fe383f32151  ./geosync_research/lines/ricci_microstructure_v1/canonical/artifact.json
 0ce2abf88e6356d5dc2eb08a8c4f9186a1c201461e73550d4f3590ede275ebc3  ./tests/integration/test_data_ingestion_cache_service_integration.py
+0cea47e739ff3b8c4985d85f27716974862c6dcba8345896a40b998da35827a7  ./benchmarks/flagship_baselines/hierarchy.yaml
 0d0354066c3214c95fb1338d3c1b1cbfe35165ed359f86f54d1c8ec2a3750211  ./docs/architecture/dopamine_contract.md
 0d04efabb7f475aadecaea4b096b9526dc53af2944d482ec29d0f22a8edad31a  ./loadtests/__init__.py
 0d082cf7b94129a06665e65a540b9593d6f32da793f7adc018305e784ee60162  ./results/L2_REGIME_MARKOV.json
@@ -437,6 +439,7 @@
 0f1b824470f80c78dcd135c6011d632ad7f33a828750a5130b329509137cb9e6  ./tests/security/test_hashicorp_vault_client.py
 0f1f2f07eaa522f1f3c39610f896ddfeaac7ddb1afef69248b9d465a9e3aed1d  ./.claude/commit_acceptors/brand-neuron7xlab-canonical.yaml
 0f246e8c683de22620f7c8a0a57dd78f79cebd619c3c88362d06c5e595c94f2a  ./governance/waivers/SCHEMA.md
+0f280f707328cd62cfb60772f59ee9d3d1932d15118cef94140937dc05a6851d  ./scripts/ci/check_unicode_paths.py
 0f2ef1f79b79780f24ea30d6497aca75ed090dbc9ac719db115d9093cc138458  ./examples/semantic_sieve_demo.py
 0f41cc14b31f24e3cbfbbc92aefe5cb53e1c8a8058e8f2d81b62a197bc6eaa6b  ./tests/unit/backtest/test_event_driven_engine.py
 0f4cea7435c93413febf301403db9106cba6e45d915eca033f05357bc9e54d1b  ./tacl/behavioral_contract.py
@@ -580,6 +583,7 @@
 14682bcc629130ecd125f90150ff7f4af3c03f4c6961e3fd0ee2970965ba96de  ./analytics/demos/demo_igs.py
 14725c6c33affc506e7e235fe5bfe057c1a3c7d86575f334441044d922cee694  ./infra/terraform/modules/terraform-aws-eks/modules/karpenter/main.tf
 1482b5b2a4105999e0973caee5b259e63cbcef5b9288ee3a03e5ea4e861c5376  ./tests/integration/test_live_loop.py
+1487b284937a28503eb389c1543113d8af4e29058fc235dfb4a3a886f2555b2b  ./docs/DEPENDENCY_LOCK_POLICY.md
 1495cffd3f9b1eedf06e596db86ca34ffad391014501865c173010399108e3c4  ./infra/terraform/eks/.terraform.lock.hcl
 149c5e5bbc5b14139367dc434bba6fed1ad22be10f6a5ded26c1ec6b5cedf7fc  ./tests/research/robustness/test_kuramoto_gate_runner.py
 149d85f634dd471ea9bffe497ac979b2a9dc8defd309886930eba0608570e304  ./.claude/commit_acceptors/x10r-d002j-p7-power-first-gate.yaml
@@ -597,7 +601,6 @@
 152098a848e036e8390e9bc5f384464ec307b2f6d20abb87510a118a28ded906  ./docs/architecture/architecture_integrator.md
 1521feee2a6c290e9bfcbec8f8c4f18fee686cf4bea3506b85293b430c191a3c  ./docs/archive/LEGACY_20241211_CALIBRATION_SUMMARY.md
 1537701ba12f546dd05f0585b5886cfaa78ab3b4a0f3b461d18efcf387f1a1a2  ./docs/phd/12_negative_evidence.md
-153fb6a874ff7c45be193c41f98eeb6af83405d199d87b14dcfdaf73d59af630  ./.gitlab-ci.yml
 15487e1fab834e655edc9da4b13a25da1eeb7349194649d608ae3cf011184c41  ./docs/cognitive_dynamics/DEFINITIONS.md
 154ac3937d9fecb2a3d03475e489a424b6dd07d930f86e731bc83e198b4b9207  ./.claude/commit_acceptors/rigorous-bayes-factors.yaml
 154f1752388b12748516e892f7651ab03c85c447f947d8d43ef0715f39ecce7c  ./tests/sdk/mlsdm/test_config_loader.py
@@ -736,6 +739,7 @@
 19dad8dac717897409ef22996d63f751d8dac11b6b9de7f9e3c888417a107019  ./src/geosync/core/neuro/gaba/gaba_inhibition_gate.py
 19e41d967a28016a7f6d1060d0249c5fd38064724c097280bb4896545e8adf5a  ./docs/enablement/README.md
 19e48bd1eb754c06a7eb6073da0d3c8042a9a66538472a9581fc7b5f4ad3c68c  ./tests/unit/physics/test_T8_stochastic_thermodynamics.py
+19e6f87afa335758822d2d94d138a6033a231369cc178b3a22a7e94808564d64  ./tests/ci/test_baselines.py
 19e9cc906f4c87130e5fc498c4137108eef0c01366b7da2f193caca2b2d0b4c8  ./infra/terraform/modules/terraform-aws-eks/modules/eks-managed-node-group/migrations.tf
 19e9cc906f4c87130e5fc498c4137108eef0c01366b7da2f193caca2b2d0b4c8  ./infra/terraform/modules/terraform-aws-eks/modules/self-managed-node-group/migrations.tf
 19f7fbeddc12d417bf69a63a31e46274d7170dbb2fae515d7d8eab389e30aa58  ./.claude/commit_acceptors/pr-1416-repair-protocol.yaml
@@ -830,7 +834,6 @@
 1cf9788b812e9a54dace09091ec556920eebd7db309f284b53c53e25214c8610  ./research/robustness/protocols/__init__.py
 1cfd3816a25056ac5ffdf2553d2a32ead484c7820aa24f545a45ef42f9d9c081  ./.github/package_boundary_baseline.json
 1cfe66dfb5c440647745a3197996e90518eff642e67ae83ffe8a4fb98ff65805  ./analytics/code_health/models.py
-1d00b6f35c9a7e471a56acc52a16378de68f2b0a361232dd4ab08dd127d15897  ./requirements-dev.lock
 1d017bc55b82938d105273476c4147db91f35928782c1edee7e766a448e68907  ./results/cross_asset_kuramoto/shadow_validation/operational_incidents.csv
 1d0d8f486387c707c46a122588d7bb1880c59ab1019f389eab7e8cb35f56438b  ./loadtests/proto/trading.proto
 1d1c2b296a0b1f2f1b7b3aac02876bced00f3540476b6b2caf935957c9479f95  ./.github/workflows/research-standard-contract.yml
@@ -1501,6 +1504,7 @@
 361e206d6b9a04887b45ded6524065df29e1f3af7ea93bf68ea1044c138fa10d  ./src/ebsvap/process_oracle.py
 36276920a436b8f3888cbc738d478034ece0dfaa5bc1104c5000563147e9fe7d  ./BBB_NVU_Cognitive_Noise_Gate_2026/schemas/operational_envelope.schema.json
 363e1db43f30f508ae32d8779011146cc3e54d17b8ed854a2ae3540de5e26b39  ./core/agent/__init__.py
+364bfaca937ef66c476032b1eec98fee6a2522c6a6440105944d70eb3c147df8  ./tests/ci/test_lock_hashes.py
 364da52ccafa0eb2abd677e5b62fce60ba3be59781474aa77d214357aa17b8e4  ./tests/unit/core/test_config_coupling_migration.py
 365c1420a510a4cbf4a66ea493ad311d3fe450c5462692c46266df02f9c4045c  ./tests/unit/data/test_pipeline.py
 3668dabe4fa8b98ba0a7b83b99304760143d6d7ba5da06f28ad2e3941989ee46  ./.claude/commit_acceptors/x10r-d002h-r2b-scope-clarification.yaml
@@ -1884,6 +1888,7 @@
 434e088852ad25dac738c4c6a48b539d1867ea68f7cd4eebe651ed16632d9473  ./tests/research/systemic_risk/test_verdict_lattice.py
 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865  ./reports/test_audit/baseline_run_20260522/exit_code.txt
 436436c8c36681e56971c193097200c967bcfe3cb74f68c51c76e843916370fd  ./libs/db/monitoring.py
+4367cd68a1e8cfe32de9c5d267c2162e4b357f1fbae8a10c5ba0e516efbb47cf  ./tests/packaging/test_unicode_paths.py
 4385787d66b80e5fe32c44ce4e6b0abe1db85c3962e7a841e53407530485b2e8  ./.github/ISSUE_TEMPLATE/config.yml
 4385d71b6596186c2db880598cf0cf33625eb456b9dbd9a064bc0b9abaec1653  ./tests/ci/test_json_artifact_checks_root.py
 4387bac610f5f84cb5ff3719707cbabfd39c078eef0f9f0a8dafebb59aa84872  ./results/askar_intermarket_ricci/diagnostics_report.md
@@ -2126,6 +2131,7 @@
 4c3e4f5657fd4699c0ff805bcb513a11adaba86cda386880fca8bb6375e50f87  ./docs/adr/0025-code-hygiene-ratchet.md
 4c4c7d3888b5d7b326a53b1c259b7c3dac874111a9da492fbc4b3bcf855bc73e  ./reports/coverage_analysis_report.md
 4c4ea70106222fdcf12f46dd7908fbb930b9f9a0349a75788786863fbbca02cf  ./docs/roadmap/integration_ecosystem_roadmap.md
+4c538b093803b1c53c56398311ed07a2910ddb50b2ed5a2ab62ba47d4f2d0919  ./requirements-scan.lock
 4c544ac3d1cce6d3cf88057384208517cb7ad89756c3f6fada2268f9715bf129  ./scripts/generate_claim_hashes.py
 4c57c2399f623d430dd08fa3f2db290a9eacbb2a50c02f3a9a0af3afcc48183b  ./results/wave1_fx/PREREG.md
 4c5cde8a15e99f197660d08a83675805a4e0cf5cc1bbbd9813174bd4749bb9d5  ./governance/REMEDIATION_RACI.yaml
@@ -2288,6 +2294,7 @@
 522249d8b073d53c94da5a885b08352f127d69e6cebc7f177011c7fce8c04af4  ./tests/tools/test_coverage_orchestrator.py
 5229767195e52388b2c78f53d56dca6e07f8075b55760db4359a9ac1b6968bbc  ./tests/unit/core/test_kuramoto_engine_numerical_hardening.py
 5232c8919e61a66007f2fdc987a9d149b1f04bce3f223a5d140818e00f61ddcc  ./tests/unit/mfn/test_mfn_runbook_contract.py
+52395443fe944309e98e7fccb758a8fadbf7bdeda0fa4d3479ccd115476e8949  ./scripts/ci/check_py_matrix.py
 524647da54a99a71d983a4834392381a102f105aa65664370156c28a07beb5d2  ./tests/core/neuro/test_ecs_regulator.py
 5249f9767f524b22451046e783a35a67d8ea389434067ce6c5ac389d37dee45e  ./tools/release/check_physics_release_scorecard.py
 524f28770e4e1fb73ec3fb688ed81227116e131deffa9ed61c782a6d276d3bc7  ./tests/performance/test_indicator_portability.py
@@ -2308,7 +2315,6 @@
 530d66ae7876085c07c09a8462f70c33488730a1c2e0e9b944811dce884d6ce4  ./.claude/commit_acceptors/stuart-landau-mu-growthrate.yaml
 53175a520bb41d7951c9b3e1386585e55f50f26849a4f3360b15336dfdcf9f8e  ./docs/reports/codeql_real_bugs_wave4.md
 532921321918d494a4debaf9b2df87555501f0025b334f1fb13332814a502fbd  ./research/ctc_falsify/c_real/open_data/open_data_candidates.yaml
-533da8b054749735167e3dee30fcb65e2a48203288cb6d23c8ddbf5fe595115a  ./requirements.lock
 534151cfa79f2d91177c8a7bdcc52399dabca3dd0cb6317d6560c658a0d7a12c  ./docs/audit/AESVP_2026_HARDENING_REQUIREMENTS.md
 534996d2e5a43b7d21c7ea45dfc3c3c5acb6253764c2454cb26f2f89535eea53  ./results/cross_asset_kuramoto/robustness_v1/jitter_summary.json
 536fa46244078022c8af6b8b55fa4a0ae47c21d9f0cd9abe858191f80339dbeb  ./infra/terraform/modules/terraform-aws-eks/modules/eks-managed-node-group/outputs.tf
@@ -2361,6 +2367,7 @@
 54e51c2eedf2791179096498df3bcb9acde263af13bfa08ec803b61b3901f00c  ./.github/agents/ARCHITECTURE.md
 54ef6287d8df162949618b5c3731ae7a0398285a42efbf67610598526a8a3728  ./tests/strategies/test_trading_composer.py
 54f09cd1f19936ba879a737bfca4a6f824c6a77cadfb4ad6e719e90c209a11d3  ./tests/reconstruction/test_gate6_sensitivity_surface.py
+54f0ba394d058b8c98c177b27ea14bf64faaa13caf00071cf95a7183c7370ac3  ./requirements.lock
 54f500e1700414404a2128cf49a6327eb8360d3297f7b939bb14a42e84e9d8e8  ./docs/audit/AESVP_2026_VALIDATION_RATIONALE.md
 54fd08e9c2e78a80eb32d2d34f1672f93fb701551208902cf7eb7f79f7ce7c0d  ./docs/governance/D002G_P3_IMPLEMENTATION_REPORT.md
 5501cfa3678a974e2beed7e876cb157ad95136089aaf446b6e82c0e0f83ff8dc  ./evolution/crisis_gwo.py
@@ -2417,6 +2424,7 @@
 57055add367074d548a84d0d9d6610c11305ca8b9646cab512baf417ccbd828e  ./instrument_validation/capsule.py
 5708b0c6911a3351ad21db60f3b91c4a54c511a44ebd4233d1d9283598745165  ./core/indicators/ricci.py
 57241a822ab79128bb4300993aecbaf224f34718dc9cd28a781fb01ae44193e5  ./research/ctc_falsify/l2/evidence/ctc_falsify_l2v2_result.json
+57462e4ea241a9688e0ff9f43f1ed49fe7805b494850c62b5dd6a35a7e9ede42  ./requirements-dev.lock
 574f644f617c5abe252e1ac0319c2a043214b7dbf3868b4c3bb2beff60a19b36  ./research/systemic_risk/d002k_placebo_selection.py
 57543a0b84bdff51dfc411ba890a364979d2e7acd9f88efd582931407268c47a  ./tests/unit/test_timeutils.py
 5760700670a9a932be53fc45318de59b2b26b80aefc7d73c5c44dafbb3c23faf  ./research/systemic_risk/metrics.py
@@ -3037,6 +3045,7 @@
 6eafa56fe17008fdbf2d379b5bbc46348c88fa92aa2dc75469717b0af761e61e  ./docs/rebus_ci_validation.md
 6eb1935811861a78de0ab9382ebc315e9a08e2325ea28e3f46f8bc84c9cf40a3  ./cortex_service/tests/test_decorators.py
 6eb37260785b87f30281be205a3bac590efce1ac90fbb2b3ee2eb322cd8d8418  ./tests/unit/core/test_kuramoto_network_engine.py
+6eb441b6223014f705bc21a77e493bc82e5985b2683633da52f2f27c39e9c143  ./tests/ci/test_py_matrix.py
 6ebd12713a485b172b86ca85b60cc6351dcfa5e77951cab0b92f10cffb67ac35  ./core/data/versioning.py
 6ebdd316664837dafdc67d1ea22d5d12cc76820473d0377b348f8e7398295dbb  ./docs/api/registry.dot
 6ec7b1c94b3b2968c99a06db9345ee898184985ceae08ee06ef957954428c5d1  ./src/geosync/core/auth/__init__.py
@@ -3127,6 +3136,7 @@
 721e0c67fdefa28121c5314096ab977e62b38c6a9745d85620d104a7aaa90bba  ./.github/workflows/physics-2026-gate.yml
 72277f42ce795b9fb868274b747f7ba9f0c6b75535df12cde42966d378af8d91  ./core/physics/observer_bandwidth.py
 7243400d364950b687411c2a2c25e97946181335d63d19726d53d9a5383e673f  ./docs/adr/0022-reset-wave-engineering-model.md
+7245d83f808e3e61e602266a746140b16cbf2bb819bed0f00ddf9f5fc4855c01  ./governance/remediation_ledger.v1.json
 72474ec7fdf67a8c82b4b27bf36832879165553cd9fc00532bdbb4d9528bb3eb  ./docs/PHYSICS_CANON.manifest.json
 72488b99a75be3ddd8d55e63f2694438b272e35eacf8850613d08e304910fd09  ./reports/COVERAGE_ASCENT_92_97_WORK_ACT.md
 724c295f8789dc3147be6380f9a85bf7d8de3e6d96841564e776c1591dad3a16  ./tests/integration/test_proto.py
@@ -3161,6 +3171,7 @@
 7334a2367cfd917b1ab06a859fde8844a3ed835f47db05672cfd6f18bbbbc07d  ./tests/data/test_versioning.py
 734cbeb32abd50e5669f81c1ad960cfd6e80d428c57aa70aa03bf1ce4d651926  ./ui/dashboard/screenshots/geosync-dashboard-neuron7xLab-top.png
 7358bba489de76e4ccfba517050c43a5cd70ecec090a2bd7ec0fa48abbb8b09f  ./docs/governance/AUTONOMOUS_AGENT_EXECUTION_PROTOCOL.md
+735955e78455769912bb8e44fb529c35cc54a8f06ac28c9be8de93f18e23bb6f  ./.gitlab-ci.yml
 735f34cb679a62fc5f1cf55bf2457b5f322236bbd5b73f90dfb64d236bc55c81  ./tests/unit/test_utils_logging.py
 736461c03c4e1a94a1a71b3d43cd15c644a3a713fe9854d764aa291d8f3e5074  ./tests/research/systemic_risk/test_occam_penalty.py
 736a8277614c6b00b8a2be1b2d8a6f10751928d884abdf5dbd8c619212ca3025  ./tests/unit/regimes/test_structured_absence.py
@@ -3224,7 +3235,6 @@
 7578f007c5ce960ff063c94a6f82657af8f4333feade787df09f0b7de8958d99  ./docs/exocortex/RESEARCH_TIMELINE.md
 75794881110a5a11bee9bc100035b4c5f95f24c4b7deec1fd9b41aa2adce046a  ./tests/workflows/test_ci_publish_containers.py
 75a9db475d375c74be9d520bfc3fb84f76e3cbfc36398ba59fb82a0afd92c92c  ./tests/unit/data/test_backfill.py
-75b226d0775e2a2f04a2b33b358815d3f4bec33886b29df7022540b4ba8f7ddd  ./governance/remediation_ledger.v1.json
 75becc5c0d57eab9505ab00fe36e35ce1513126f8415d510f1c65dd7643bc0e6  ./docs/governance/D002H_CANONICAL_RUN_AUTHORIZATION_GATES.md
 75c1598741a084eda2b7a8965f181caf3afee67736c1551e4241e8a337ecdbda  ./tacl/energy_model.py
 75cc2ee580420a75da0139c8c10d23b6d3aa4d46d7ce9dd0fe3597df37322599  ./tests/core/test_indicators_kuramoto.py
@@ -3472,6 +3482,7 @@
 7e83e0ff08f223951417e4568dfb744a7b7546096a9c2ecf9f3a47b60d34abd8  ./tests/test_l2_coherence_doc_data.py
 7e8c4d4cb218e9d9b94cdde85f06c8b924ead247c0234e1f25b44d857e506bb1  ./docs/TEST_OPTIMIZATION_RECOMMENDATIONS.md
 7e93177329e9a9f2766fdb348596609aad9a72521b5443b24086063bb2c8e230  ./tests/integration/test_pipeline.py
+7e97f513ccfa688bdf6022c6272cbafc341faa50745844916b2b30a8a0a870c0  ./benchmarks/flagship_baselines/baselines.py
 7ea0982e6b07d017d24e6768310ce32b630951797e4dbcc96e8020c1fa661503  ./tests/test_invariants.py
 7ea63bdd22a8c2ac36ba9e57170a0bcde5f01303c8eb60b374e37b90a0dda0d1  ./tests/data/test_backfill_planner.py
 7eb0a074f9921e660efabb3a16566da6558537642225488e70f928e5ec43d222  ./audit/artifacts/workflow_permissions.txt
@@ -3565,6 +3576,7 @@
 829effab7c0af8465f9ed795afefba51f3610902d3f4c607b44a0ff525ff45f4  ./docs/archive/action_result_acceptor_salvage.md
 82a8904b1772c57ad2bda179cd4116ebde2ffe4ae01c3cbcbfdb5bcf2b49cdc9  ./configs/amm.yaml
 82ae05d1387748ee890efa93b7358dffdf9c274e4bf21ff183aa52ffbff0ea4f  ./tests/ci/test_inference_provenance_manifest.py
+82b70381535c9b61e3fd990d5fad76ed883e411db1af338ee552a84be296f163  ./benchmarks/flagship_baselines/run_comparison.py
 82bb0393f461b36c3081c0e385f2cded93904b56e5fbd7d6035b6de3bba4b93f  ./infra/terraform/modules/terraform-aws-eks/modules/_user_data/README.md
 82bebee926a0a1fbf428832d3175dfe5c906c626f40eb64ea8b147494e78ba26  ./configs/templates/backtest.yaml.j2
 82c3d8021bf3f86fad1322857ffb3663e39478084270578a98a972de933e17ab  ./nak_controller/LICENSE
@@ -3647,6 +3659,7 @@
 85942337b679bd042b8bf5247f5b2f8decb57a11f36accce063928d514fb2fc1  ./markets/orderbook/src/ingest/__init__.py
 85ae6c04d33a66c26b84e60e9370e0f9b6c03d79d150a1adc7bfa008ef13f1a3  ./research/robustness/protocols/kuramoto_null_suite.py
 85c2300de24c848d3302ad3c98a35670a4db74809fd86527882ad801348395ff  ./tests/unit/modules/test_adaptive_risk_manager.py
+85c5d870a5e46ae28ed8aeb82b0a75019dc886316cf75247fcd7ca9c1555ea78  ./scripts/ci/check_lock_hashes.py
 85de3cac871e89d1321c54a33b778aae396448c32951f1467ec459530dc032aa  ./.claude/commit_acceptors/main-validation-failclosed-completion.yaml
 85e53b858cba5d9a60ff70166c8344e868e80fd71aa463074e01193fc32cf7f5  ./scripts/tests/test_sync_translations.py
 85fb535469ef711edbda93c6e8023286b2ecc7ca72bb4247e440ed77533e3f8e  ./tests/neuro/advanced/test_integrated_system.py
@@ -4014,6 +4027,7 @@
 93385960cf7cf8296efa1ea36552edde7ae6d2ce76e2d5c106d6a25eef20d1b1  ./analytics/signals/state_quantization.py
 933963374f17213e51441856a11788f36a32db3c1a6680d4f17d6e24748860eb  ./core/kuramoto/__init__.py
 933a231d57958e74656fbb2fc6940b738104a448737effd2651ce5f438260cd3  ./rl/replay/sleep_engine.py
+935410bad4d98c05fec94e02e055611a601d6cd0da420cad2307438fa76864f5  ./benchmarks/flagship_baselines/comparison_report.json
 9355c0f3b09a1239599e7df7ba36c43b92b97ca551ba864644fc5c860bc897c4  ./tests/ci/test_mutable_state_registry.py
 935cee6b9ba177453f788ea097cfc29e89ec952695942c2f71ba42a8e59b6de0  ./core/altdata/compliance.py
 9364aff3e166764471a77754c654144a8ff077fa39dc13c9fa6221b0f9ae35c2  ./.github/workflows/physics-ci-evidence-emitter.yml
@@ -4207,6 +4221,7 @@
 9a172e6ad42c4ee9112639f87909356fe4318e6260829665db94aaa146143dae  ./tests/workflows/test_semgrep.py
 9a1bb3388a463d8b680cceebeefd3fca87e3c201b150f8205623e27f4c01a9f1  ./docs/scenarios.md
 9a21bcd6eb3ceaf53a4db5aaf20fedd4bb8a80e6398da6d189180e48550c047c  ./tests/property/modules/test_modules_no_future_leakage.py
+9a29a80a482efb7d195fd29f3730df6e4ba5c2c1d1aa90a31e68cc1aac65162f  ./INVENTORY.json
 9a3c9fddeb9858285fc587cd17cf5523032379d06da0ebcd50fc4b5b3dc68c36  ./research/systemic_risk/adversarial_ladder.py
 9a4526d92541b5b5e803f34bf296517dc003ad589378660e1965291dc92faa18  ./.claude/commit_acceptors/docs-canonical-root-adr0024.yaml
 9a53581b0264683ca7fb9c56d2216bba70252a5a2e7f6702659ee21825d58d33  ./tests/unit/core/test_realtime_store.py
@@ -4451,7 +4466,6 @@
 9f52fe50525de123e5acf4a7324a0edc4ce9ef8ecaf0c311e8170d09514472fc  ./tests/agent/test_agent.py
 9f76ac5698f4228a41e614ca5de7544be7838fa0bd1f23f50ecce4a82896413e  ./nak_controller/cli/run_cv.py
 9f88b69b766f284901b5009e9556b33ac153634218904cfd5de4fa1dde77d7e1  ./docs/governance/D002I_INVESTIGATION_RATIONALE.md
-9f8a15e61ff653a1c0d36f53c9c896b0753f1babef61f95f6333f9f32b200531  ./INVENTORY.json
 9f9653783cfc2ef65a0628d9c136a0dba2b8ee9756a5c5cc2f7a9ea38756a78b  ./tests/scripts/test_check_math_boundaries.py
 9f9cc5184b465a552caf862c29cc1cffae26b066f22930c1c8350fbd4e0a9199  ./results/askar_intermarket_ricci/ricci_spy.csv
 9f9da78a3a5852149619fcdff841dd890c3f379a8d213bc7efc4b6f79166b4bf  ./tests/unit/integration/test_system_integrator.py
@@ -4800,7 +4814,6 @@ ad7a2e1292ab641a08330d0eafc57636d589b5d4af0d151a68df1be5b8444d39  ./schemas/even
 ad81b54af0dc93e5fe3d43a3b2685b3189a3bf15590a911c71cabc3bae721fc7  ./schemas/inference/examples/context_manifest.example.json
 ad8f8299fcbe242fdcae57dc67473c9ee0d20a3246b0627b7851fe6eb8d969ef  ./data/governance/neuron7x_value_functions_v2026_5.json
 ada8d7e4c67fd13c7e7b22b7baa7d307a90b730adf866ca847c22110f6d10bd3  ./.claude/commit_acceptors/security-constraints-bump-relock.yaml
-adb0e5c256803bc948c0b0064f52b8c67e20fcd856acaaefac9a53fb9e7bb689  ./governance/remediation_ledger.v1.md
 adb29b2fa5875507c8aeb714366512728b0fb890d2577e6ff623798afc7bd1db  ./tests/unit/physics/test_kuramoto_synchrony_certificate.py
 adbc6ae73cc1c25450d012e7ea25343e8895f9c24c103c96bc7ca822ec4be846  ./.github/agents/validate.py
 add2a7d10603db3f288fc47c423ecdaac4bb751febc24d195a7a10b26da2dbdd  ./tests/unit/commit_acceptor/test_run_evidence.py
@@ -5241,6 +5254,7 @@ bdc4d7fa0f637e5deb8bc0f13061d86e614b775dd5a545a4edc3ff5197946821  ./docs/risk_co
 bdd54180c3ea84d409edab24896b4f7721e3651c571f9da43defcfb1cbc47214  ./tests/systemic_risk/test_d002h_authorization_artifacts_locked.py
 bddab53842ac328a27e1ddf42b36de8620d3e3426868eeddd2736aff653dac06  ./core/neuro/ecs_regulator.py
 bddc0915ea5ff41e8481305bd675660106cc52c467650c085708db4b52515148  ./tests/audit/test_false_confidence_detector.py
+bde70cc295e662f785d3d6ed7cb730d5e47cfbb5248c985f1f0a95f9e418bea3  ./scripts/ci/check_baselines.py
 bdefa9e9976a11a5fc2e51e902ad4c6040497a37de2ead47570299ef081139e4  ./tests/tools/test_validate_financial_contract_dfvep.py
 be0329ffc73bb4f7676d4cd5d1e9b754f889c0fb72162790585b8de3928e1102  ./research/systemic_risk/early_warning.py
 be08056e474189d9b68a933bb35c6cfa2210be0ef5d05a9226a1e01210160542  ./results/figures/index.html
@@ -5286,6 +5300,7 @@ bfb7190f6a73dbd838e7ae6fd5798f95bdc0b49481fdc38b9b737c91bf303383  ./tests/unit/b
 bfb73990645501f01eabb8c537d868b033e2210003420c9461355a652571a212  ./.github/workflows/mutation-kill-gate.yml
 bfc17d396af1fbafb673a91bc7e8c28460aa1dc89aa2ad0d52cdfbca557a795f  ./cognitive_mirror_methods/system/docs/module_contracts.md
 bfc6b49bcab3ad193243e24f9139bc157a73e6ed9b4e85c87206d28f19bdd690  ./tests/unit/domain/test_position.py
+bfd255a773cddadec948f636b10f07c4add032ee7d8821078c51d279c6ba436b  ./docs/UNICODE_PATHS_POLICY.md
 bfd28fbe8e78c513c1a8a53b8c94c8725df676f8e47b9adb260f93761464bbf7  ./core/indicators/hierarchical_features.py
 bfd73d0ec32d59d4e994ec3356b3f74eac6fb944a5555dbc0dd98deb8ea60512  ./.claude/commit_acceptors/forman-ricci-margin-onset-honesty.yaml
 bfd9c96dd2fb6af58606a6769de40ad37892fdb7f88a5b79faacdd84fa84391a  ./tests/core/neuro/dopamine/test_dopamine_contract_gate.py
@@ -5651,6 +5666,7 @@ cda8108dbf8780d43998a41d150dcbd95f52d89007a9bdf61616819f25b82155  ./tests/unit/c
 cdad5ebe9c4749070af3d0ddaf16b59cf6a87e425ca8d597b95ff1d4788fd49a  ./tests/ci/test_risk_reservation_lifecycle.py
 cdb205d9ae39618e022d0c7ec18c4dc8a310d5d5df43db1bb8d62fb579f3dfa8  ./tests/unit/nulls/test_dynamic_null_model.py
 cdb2b10025d65df37d5274d6946a5d0ba0aced5b2205af30f9302f085238ac4d  ./tests/physics/test_ecs_lyapunov_descent.py
+cdb90d60d7246582cef3f10d37b60976f6924cc2a5c811d9a08b83091708b24d  ./benchmarks/flagship_baselines/README.md
 cdc21c62e3567cf73f2232bbbd4faee5330491c64a0a17a2ee0ed7edfcf4a552  ./.claude/commit_acceptors/governance-typed-models.yaml
 cdc8e6b402f9f59528cedf878e1f9f641ffcb54cdd2f5a912ec2fedb9baa2b18  ./tests/demos/test_reality_validation_demo.py
 cdd779f30b46305b8b876be30f3b7b0184feead856b1b220954588b0fcdd13ea  ./.claude/commit_acceptors/dopamine-rpe-steady-state-witness.yaml
@@ -5658,6 +5674,7 @@ cde3bec8802d8e934c20866b369dec73c7472c57ba2773969ab7e085a9d71044  ./ui/dashboard
 cdf2106d1ccd2d92f59f56b41683dc45dc60dfe7b8ef210ae1fe0b79f1d2e2a2  ./tools/disha_artifact/summary_compiler.py
 cdf7af492746b32284f13cdcc03f38774ec46c2cfffb052ba56632684cb64c27  ./tests/unit/api/test_ttl_cache.py
 cdf90134a7963e69ef515f616b07fc3934f30f5e4eafe76f66ac3010082937b9  ./cognitive_mirror_methods/README.md
+ce07b907361657a9d861ee8878ba50f4cc822daec3618e8359dcddb411f9fca9  ./governance/remediation_ledger.v1.md
 ce07f0c2602b6942dec00e2a2179d8fff2f5d5a4f175b9e0ec3cd947ffd66aec  ./.claude/commit_acceptors/ierd-q6-server-latency-budget-gate.yaml
 ce0ce270a0af53c49e30bb8376030642e20521e851ddfdc3e2c8b464b755ba01  ./docs/governance/evidence/D002C_ATTEMPT_2_ARCHIVE_MANIFEST.txt
 ce178d055b4cd2467378c2bee300065cba41ad6a12e2808cbf596d8d3564e7c9  ./docs/RICCI_MICROSTRUCTURE.md
@@ -5747,7 +5764,6 @@ d0e81b62afd97e70a63ef5b3e40f731ef01655d433c3e8bc74d9e874ae296c92  ./.claude/comm
 d0eda39a9468dc5bb49f8466dd4578d04411cc355b19aa6046894b6677292763  ./research/calibration/grid_kuramoto/frozen_trajectories.npz
 d0f817408088d9be04e87fe23e6245d678b29daefb480fc46fc6947cd0e1c9ff  ./tests/core/validation/test_physics_validator.py
 d100364fec3840202ba5901fac775e0e335e5b07cd213a665f2fcfb5f4423644  ./tests/property/test_execution_connector_properties.py
-d10ca952634c9dce95c4d2d84cd94497261bcd09d6652651eabbd1127773392c  ./requirements-scan.lock
 d10df428d028d2673c96f644fd8ea16814d2b3c4a5f99f6cf79f02c6b9aa2f47  ./docs/operators/validate_operator.json
 d115ef7224fd6c273ad420298a8cdf45c81e22633c63c9a2101e11c6e2ce9438  ./.github/agents/README.md
 d118719036989dcd0c0f04aa22972cae16c9dc112a719ff79e43f5d2da89823d  ./tests/unit/core/risk_monitoring/test_risk_monitoring.py
@@ -5877,6 +5893,7 @@ d507abe09622676e5d2e327faf6b44e7026b101d8d6116a854f979073b97f144  ./tests/unit/e
 d510b9d4ab134ef074505ad85574efc7e8fdbba9d09ad1cec7dafd3bd495c442  ./scripts/tests/test_scan_assets.py
 d514274ccd2db6259ee811d822c15c7588ef1df039d2db05b3632eb3bb459261  ./tests/unit/test_holder.py
 d5219de402737d8859d796766e0e0b1e0afa4591c0d46d4bf8c24fd7ae8fdca3  ./tests/unit/validation/__init__.py
+d522fabbdf028524e720b2755a0c297af63f020e38cb0deb9237552eaaef83b4  ./.github/workflows/python-matrix.yml
 d528527e089b1dfa89956819c220bfb27515acc4fa2fabf9cb9e1652b1802a3e  ./scripts/sanity_cleanup/tasks.py
 d529c23b433d208c2134796a8112a231a6096599266219408362a1840f282b5c  ./.claude/commit_acceptors/integrity-gate-main-sha-concurrency.yaml
 d532212903a4e0326fbf6a2433fc037b3685381d50c301a7b06d15a8597d705c  ./analytics/regime/geosync_regime/__init__.py

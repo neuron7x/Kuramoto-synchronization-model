@@ -1,8 +1,8 @@
 # Remediation Ledger (generated)
 
-SSOT. Items 142, closed 22. Follow-ups 5.
+SSOT. Items 142, closed 26. Follow-ups 8.
 
-## Gate G1 — 14/22 closed
+## Gate G1 — 15/22 closed
 | ID | Sev | Stream | Status |
 |---|---|---|---|
 | GOV-001 | crit | GOV | closed |
@@ -19,7 +19,7 @@ SSOT. Items 142, closed 22. Follow-ups 5.
 | REL-004 | crit | REL | closed |
 | REL-005 | crit | REL | closed |
 | REL-006 | crit | REL | closed |
-| REL-007 | high | REL | open |
+| REL-007 | high | REL | closed |
 | REL-008 | crit | REL | closed |
 | REL-009 | crit | REL | closed |
 | REL-010 | high | REL | open |
@@ -28,12 +28,12 @@ SSOT. Items 142, closed 22. Follow-ups 5.
 | REL-013 | high | REL | open |
 | REL-014 | crit | REL | open |
 
-## Gate G2 — 4/46 closed
+## Gate G2 — 6/46 closed
 | ID | Sev | Stream | Status |
 |---|---|---|---|
 | ENV-001 | crit | ENV | closed |
-| ENV-002 | crit | ENV | open |
-| ENV-003 | crit | ENV | open |
+| ENV-002 | crit | ENV | closed |
+| ENV-003 | crit | ENV | closed |
 | ENV-004 | high | ENV | open |
 | ENV-005 | crit | ENV | open |
 | ENV-006 | medi | ENV | open |
@@ -118,7 +118,7 @@ SSOT. Items 142, closed 22. Follow-ups 5.
 | PKG-007 | medi | PKG | open |
 | PKG-008 | high | PKG | open |
 
-## Gate G4 — 3/38 closed
+## Gate G4 — 4/38 closed
 | ID | Sev | Stream | Status |
 |---|---|---|---|
 | DOC-001 | crit | DOC | open |
@@ -146,7 +146,7 @@ SSOT. Items 142, closed 22. Follow-ups 5.
 | RES-005 | crit | RES | open |
 | RES-006 | crit | RES | open |
 | RES-007 | crit | RES | open |
-| RES-008 | crit | RES | open |
+| RES-008 | crit | RES | closed |
 | RES-009 | high | RES | open |
 | RES-010 | crit | RES | open |
 | RES-011 | crit | RES | open |

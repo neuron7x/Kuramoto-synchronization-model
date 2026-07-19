@@ -38,6 +38,10 @@
       "sha256": "a02f43ae1a3f7c41ae742b23cd24135f5800a26b256c35733641f5afb9fe19a4"
     },
     {
+      "path": "scripts/ci/check_baselines.py",
+      "sha256": "bde70cc295e662f785d3d6ed7cb730d5e47cfbb5248c985f1f0a95f9e418bea3"
+    },
+    {
       "path": "scripts/ci/check_bundle_clone.py",
       "sha256": "f935855c71761f517da7aa552e63a438fb99bf8ba8e7136834dbb70bd1c6e762"
     },
@@ -154,6 +158,10 @@
       "sha256": "d2c2143d107f6124d62b295cf7b1baa7aa85778f0e2e99839fed07303b63d8a9"
     },
     {
+      "path": "scripts/ci/check_lock_hashes.py",
+      "sha256": "85c5d870a5e46ae28ed8aeb82b0a75019dc886316cf75247fcd7ca9c1555ea78"
+    },
+    {
       "path": "scripts/ci/check_manifest_hashes.py",
       "sha256": "15d1bb06e9ae60aea9fa40b93a28a96431bacd06e19afd7524cdd4f3aacbf6f4"
     },
@@ -206,6 +214,10 @@
       "sha256": "ef1cc88c44bfdefedb2fd0e48f0f5252b38e012e3d7b3c51a8576ec7d14bea45"
     },
     {
+      "path": "scripts/ci/check_py_matrix.py",
+      "sha256": "52395443fe944309e98e7fccb758a8fadbf7bdeda0fa4d3479ccd115476e8949"
+    },
+    {
       "path": "scripts/ci/check_raci.py",
       "sha256": "8136decb6e3ed9b6102fd54da0f6e8540b0aa11b160712602d813619c7c4c651"
     },
@@ -244,6 +256,10 @@
     {
       "path": "scripts/ci/check_tombstone_preservation.py",
       "sha256": "cf13aba1ea21c88342178ddad96672043fe5cef5312b71f8cc2018521c3de4e2"
+    },
+    {
+      "path": "scripts/ci/check_unicode_paths.py",
+      "sha256": "0f280f707328cd62cfb60772f59ee9d3d1932d15118cef94140937dc05a6851d"
     },
     {
       "path": "scripts/ci/check_version_ssot.py",
