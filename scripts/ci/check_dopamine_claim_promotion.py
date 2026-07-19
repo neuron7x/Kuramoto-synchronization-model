@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -136,6 +137,24 @@ def write(payload: dict[str, Any]) -> str:
     return digest
 
 
+_SHA256_LINE = re.compile(r"^[0-9a-fA-F]{64}\s+\S+", re.MULTILINE)
+
+
+def manifest_present(path: Path = MANIFEST) -> bool:
+    """Integrity, not mere existence, of the artifact manifest.
+
+    A zero-byte or garbage ``ARTIFACT_MANIFEST.sha256`` must NOT count as
+    evidence: the manifest greenlights otherwise-unsupported claim wording, so
+    absence of a real, parseable ``<sha256>  <name>`` entry fails closed to
+    "not present" rather than silently promoting the claim.
+    """
+    try:
+        text = path.read_text(encoding="utf-8", errors="strict")
+    except (OSError, UnicodeDecodeError):
+        return False
+    return bool(_SHA256_LINE.search(text))
+
+
 def dopamine_blocks(text: str) -> list[str]:
     blocks: list[str] = []
     current: list[str] = []
@@ -184,7 +203,7 @@ def main() -> int:
         scoped_reasons = evaluate_text(
             text,
             eval_exists=EVAL.exists(),
-            manifest_exists=MANIFEST.exists(),
+            manifest_exists=manifest_present(),
         )
         reasons.extend(f"{path.relative_to(ROOT)}: {reason}" for reason in scoped_reasons)
     status = "PASS" if not reasons else "FAIL"
@@ -192,7 +211,7 @@ def main() -> int:
         {
             "blocking_reasons": reasons,
             "component": "geosync.dopamine",
-            "experimental_surface_status": ("TESTED" if MANIFEST.exists() else "P2_RESEARCH"),
+            "experimental_surface_status": ("TESTED" if manifest_present() else "P2_RESEARCH"),
             "gate": "claim_promotion",
             MARKET_CLAIM_ALLOWED: False,
             "status": status,

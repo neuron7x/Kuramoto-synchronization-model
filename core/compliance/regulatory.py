@@ -508,9 +508,13 @@ class RegulatoryComplianceValidator:
         audit_frequency: int | None = None
         audit_independent: bool | None = None
         if isinstance(audit_section, Mapping):
-            audit_independent = _normalise_bool(
-                audit_section.get("independent") or audit_section.get("enabled")
-            )
+            # Read the primary flag directly: an explicit `independent: false`
+            # must NOT be overridden by a truthy secondary `enabled`. Fall back
+            # to `enabled` only when `independent` is ABSENT (not when False).
+            if "independent" in audit_section:
+                audit_independent = _normalise_bool(audit_section.get("independent"))
+            else:
+                audit_independent = _normalise_bool(audit_section.get("enabled"))
             audit_frequency = _normalise_positive_int(
                 audit_section.get("frequency_days") or audit_section.get("interval_days")
             )
@@ -554,9 +558,13 @@ class RegulatoryComplianceValidator:
         remediation_aligned = _normalise_bool(remediation_section)
         remediation_reference: str | None = None
         if isinstance(remediation_section, Mapping):
-            remediation_aligned = _normalise_bool(
-                remediation_section.get("aligned") or remediation_section.get("approved")
-            )
+            # Primary flag wins: an explicit `aligned: false` must NOT be
+            # overridden by a truthy `approved`. Fall back to `approved` only
+            # when `aligned` is ABSENT (not when it is present-and-False).
+            if "aligned" in remediation_section:
+                remediation_aligned = _normalise_bool(remediation_section.get("aligned"))
+            else:
+                remediation_aligned = _normalise_bool(remediation_section.get("approved"))
             remediation_reference = _normalise_string(
                 remediation_section.get("reference") or remediation_section.get("plan")
             )

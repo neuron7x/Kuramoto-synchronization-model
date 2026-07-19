@@ -75,7 +75,10 @@ except ImportError:  # pragma: no cover
     prange = range  # type: ignore[misc,assignment]
 
 
-@njit(cache=True, fastmath=True)
+# fastmath removed: LLVM's nnan flag folds the `c == c` / `s == s` NaN guard
+# (lines below) to a constant True, defeating the non-finite filtering this
+# kernel depends on. cache retained.
+@njit(cache=True)
 def _kuramoto_order_jit(cos_vals: np.ndarray, sin_vals: np.ndarray) -> float:
     """JIT-compiled Kuramoto order parameter for 1D phase arrays.
 
@@ -148,7 +151,9 @@ def _kuramoto_order_jit(cos_vals: np.ndarray, sin_vals: np.ndarray) -> float:
     return result
 
 
-@njit(cache=True, fastmath=True)
+# fastmath removed: LLVM's nnan flag folds the `c == c` / `s == s` NaN guard
+# (per-timestep filtering below) to a constant True. cache retained.
+@njit(cache=True)
 def _kuramoto_order_2d_jit(cos_vals: np.ndarray, sin_vals: np.ndarray) -> np.ndarray:
     """JIT-compiled Kuramoto order for 2D phase matrices (N oscillators × T timesteps).
 

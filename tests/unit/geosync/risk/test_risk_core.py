@@ -38,6 +38,23 @@ class TestVarES:
         assert np.isfinite(es)
         assert es >= var
 
+    def test_empty_input_fails_closed_to_breach(self):
+        """All-NaN/empty input has UNKNOWN risk, not zero.
+
+        Regression for a fail-open defect: var_es previously returned
+        (0.0, 0.0) when no finite returns remained, a *legal* riskless ES that
+        check_risk_breach would read as "OK". It must instead be non-finite so
+        the downstream breach check fails closed.
+        """
+        returns = np.array([np.nan, np.inf, -np.inf])
+
+        var, es = var_es(returns, alpha=0.95)
+
+        assert not np.isfinite(es), "empty-input ES must be non-finite (fail-closed)"
+        assert not np.isfinite(var), "empty-input VaR must be non-finite (fail-closed)"
+        # The fail-closed sentinel must be treated as a breach downstream.
+        assert check_risk_breach(es, es_limit=0.03) == "BREACH"
+
 
 class TestKellyShrink:
     """Test Kelly fraction with shrinkage."""

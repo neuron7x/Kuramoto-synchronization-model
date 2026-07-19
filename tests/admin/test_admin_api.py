@@ -176,3 +176,31 @@ class TestAdminAPI:
         )
 
         assert response.status_code == 500
+
+    def test_token_comparison_is_constant_time(self, client, monkeypatch):
+        """DEFECT 6: the admin token check must use hmac.compare_digest.
+
+        A `!=` string compare leaks length/prefix timing on the kill-switch
+        gate. We assert the wrong-token path is routed through
+        ``hmac.compare_digest`` (and still rejects with 401).
+        """
+        import admin.api as admin_api
+
+        calls: list[tuple[str, str]] = []
+        real_compare = admin_api.hmac.compare_digest
+
+        def _spy(a, b):
+            calls.append((a, b))
+            return real_compare(a, b)
+
+        monkeypatch.setattr(admin_api.hmac, "compare_digest", _spy)
+
+        response = client.post(
+            "/admin/risk/kill_switch",
+            json={"enabled": True},
+            headers={"Authorization": "Bearer wrong-token"},
+        )
+
+        assert response.status_code == 401
+        assert calls, "verify_token must route the token check through hmac.compare_digest"
+        assert calls[-1] == ("wrong-token", "test-secret-token")

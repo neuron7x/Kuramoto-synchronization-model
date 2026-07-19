@@ -137,7 +137,10 @@ def _cuda_available() -> bool:
 
 if _numba_available():  # pragma: no cover - compiled at import time
 
-    @njit(parallel=True, fastmath=True)
+    # fastmath removed: nnan/ninf assume finite operands, so a NaN in x would be
+    # silently mangled instead of propagating (the `var > 0.0` guard and NaN
+    # semantics must hold). parallel retained.
+    @njit(parallel=True)
     def _compute_tau_numba(x: np.ndarray, lags: np.ndarray, out: np.ndarray) -> None:
         n = x.size
         for idx in prange(lags.size):

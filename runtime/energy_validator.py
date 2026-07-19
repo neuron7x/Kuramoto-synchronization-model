@@ -272,9 +272,24 @@ class EnergyValidator:
         temperature = self.config.control_temperature
         free_energy = internal_energy - temperature * stability
 
+        # Fail-closed coverage guard: an absent required metric is NOT evidence
+        # of safety. Because compute_internal_energy scores only the metrics that
+        # are present (skipping unknowns) and compute_stability({}) returns 0.0,
+        # a partial/empty dict yields free_energy=0.0 and would PASS on NO
+        # evidence. Require every configured metric to be present; missing
+        # coverage fails closed regardless of the (under-informed) free energy.
+        required = {m.name for m in self.config.metrics}
+        missing = required - set(metrics)
+        coverage_complete = not missing
+        if missing:
+            logger.warning(
+                "Energy validation coverage incomplete; missing required metrics: %s",
+                sorted(missing),
+            )
+
         # Check if validation passes
         threshold = self.config.max_acceptable_energy
-        passed = free_energy <= threshold
+        passed = coverage_complete and (free_energy <= threshold)
         margin = threshold - free_energy
 
         result = EnergyValidationResult(

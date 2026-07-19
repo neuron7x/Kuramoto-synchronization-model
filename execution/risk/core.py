@@ -286,7 +286,7 @@ class RiskStateRecord(BaseModel):
 
     @model_validator(mode="after")
     def _normalise(self) -> "RiskStateRecord":
-        def _sanitise(source: Mapping[str, float]) -> dict[str, float]:
+        def _sanitise(section: str, source: Mapping[str, float]) -> dict[str, float]:
             normalised: dict[str, float] = {}
             for raw_symbol, raw_value in source.items():
                 if raw_symbol is None:
@@ -294,15 +294,25 @@ class RiskStateRecord(BaseModel):
                 symbol = str(raw_symbol).strip()
                 if not symbol:
                     continue
+                # Fail CLOSED, consistent with the sibling corruption paths in
+                # this class (control chars, wrong type, bad length all raise
+                # rather than silently dropping). A persisted position we cannot
+                # parse — or a NaN/Inf that would poison every downstream cap /
+                # drawdown computation — must quarantine the whole snapshot, not
+                # vanish a symbol from the exposure book.
                 try:
                     numeric = float(raw_value)
-                except (TypeError, ValueError):
-                    continue
+                except (TypeError, ValueError) as exc:
+                    raise DataQualityError(
+                        f"{section}[{symbol!r}] is not a parseable number: {raw_value!r}"
+                    ) from exc
+                if not math.isfinite(numeric):
+                    raise DataQualityError(f"{section}[{symbol!r}] is not finite: {numeric!r}")
                 normalised[symbol] = numeric
             return normalised
 
-        object.__setattr__(self, "positions", _sanitise(self.positions))
-        object.__setattr__(self, "last_notional", _sanitise(self.last_notional))
+        object.__setattr__(self, "positions", _sanitise("positions", self.positions))
+        object.__setattr__(self, "last_notional", _sanitise("last_notional", self.last_notional))
         return self
 
 
@@ -777,6 +787,21 @@ class KillSwitch:
 
     def __init__(self, store: KillSwitchStateStore | None = None) -> None:
         self._store = store
+        # Dedicated lock making every mutation and read of the (_triggered,
+        # _reason) PAIR atomic. Callers such as RiskManagerFacade previously
+        # went straight through trigger()/reset()/reason/is_triggered without
+        # holding RiskManager._state_lock, so a reader could observe _triggered
+        # already flipped True while _reason was still the stale value (torn
+        # read). This is a reentrant lock so reason/is_triggered/guard may call
+        # _refresh_from_store while already holding it.
+        #
+        # Lock ordering: this lock is only ever held while calling OUT to the
+        # persistence store (which owns an independent lock and never calls back
+        # into KillSwitch), so no ordering cycle exists. RiskManager acquires it
+        # transitively (_state_lock -> kill_switch -> this lock -> store lock);
+        # the facade acquires it directly (this lock -> store lock). Both orders
+        # are prefixes of the same chain — no lock-ordering hazard is introduced.
+        self._lock = threading.RLock()
         self._triggered = False
         self._reason = ""
         if self._store is not None:
@@ -786,59 +811,78 @@ class KillSwitch:
         if self._store is None:
             return
 
-        try:
-            persisted = self._store.load()
-        except DataQualityError as exc:
-            self._triggered = True
-            self._reason = str(exc)
-            raise
-        if persisted is None:
-            self._triggered = False
-            self._reason = ""
-            return
+        with self._lock:
+            try:
+                persisted = self._store.load()
+            except DataQualityError as exc:
+                self._triggered = True
+                self._reason = str(exc)
+                raise
+            if persisted is None:
+                self._triggered = False
+                self._reason = ""
+                return
 
-        engaged, reason = persisted
-        self._triggered = bool(engaged)
-        self._reason = reason or ""
+            engaged, reason = persisted
+            self._triggered = bool(engaged)
+            self._reason = reason or ""
 
     def trigger(self, reason: str) -> None:
         """Engage the kill-switch with an explanatory ``reason``."""
 
-        self._triggered = True
-        self._reason = reason
-        if self._store is not None:
-            self._store.save(True, reason)
+        with self._lock:
+            self._triggered = True
+            self._reason = reason
+            if self._store is not None:
+                self._store.save(True, reason)
 
     def reset(self) -> None:
         """Clear the kill-switch state."""
 
-        self._triggered = False
-        self._reason = ""
-        if self._store is not None:
-            self._store.save(False, "")
+        with self._lock:
+            self._triggered = False
+            self._reason = ""
+            if self._store is not None:
+                self._store.save(False, "")
+
+    def snapshot(self) -> tuple[bool, str]:
+        """Return the ``(triggered, reason)`` pair read atomically.
+
+        Guarantees a caller never observes ``_triggered`` from one state change
+        paired with ``_reason`` from another. Prefer this over separate
+        :meth:`is_triggered` + :attr:`reason` calls when both fields are needed.
+        """
+
+        with self._lock:
+            if self._store is not None:
+                self._refresh_from_store()
+            return self._triggered, self._reason
 
     @property
     def reason(self) -> str:
         """Return the human-readable explanation for the last trigger."""
 
-        if self._store is not None:
-            self._refresh_from_store()
-        return self._reason
+        with self._lock:
+            if self._store is not None:
+                self._refresh_from_store()
+            return self._reason
 
     def is_triggered(self) -> bool:
         """Indicate whether the kill-switch is currently engaged."""
 
-        if self._store is not None:
-            self._refresh_from_store()
-        return self._triggered
+        with self._lock:
+            if self._store is not None:
+                self._refresh_from_store()
+            return self._triggered
 
     def guard(self) -> None:
         """Raise :class:`RiskError` if the kill-switch is active."""
 
-        if self._store is not None:
-            self._refresh_from_store()
-        if self._triggered:
-            raise RiskError(f"Kill-switch engaged: {self._reason or 'unspecified reason'}")
+        with self._lock:
+            if self._store is not None:
+                self._refresh_from_store()
+            if self._triggered:
+                raise RiskError(f"Kill-switch engaged: {self._reason or 'unspecified reason'}")
 
 
 @dataclass

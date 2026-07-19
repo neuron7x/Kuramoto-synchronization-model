@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from execution.risk.core import KillSwitchStateRecord, RiskStateRecord
+from execution.risk.core import DataQualityError, KillSwitchStateRecord, RiskStateRecord
 
 
 class TestKillSwitchStateRecord:
@@ -99,3 +99,18 @@ class TestRiskStateRecord:
     def test_positions_not_mapping_raises(self):
         with pytest.raises(Exception, match="mapping"):
             RiskStateRecord.model_validate({"positions": [1, 2, 3]})
+
+    # DEFECT 3: non-finite persisted positions must fail CLOSED (quarantine),
+    # consistent with the sibling corruption paths, instead of being kept
+    # unguarded and poisoning downstream cap/drawdown computations.
+    def test_nan_position_raises(self):
+        with pytest.raises(DataQualityError, match="not finite"):
+            RiskStateRecord.model_validate({"positions": {"BTCUSD": float("nan")}})
+
+    def test_inf_position_raises(self):
+        with pytest.raises(DataQualityError, match="not finite"):
+            RiskStateRecord.model_validate({"positions": {"BTCUSD": float("inf")}})
+
+    def test_neg_inf_notional_raises(self):
+        with pytest.raises(DataQualityError, match="not finite"):
+            RiskStateRecord.model_validate({"last_notional": {"ETHUSD": float("-inf")}})

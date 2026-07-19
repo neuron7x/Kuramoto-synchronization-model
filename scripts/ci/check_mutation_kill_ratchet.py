@@ -93,6 +93,21 @@ def _load_ledger(text: str | None = None) -> dict[str, dict[str, Any]]:
     return modules
 
 
+class BaseLedgerUnreadable(RuntimeError):
+    """The base ref itself could not be resolved — no floor can be established."""
+
+
+def _ref_resolvable(base_ref: str) -> bool:
+    proc = subprocess.run(
+        ["git", "rev-parse", "--verify", "--quiet", f"{base_ref}^{{commit}}"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return proc.returncode == 0
+
+
 def _base_ledger(base_ref: str) -> dict[str, dict[str, Any]]:
     proc = subprocess.run(
         ["git", "show", f"{base_ref}:docs/MUTATION_KILL_BASELINE.json"],
@@ -102,6 +117,17 @@ def _base_ledger(base_ref: str) -> dict[str, dict[str, Any]]:
         check=False,
     )
     if proc.returncode != 0:
+        # Distinguish two failure modes that both make `git show` non-zero:
+        #  * a RESOLVABLE ref that simply has no baseline file yet -> legitimate
+        #    empty base (a brand-new module set), return {} and continue.
+        #  * an UNRESOLVABLE ref (typo, unfetched origin/main) -> fail closed.
+        #    Returning {} here would make every module look new, so the
+        #    monotone-up floor check silently no-ops (the fail-open defect).
+        if not _ref_resolvable(base_ref):
+            raise BaseLedgerUnreadable(
+                f"base ref {base_ref!r} is unresolvable; cannot establish a "
+                "mutation-kill floor (fail-closed)"
+            )
         return {}
     return _load_ledger(proc.stdout)
 
@@ -123,7 +149,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     ledger = _load_ledger()
-    base = _base_ledger(args.base_ref)
+    try:
+        base = _base_ledger(args.base_ref)
+    except BaseLedgerUnreadable as exc:
+        print(f"ERROR: {exc}")
+        return 2
     changed = _changed_files(args.base_ref)
     failed = False
 

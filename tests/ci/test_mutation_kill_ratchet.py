@@ -103,11 +103,25 @@ def test_baseline_failure_is_fail_closed(monkeypatch: pytest.MonkeyPatch) -> Non
 
 def test_base_ledger_reads_committed_ledger() -> None:
     # Exercises the real git boundary the hermetic tests mock away: a valid ref
-    # yields the committed ledger (non-empty); a bogus ref yields {} so there is
-    # no spurious monotone-up base. Kills the L102 `!= 0`->`== 0` survivor, under
-    # which a successful `git show` would wrongly return an empty base ledger.
+    # yields the committed ledger (non-empty). Kills the L102 `!= 0`->`== 0`
+    # survivor, under which a successful `git show` would wrongly return {}.
     assert gate._base_ledger("HEAD") != {}
-    assert gate._base_ledger("nonexistent-ref-zzzzzz") == {}
+
+
+def test_unresolvable_base_ref_fails_closed() -> None:
+    # DEFECT 3: an UNRESOLVABLE base ref (typo, unfetched origin/main) must not
+    # silently return {} — that makes every module look new and the monotone-up
+    # floor check no-op (fail-open). It must raise so the gate can fail closed.
+    with pytest.raises(gate.BaseLedgerUnreadable):
+        gate._base_ledger("nonexistent-ref-zzzzzz")
+
+
+def test_main_exits_fail_closed_on_unresolvable_base(monkeypatch: pytest.MonkeyPatch) -> None:
+    # DEFECT 3: the unresolvable-base condition must surface as a non-zero
+    # (exit 2 = could-not-establish-baseline) return from main, never a pass.
+    monkeypatch.setattr(gate, "_changed_files", lambda ref: set())
+    _no_probe(monkeypatch)
+    assert gate.main(["--base-ref", "nonexistent-ref-zzzzzz"]) == 2
 
 
 def test_broken_probe_report_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:

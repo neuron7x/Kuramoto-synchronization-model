@@ -51,6 +51,16 @@ class TestKuramotoOrderJit:
         sin_vals = np.array([np.nan, np.nan])
         assert _kuramoto_order_jit(cos_vals, sin_vals) == 0.0
 
+    def test_nan_strictly_filtered_exact_value(self):
+        # Regression for the fastmath NaN-guard defect: with fastmath=True the
+        # LLVM `nnan` flag folds `c == c` to constant True, so the NaN oscillator
+        # leaks into the sum and the result is NOT 1.0 (observed 0.0). With
+        # fastmath removed the guard filters it and the two in-phase oscillators
+        # give R == 1.0 exactly.
+        cos_vals = np.array([1.0, 1.0, np.nan])
+        sin_vals = np.array([0.0, 0.0, np.nan])
+        assert _kuramoto_order_jit(cos_vals, sin_vals) == pytest.approx(1.0, abs=1e-12)
+
     def test_result_bounded(self):
         # Random phases
         rng = np.random.default_rng(42)
@@ -80,6 +90,16 @@ class TestKuramotoOrder2dJit:
     def test_shape(self):
         result = _kuramoto_order_2d_jit(np.ones((3, 7)), np.zeros((3, 7)))
         assert result.shape == (7,)
+
+    def test_nan_strictly_filtered_exact_value(self):
+        # Regression for the fastmath NaN-guard defect (2D kernel): the per-
+        # timestep `c == c and s == s` guard must survive compilation. Two
+        # in-phase oscillators plus one NaN oscillator per timestep must yield
+        # R == 1.0 exactly; under fastmath the NaN leaked and broke this.
+        cos_vals = np.array([[1.0, 1.0], [1.0, 1.0], [np.nan, np.nan]])
+        sin_vals = np.array([[0.0, 0.0], [0.0, 0.0], [np.nan, np.nan]])
+        result = _kuramoto_order_2d_jit(cos_vals, sin_vals)
+        np.testing.assert_allclose(result, np.array([1.0, 1.0]), atol=1e-12)
 
 
 class TestBroadcastWeights:

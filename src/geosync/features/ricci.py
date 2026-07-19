@@ -178,9 +178,14 @@ class RicciCurvatureGraph:
         neighbors_v.add(v)
 
         # Compute local probability distributions
-        # Uniform distribution over neighbors with self-loop weight alpha
+        # Uniform distribution over neighbors with self-loop weight alpha.
+        # Each measure must sum to 1 on its OWN node: the neighbor mass is
+        # therefore normalized by that node's own degree. Sharing u's mass with
+        # μ_v mis-normalizes μ_v whenever deg(u) != deg(v) (μ_v would not sum to
+        # 1), inflating the Wasserstein transport and biasing κ.
         mass_self = self.alpha
-        mass_neighbor = (1.0 - self.alpha) / max(len(neighbors_u) - 1, 1)
+        mass_neighbor_u = (1.0 - self.alpha) / max(len(neighbors_u) - 1, 1)
+        mass_neighbor_v = (1.0 - self.alpha) / max(len(neighbors_v) - 1, 1)
 
         # Compute approximate Wasserstein distance
         # using shortest path distances
@@ -192,12 +197,12 @@ class RicciCurvatureGraph:
                 if nu == u:
                     mu_u = mass_self
                 else:
-                    mu_u = mass_neighbor
+                    mu_u = mass_neighbor_u
 
                 if nv == v:
                     mu_v = mass_self
                 else:
-                    mu_v = mass_neighbor
+                    mu_v = mass_neighbor_v
 
                 # Distance contribution
                 if nu in shortest_paths and nv in shortest_paths[nu]:
