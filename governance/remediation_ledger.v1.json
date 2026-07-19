@@ -1914,13 +1914,18 @@
       "class": "VALIDATION-DEBT",
       "workstream": "RES",
       "owner": "Statistician",
-      "source_evidence": "artifacts/research/selection_bias_report.json.",
+      "source_evidence": "artifacts/research/selection_bias_report.json; check_selection_bias.py(Holm/BH,primary from hierarchy.yaml,RED on mismatch/inflated); test(9). No manufactured significance.",
       "due_gate": "G4",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "RES-002, RES-006"
+      "residual_risk": "closed-wave8",
+      "dependencies": "RES-002, RES-006",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "RES-008",
@@ -1967,13 +1972,18 @@
       "class": "VALIDATION-DEBT",
       "workstream": "RES",
       "owner": "Statistician",
-      "source_evidence": "artifacts/research/power_uq_report.json.",
+      "source_evidence": "artifacts/research/power_uq_report.json(SESOI=1,D=70+CIs,11 clusters,BINARY_CLAIM_WITHHELD); check_power_uq.py(+RES-008 SSOT cross-check hardening); test(13). Census-honest.",
       "due_gate": "G4",
-      "status": "open",
+      "status": "closed",
       "waiver": null,
       "expiry": null,
-      "residual_risk": "unassessed",
-      "dependencies": "RES-002, RES-006"
+      "residual_risk": "closed-wave8",
+      "dependencies": "RES-002, RES-006",
+      "reviewer_signoff": {
+        "reviewer": "independent-agent",
+        "verdict": "PASS",
+        "date": "2026-07-19"
+      }
     },
     {
       "id": "RES-011",
@@ -2439,7 +2449,7 @@
       "dependencies": "All P0 tasks"
     }
   ],
-  "closed_count": 32,
+  "closed_count": 34,
   "followups": [
     {
       "id": "FUP-001",
@@ -2501,6 +2511,13 @@
       "severity": "MEDIUM",
       "status": "FIXED",
       "note": "2 stale post-migration import paths (geosync.core.physics -> core.physics) in tests/unit/physics/test_T6_wave_propagation.py:190 + test_mle_finite_guard.py:267 caused the only 2 suite failures. Fixed in wave-7 commit; both re-verified PASS."
+    },
+    {
+      "id": "FND-002",
+      "ref": "RES-010",
+      "severity": "LOW",
+      "status": "FIXED",
+      "note": "reviewer found check_power_uq trusted self-declared reproducibility_verified_at_S; hardened to cross-check the RES-008 comparison_report.json SSOT (fail-closed) + negative test added."
     }
   ]
 }
