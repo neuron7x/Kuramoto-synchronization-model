@@ -71,16 +71,24 @@ integrity-gates:
   timeout: 10m
   before_script:
     - apt-get update -qq && apt-get install -y -qq git >/dev/null
-    - python -m pip install --quiet pytest
+    - python -m pip install --quiet pytest pyyaml
   script:
+    # --- release / supply-chain integrity (REL-001..003) ---
     # G-ROOT-MANIFEST: byte-for-byte cold-verify of the root source manifest
     - python scripts/ci/check_root_manifest.py
     # G-ARTIFACT-MANIFESTS: distinct scope — artifact manifest.json digests only
     - python scripts/ci/check_manifest_hashes.py
     # INVENTORY managed-scope sync (tracked-managed delta must be 0)
     - python scripts/ci/check_inventory_sync.py
-    # prove the two manifest gates are distinct, non-substitutable scopes
-    # (no --timeout flag: pytest-timeout is not installed here; the job-level
-    # timeout:10m bounds it and the test runs in <2s)
-    - python -m pytest tests/ci/test_manifest_scope.py -q -p no:cacheprovider
+    # --- governance gates (GOV/REL wave-2) ---
+    # RACI ownership + two-signature/COI (GOV-002)
+    - python scripts/ci/check_raci.py
+    # fail-closed waiver protocol; --now makes it deterministic (GOV-004)
+    - python scripts/ci/check_waivers.py --now "$(date -u +%Y-%m-%d)"
+    # project state / claim-boundary ontology, structural validate (GOV-005)
+    - python scripts/ci/check_state_ontology.py --validate
+    # physics law-witness index cold-verify, no stale (REL-004)
+    - python scripts/ci/check_physics_law_witness_index.py
+    # gate unit tests (manifest scope + governance falsification batteries)
+    - python -m pytest tests/ci/test_manifest_scope.py tests/ci/test_raci.py tests/ci/test_waivers.py tests/ci/test_state_ontology.py tests/ci/test_release_policy.py -q -p no:cacheprovider
   allow_failure: false
