@@ -1,3 +1,11 @@
+---
+doc_status:
+  status: aspirational
+  authoritative_for:
+    - strategic_roadmap
+  valid_from: 2026-07-19
+---
+
 # Roadmap
 
 > This document tracks the strategic direction of GeoSync. Tactical issues

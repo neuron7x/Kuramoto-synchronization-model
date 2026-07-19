@@ -1,3 +1,12 @@
+---
+doc_status:
+  status: current
+  authoritative_for:
+    - physics_invariant_counts
+    - physics_grounding_baseline
+  valid_from: 2026-04-30
+---
+
 # GeoSync — Physical-Contracts Baseline (2026-04-06, refreshed 2026-04-30)
 
 This file is the honest ground truth that future physical-contract work is

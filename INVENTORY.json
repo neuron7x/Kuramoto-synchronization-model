@@ -38,6 +38,10 @@
       "sha256": "a02f43ae1a3f7c41ae742b23cd24135f5800a26b256c35733641f5afb9fe19a4"
     },
     {
+      "path": "scripts/ci/check_bundle_clone.py",
+      "sha256": "f935855c71761f517da7aa552e63a438fb99bf8ba8e7136834dbb70bd1c6e762"
+    },
+    {
       "path": "scripts/ci/check_calibration_drift.py",
       "sha256": "e2ffd3ad4aa8e4c2969687fb60ccb0ca0cb56d6e95d06e42d1faa14d7d531e30"
     },
@@ -78,12 +82,20 @@
       "sha256": "aa67b98e8be4d75626a0dc04447485697d068cf83902eed32f28807dbe887e00"
     },
     {
+      "path": "scripts/ci/check_doc_status.py",
+      "sha256": "7b2a586db6b15e8f4f90740277e3e625fc16b8874f39dc97d72e3fcda89d5f99"
+    },
+    {
       "path": "scripts/ci/check_docs_consistency.py",
       "sha256": "59b4843e29dfd2bc77e8150ba08b99f3b19517fc8d321520dc6f01f8b0b18fb9"
     },
     {
       "path": "scripts/ci/check_dopamine_claim_promotion.py",
       "sha256": "1c1ead9d89e3e4f89062434388421b798b78f077febbe80216a5133485eaa650"
+    },
+    {
+      "path": "scripts/ci/check_evidence_class.py",
+      "sha256": "57c5e1d04821c38dfd00eac6b216817d780f7c6455e9595f71a9073db959bebc"
     },
     {
       "path": "scripts/ci/check_evidence_integrity.py",
@@ -100,6 +112,10 @@
     {
       "path": "scripts/ci/check_feature_debt_lock.py",
       "sha256": "d3ef86a7045f060d16e3c641eb7c2bf50ac666e6deab645dc212ba6d9ee9f99b"
+    },
+    {
+      "path": "scripts/ci/check_flagship_rq.py",
+      "sha256": "fe1ab3d9652f038d2b8ff37b6220089c36afdc6e79ab9556846a092ded260939"
     },
     {
       "path": "scripts/ci/check_governance_kernel_binding.py",
@@ -208,6 +224,10 @@
     {
       "path": "scripts/ci/check_tombstone_preservation.py",
       "sha256": "cf13aba1ea21c88342178ddad96672043fe5cef5312b71f8cc2018521c3de4e2"
+    },
+    {
+      "path": "scripts/ci/check_version_ssot.py",
+      "sha256": "88c760fc6857062eeabb5f2ca76854eb8b819f45c2465c52fea107a22b755b30"
     },
     {
       "path": "scripts/ci/check_waivers.py",

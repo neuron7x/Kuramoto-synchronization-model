@@ -1,3 +1,13 @@
+---
+doc_status:
+  status: historical
+  authoritative_for:
+    - pre_final_delivery_snapshot
+  valid_from: 2026-05-05
+  valid_to: 2026-07-16
+  superseded_by: governance/project_state.yaml
+---
+
 # GeoSync — Pre-Final Delivery Snapshot · 2026-05-05
 
 > ⊛ Canonical hand-off document. Read this first before code, papers, or pitch decks.

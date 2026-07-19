@@ -1,3 +1,11 @@
+---
+doc_status:
+  status: current
+  authoritative_for:
+    - release_gate_requirements
+  valid_from: 2026-07-19
+---
+
 # Release Gates - Dopamine Loop (TD(0) RPE, DDM, Go/No-Go)
 
 ## Overview
