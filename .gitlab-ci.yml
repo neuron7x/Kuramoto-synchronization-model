@@ -129,6 +129,8 @@ integrity-gates:
     - python scripts/ci/check_power_uq.py
     # operational-definitions ontology: mechanism≠metaphor, falsifiers present (RES-003)
     - python scripts/ci/check_terminology.py --validate
+    # physics score is internal-rubric, never marketed as scientific validation (RES-005)
+    - python scripts/ci/check_physics_score.py
     # NOTE: preflight_environment.py (ENV-009) needs the full canonical dep set
     # and check_dataset_manifests.py (DAT-001) is RED-by-design (real unlicensed
     # data pending SEC-015 governance) — neither runs in this slim gate; their
@@ -144,5 +146,5 @@ integrity-gates:
     # numpy, absent in this slim runner). tests/packaging/test_unicode_paths.py is
     # NOT run here (it would pull the root conftest); its enforcement is the
     # check_unicode_paths.py gate above.
-    - python -m pytest tests/ci/test_manifest_scope.py tests/ci/test_raci.py tests/ci/test_waivers.py tests/ci/test_state_ontology.py tests/ci/test_release_policy.py tests/ci/test_version_ssot.py tests/ci/test_evidence_class.py tests/ci/test_flagship_rq.py tests/ci/test_doc_status.py tests/ci/test_cff_claims.py tests/ci/test_preregistration.py tests/ci/test_ci_permissions.py tests/ci/test_lock_hashes.py tests/ci/test_py_matrix.py tests/ci/test_baselines.py tests/ci/test_preflight_environment.py tests/ci/test_links.py tests/ci/test_scan_toolchain.py tests/ci/test_dataset_manifests.py tests/ci/test_data_lineage.py tests/ci/test_population_frame.py tests/ci/test_selection_bias.py tests/ci/test_power_uq.py tests/ci/test_terminology.py -q -p no:cacheprovider
+    - python -m pytest tests/ci/test_manifest_scope.py tests/ci/test_raci.py tests/ci/test_waivers.py tests/ci/test_state_ontology.py tests/ci/test_release_policy.py tests/ci/test_version_ssot.py tests/ci/test_evidence_class.py tests/ci/test_flagship_rq.py tests/ci/test_doc_status.py tests/ci/test_cff_claims.py tests/ci/test_preregistration.py tests/ci/test_ci_permissions.py tests/ci/test_lock_hashes.py tests/ci/test_py_matrix.py tests/ci/test_baselines.py tests/ci/test_preflight_environment.py tests/ci/test_links.py tests/ci/test_scan_toolchain.py tests/ci/test_dataset_manifests.py tests/ci/test_data_lineage.py tests/ci/test_population_frame.py tests/ci/test_selection_bias.py tests/ci/test_power_uq.py tests/ci/test_terminology.py tests/ci/test_physics_score.py -q -p no:cacheprovider
   allow_failure: false
