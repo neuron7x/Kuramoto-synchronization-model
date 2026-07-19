@@ -22,6 +22,7 @@ stages:
   - install
   - lint
   - test
+  - integrity
 
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
@@ -58,3 +59,26 @@ test-fast-unit:
     # wall-clock timeout are set so this can never hang or run unbounded.
     - python -m pytest tests/unit/utils --timeout=60 --maxfail=20 -q
   allow_failure: true
+
+# Release/supply-chain integrity gates. These are fast, deterministic, and touch
+# NO source (no mutation/ratchet probes) — safe to enforce. They previously ran
+# only under .github/workflows/ and stopped after the platform move, letting the
+# root MANIFEST.sha256 and INVENTORY.json drift uncaught (tasks REL-001..REL-003,
+# GOV register). Unlike lint/test above, this job is fail-closed (no
+# allow_failure): drift blocks the pipeline.
+integrity-gates:
+  stage: integrity
+  timeout: 10m
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git >/dev/null
+    - python -m pip install --quiet pytest
+  script:
+    # G-ROOT-MANIFEST: byte-for-byte cold-verify of the root source manifest
+    - python scripts/ci/check_root_manifest.py
+    # G-ARTIFACT-MANIFESTS: distinct scope — artifact manifest.json digests only
+    - python scripts/ci/check_manifest_hashes.py
+    # INVENTORY managed-scope sync (tracked-managed delta must be 0)
+    - python scripts/ci/check_inventory_sync.py
+    # prove the two manifest gates are distinct, non-substitutable scopes
+    - python -m pytest tests/ci/test_manifest_scope.py -q --timeout=120
+  allow_failure: false

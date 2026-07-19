@@ -11,7 +11,7 @@
   "files": [
     {
       "path": ".github/workflows/pr-gate.yml",
-      "sha256": "cd5db0fde5ad6bcfe72c3cbe13dc4f162a0b8db6585181e5ad66e1a8bc79aeb8"
+      "sha256": "32a161dca58a6a57c6f0b028dba637afbfc2150908de2ff0bbe88200beeae5d0"
     },
     {
       "path": "scripts/ci/__init__.py",
@@ -31,7 +31,7 @@
     },
     {
       "path": "scripts/ci/check_artifact_freshness.py",
-      "sha256": "03f13da10bd7158f3379d2420a555699940d3afe333bb1ee010ed3872d55e3ac"
+      "sha256": "94b290f911c9d618968ee8b34f70759c555025650fef51448c959269cb1666e3"
     },
     {
       "path": "scripts/ci/check_audit_report_paths.py",
@@ -82,8 +82,12 @@
       "sha256": "59b4843e29dfd2bc77e8150ba08b99f3b19517fc8d321520dc6f01f8b0b18fb9"
     },
     {
+      "path": "scripts/ci/check_dopamine_claim_promotion.py",
+      "sha256": "1c1ead9d89e3e4f89062434388421b798b78f077febbe80216a5133485eaa650"
+    },
+    {
       "path": "scripts/ci/check_evidence_integrity.py",
-      "sha256": "3600ded04a7e0a8ba01d55cb902ce41f0d90dd15afa3a66014ea69adeef8f571"
+      "sha256": "ef7160b212514382873ed747498a4426551862aee603ff19f6d48b116fcb4241"
     },
     {
       "path": "scripts/ci/check_examples_manifest.py",
@@ -92,6 +96,10 @@
     {
       "path": "scripts/ci/check_falsifier_ledger.py",
       "sha256": "44bf8ddb16c3cd96a4dd2258ad35fe3734e022e0680f7587591d503f6c0c0986"
+    },
+    {
+      "path": "scripts/ci/check_feature_debt_lock.py",
+      "sha256": "d3ef86a7045f060d16e3c641eb7c2bf50ac666e6deab645dc212ba6d9ee9f99b"
     },
     {
       "path": "scripts/ci/check_governance_kernel_binding.py",
@@ -107,7 +115,7 @@
     },
     {
       "path": "scripts/ci/check_instrument_evidence_chain.py",
-      "sha256": "50caf2f64e0c12ad18eed19bd44e1c2cd8be23da9058441cf8e5700b158a5de4"
+      "sha256": "a789a502cb712b076da743540f00b9512370d0d866190d3fb28853b875240b4c"
     },
     {
       "path": "scripts/ci/check_invariant_source_binding.py",
@@ -115,11 +123,11 @@
     },
     {
       "path": "scripts/ci/check_inventory_sync.py",
-      "sha256": "d07faf335bfd1085912d862e74a2b657251efb428956430f82a85f65e7fa6801"
+      "sha256": "d2c2143d107f6124d62b295cf7b1baa7aa85778f0e2e99839fed07303b63d8a9"
     },
     {
       "path": "scripts/ci/check_manifest_hashes.py",
-      "sha256": "5b2afe9b355891c3e4f9bd65ee3faed9d20d2c6406db811841c7ee8953a09c76"
+      "sha256": "15d1bb06e9ae60aea9fa40b93a28a96431bacd06e19afd7524cdd4f3aacbf6f4"
     },
     {
       "path": "scripts/ci/check_math_boundaries.py",
@@ -127,7 +135,7 @@
     },
     {
       "path": "scripts/ci/check_mutation_kill_ratchet.py",
-      "sha256": "28844a3d33a70a3c4a93abab5c0dbfc8993e96e85dbdda0643262fcd5758ea91"
+      "sha256": "0b13ab5990dc74733ace828079a623078801c24e6262a513b2ec2bca27b9f7e3"
     },
     {
       "path": "scripts/ci/check_n7x_value_functions.py",
@@ -155,7 +163,7 @@
     },
     {
       "path": "scripts/ci/check_physics_inference_readiness.py",
-      "sha256": "5ff2047b0d3134ecbed0fc0b7d567a3f9d0548e761ffd21949306fa9120d3d38"
+      "sha256": "e690ec01b422a53e86c68b27495bfc65f6f0ef8c245104a6925a8297dfc1bbbb"
     },
     {
       "path": "scripts/ci/check_physics_law_witness_index.py",
@@ -163,7 +171,7 @@
     },
     {
       "path": "scripts/ci/check_pr_gate_contract.py",
-      "sha256": "d474e8af748173b26158e1dba6d0846ff03a44c985dc2b5a14ca24d8a7de2ba4"
+      "sha256": "a9952795d295fcde96d21ce3e8a4032687ebfeb8e7933edb7ab7d10bf9e6a00a"
     },
     {
       "path": "scripts/ci/check_research_artifact_truth.py",
@@ -176,6 +184,10 @@
     {
       "path": "scripts/ci/check_revalidation_ledger.py",
       "sha256": "da7161c99bb1ebe86e028cf64465a622c37858aedc738d210f606be6e1b11744"
+    },
+    {
+      "path": "scripts/ci/check_root_manifest.py",
+      "sha256": "5123cb4eec9d83cd05e22a9ee6c6ad86ba14cb345b8fea4bd384700bef42d385"
     },
     {
       "path": "scripts/ci/check_skip_ratchet.py",
@@ -196,6 +208,14 @@
     {
       "path": "scripts/ci/compute_pai.py",
       "sha256": "7c687cd68ac5a79898cb8caebf6c3742390e719fd2f249992ba88ae4acbf052e"
+    },
+    {
+      "path": "scripts/ci/ebsvap_wp1_run.py",
+      "sha256": "3e169130705cd2d5315ca37c9eaff1f51ae5e386d10c330c0a784edb8c917727"
+    },
+    {
+      "path": "scripts/ci/ebsvap_wp3_run.py",
+      "sha256": "f4bd3fe499f91324fe9b6ade74f8ab9f3cba3d3857119ffc7586b7aa3473e450"
     },
     {
       "path": "scripts/ci/emit_pyo3_env.py",
@@ -267,7 +287,7 @@
     },
     {
       "path": "scripts/ci/prove_repo_integrity.sh",
-      "sha256": "b5338f5ccc72748bd167668521ac2bd0f076ae262ea715257506bb718b807799"
+      "sha256": "23c4f10fc0fa3e20025fb2344f40abdad5c6c7a81d0d6da9268fa154335eaf39"
     },
     {
       "path": "scripts/ci/real_data_probe.py",
@@ -279,7 +299,7 @@
     },
     {
       "path": "scripts/ci/release_gate.py",
-      "sha256": "ecb8b78b2dc6e9d19485cf4a265a7c0bddb1379eb9d6e2524027f615ea3deeb1"
+      "sha256": "5a3b615263e6be7ab3561afdb5ef123f15530d6ed8221ded5f056422d4f826f9"
     },
     {
       "path": "scripts/ci/replication_packet.py",
@@ -311,11 +331,11 @@
     },
     {
       "path": "scripts/ci/validate_inference_artifacts.py",
-      "sha256": "31dbabaf6ce4f35b21a726c421ed8564a004965211c4d4c089f08e1789baad58"
+      "sha256": "e8ac1d634690c57cd295c16ad7e720c36eaed228fd00a0f7e41bfe1195665f33"
     },
     {
       "path": "scripts/ci/verify_changeset.py",
-      "sha256": "6ef1463d0f6328ee2da921de07f1c2e13332aa04c0e937cd068dcfbbdcda36c5"
+      "sha256": "fcee8ed8739fb167ddf3766ce2bc50452ffafa2020122a5196aaeb221cd10d75"
     },
     {
       "path": "scripts/ci/verify_claims.py",

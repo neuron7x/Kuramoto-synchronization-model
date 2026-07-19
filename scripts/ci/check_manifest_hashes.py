@@ -14,6 +14,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
+# Distinct from G-ROOT-MANIFEST (check_root_manifest.py). This gate ONLY covers
+# artifact manifest.json digests — it never opens the root MANIFEST.sha256. See
+# docs/RELEASE_GATES.md. A PASS here is not root-manifest integrity.
+GATE_ID = "G-ARTIFACT-MANIFESTS"
+
 
 def _is_tracked(path: Path) -> bool:
     rel = path.relative_to(ROOT).as_posix()
