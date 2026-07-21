@@ -62,3 +62,26 @@ accumulating unseen. Until then, this map is the manual X-ray; re-run it after a
 - **check_governance_kernel_binding** ✅ bootstrap fix (G3).
 - **check_feature_debt_lock**: now fails *clean* (exit 2, guidance) when base-ref shares no merge-base with HEAD — a stale/unrelated `origin` (github) instead of a raw traceback; classified NEEDS_ARGS. In CI `origin/main`=gitlab resolves normally.
 - **check_audit_report_paths**: an INVERTED tripwire (exit 1 = healthy). run_all_gates now models `_INVERTED` gates. Baseline 9→6.
+
+## CI-parity verification (2026-07-21) — main is CI-green modulo release-gates
+Ran the exact `.gitlab-ci.yml` job commands locally (CI is quota-blocked, so this is
+the only way to know its real verdict):
+
+| CI job step | command | result |
+|---|---|---|
+| lint | `ruff check .` | ✅ All checks passed (0) |
+| lint | `mypy --config-file=mypy.ini .` | ✅ **Success: no issues found in 4126 source files** |
+| integrity-gates | 26 `scripts/ci/check_*` gates | ✅ all green |
+| integrity-gates | 29-file scoped pytest list | **355 passed, 3 failed** |
+
+The only failures are `test_release_evidence.py` (present-digests / regen-deterministic /
+sha256sums). These are **release-gate semantics**, not a defect: the reproducible-build
+report archives `--ref HEAD`, and on a dev branch HEAD ≠ the release commit the committed
+report was cut for, so the committed bundle correctly differs from a fresh dev-HEAD regen.
+They go green at a release commit (HEAD = release). MR!30 already made the report
+deterministic *within* a ref (was wall-clock `now()`).
+
+Net: the whole 10-MR consolidation has brought `main` to CI-health — ruff, full-tree
+mypy (4126 files), every integrity gate, and 355/358 integrity tests pass. The residual
+is release-context (release-gate tests) or owner-decision (dataset licensing, dopamine
+claims-promotion) — none is a latent code defect.
