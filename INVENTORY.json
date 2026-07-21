@@ -19,11 +19,15 @@
     },
     {
       "path": "scripts/ci/_safe_json.py",
-      "sha256": "0a97fee9ac3627883df37e0f059028286a6da83d8dcb12c097fd93ff6b88dd3d"
+      "sha256": "8fa3dfedfd3a4c5eb2997acd1a92c8a631c4702d1529c9e31b3df5bb91156cd3"
     },
     {
       "path": "scripts/ci/_text_normalize.py",
       "sha256": "bf24dc9e2670cb761a8188a42d1ab54c0129992c890dd194f0fc4567b7fd8358"
+    },
+    {
+      "path": "scripts/ci/audit_invariant_teeth.py",
+      "sha256": "5ca3ada36d992f9bf201fdfd2af54bdc0570a0e249973ff03e3e983fde315a2b"
     },
     {
       "path": "scripts/ci/benchmark_spine.py",
@@ -166,8 +170,12 @@
       "sha256": "44bf8ddb16c3cd96a4dd2258ad35fe3734e022e0680f7587591d503f6c0c0986"
     },
     {
+      "path": "scripts/ci/check_falsifier_nodes.py",
+      "sha256": "c67c8721ac7c4d947da3d58df46f030453cd9d58d1c1f4645edcca828b2f8623"
+    },
+    {
       "path": "scripts/ci/check_feature_debt_lock.py",
-      "sha256": "d3ef86a7045f060d16e3c641eb7c2bf50ac666e6deab645dc212ba6d9ee9f99b"
+      "sha256": "546b40d9d69c5cb40469bb59cb59201e38ba8803c8bb422558136e6cf0238e1e"
     },
     {
       "path": "scripts/ci/check_flagship_rq.py",
@@ -175,7 +183,7 @@
     },
     {
       "path": "scripts/ci/check_governance_kernel_binding.py",
-      "sha256": "eea202a181002cf72f8dccf7da1133a7e62cd5d6bc511fd1b470964bbeda153d"
+      "sha256": "4c9b2d9a8ce62f8962df95cb2e90b01693632439c7f18b1b5abb1854c9bded56"
     },
     {
       "path": "scripts/ci/check_hermetic_image.py",
@@ -235,7 +243,7 @@
     },
     {
       "path": "scripts/ci/check_numerical_stability.py",
-      "sha256": "3502f3918a6cda9cc376335c948defd68caab3a7f075138134377842e3ef2a6f"
+      "sha256": "a248668f0156ddbfb79d250c26dedd3e18081492d27d6f7586531749d1cae474"
     },
     {
       "path": "scripts/ci/check_package_boundary.py",
@@ -299,7 +307,7 @@
     },
     {
       "path": "scripts/ci/check_reproducible_archive.py",
-      "sha256": "67fb32cdb5df4498188334e58807d9b4a3c2994969d8f2d2f8ec7d30352bfd2c"
+      "sha256": "088c05af0d7e73eb0b85528bcfd229c1ff26cc6c21ba40a1de3417c8b8b72cb0"
     },
     {
       "path": "scripts/ci/check_research_artifact_truth.py",
@@ -471,7 +479,7 @@
     },
     {
       "path": "scripts/ci/release_gate.py",
-      "sha256": "8df8afc0996dca9b0395a229de96d1a0a89f538659066182650c6b3adc3d90d6"
+      "sha256": "303330088fadcae568d20024ae54d9eead1f02385a0b3cbd795cb6cbbcd6d5d4"
     },
     {
       "path": "scripts/ci/replication_packet.py",
@@ -495,7 +503,7 @@
     },
     {
       "path": "scripts/ci/run_all_gates.py",
-      "sha256": "9dc1a0bb644910c95ebe06a8a0b03845fe0a821f1d897d7dfab6c9d441d2b5d6"
+      "sha256": "439eaf1781e907e884f3d3e28e3963302d5a8bd294009b46a7b0878dc34f98ca"
     },
     {
       "path": "scripts/ci/run_canonical_suite.py",
