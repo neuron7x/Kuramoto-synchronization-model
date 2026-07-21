@@ -326,6 +326,10 @@
       "sha256": "5123cb4eec9d83cd05e22a9ee6c6ad86ba14cb345b8fea4bd384700bef42d385"
     },
     {
+      "path": "scripts/ci/check_rtm_traceability.py",
+      "sha256": "3e4e958d9d918c7bcc1dd9553c935305f2d63da70a832536dea34d12d53b8551"
+    },
+    {
       "path": "scripts/ci/check_scan_toolchain.py",
       "sha256": "2250c7e7a1355dcd7b65b9f3c6d26897f40d291f5259678fe7d3d4ad1f877b5e"
     },
