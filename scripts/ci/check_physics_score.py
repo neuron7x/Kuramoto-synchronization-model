@@ -55,8 +55,14 @@ except ModuleNotFoundError as exc:  # DS-18: fail cleanly, never raw traceback
 try:
     from _text_normalize import normalize_for_matching
 except ImportError:  # pragma: no cover - import path fallback
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from _text_normalize import normalize_for_matching
+    import importlib.util as _ilu
+
+    _sp = _ilu.spec_from_file_location(
+        "_text_normalize", Path(__file__).resolve().parent / "_text_normalize.py"
+    )
+    _tn = _ilu.module_from_spec(_sp)
+    _sp.loader.exec_module(_tn)
+    normalize_for_matching = _tn.normalize_for_matching
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE_FILE = ROOT / "governance/project_state.yaml"

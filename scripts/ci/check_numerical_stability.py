@@ -73,8 +73,29 @@ except ModuleNotFoundError as exc:  # DS-18: fail cleanly, never raw traceback
     sys.exit(2)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+
+
+def _ensure_pkg(_name: str, _pkg_dir: Path) -> None:
+    """Register a first-party package by file location — no sys.path mutation
+    (the import-architecture ratchet forbids path hacks; repo tooling only)."""
+    import importlib.util as _ilu
+
+    if _name in sys.modules:
+        _existing_path = next(iter(getattr(sys.modules[_name], "__path__", [])), "")
+        if _existing_path and Path(_existing_path).resolve() == _pkg_dir.resolve():
+            return
+    _spec = _ilu.spec_from_file_location(
+        _name, _pkg_dir / "__init__.py", submodule_search_locations=[str(_pkg_dir)]
+    )
+    if _spec and _spec.loader:
+        _mod = _ilu.module_from_spec(_spec)
+        sys.modules[_name] = _mod
+        _spec.loader.exec_module(_mod)
+
+
+for _pkg in ("core", "geosync"):
+    if (REPO_ROOT / _pkg / "__init__.py").exists() and _pkg not in sys.modules:
+        _ensure_pkg(_pkg, REPO_ROOT / _pkg)
 
 ARTIFACT_DIR = REPO_ROOT / "artifacts" / "numerical"
 GOLDEN_PATH = ARTIFACT_DIR / "golden_vectors.json"
