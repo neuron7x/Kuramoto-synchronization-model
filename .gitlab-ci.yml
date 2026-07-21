@@ -155,6 +155,9 @@ integrity-gates:
     # SEC-016 security-regression corpus: ratchets the SEC-010 baseline — no NEW
     # os.system / unsafe yaml.load / shell=True / pickle-load in first-party (stdlib)
     - python scripts/ci/check_security_regression.py
+    # ENV-011 golden-path ratchet: every documented `make <target>` must resolve to a
+    # real Makefile target; NEW dangling citation fails (37 legacy baselined) (stdlib)
+    - python scripts/ci/check_golden_paths.py
     # version SSOT consistency across bound surfaces (REL-008)
     - python scripts/ci/check_version_ssot.py
     # flagship research question completeness + quarantine (RES-001)
