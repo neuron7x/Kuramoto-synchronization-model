@@ -527,7 +527,10 @@ class SafetyController:
             )
             self._state.kill_switch_active = True
             self._state.kill_switch_reason = f"corrupt persisted state: {exc}"
-            self._state.kill_switch_timestamp = datetime.now(timezone.utc)
+            # No ambient wall-clock here (DETERMINISM_POLICY.md — the corrupt-load
+            # fallback is not a trading event; forensic timing lives in the LOGGER.error
+            # above, keeping the deterministic state free of ambient nondeterminism).
+            self._state.kill_switch_timestamp = None
             self._state.mode = SafetyMode.HALTED
             self._state.force_paper_trading = True
 
