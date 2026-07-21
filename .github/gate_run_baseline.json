@@ -1,0 +1,15 @@
+{
+  "_doc": "Whole-tree gate meta-ratchet: currently-documented red gates (see docs/audit/FRACTAL_HEALTH_MAP_2026-07-21.md). run_all_gates.py fails on NEW red or on a listed gate that is now green (tighten). Shrink this set; never grow it silently. Curated from the 2026-07-21 whole-tree X-ray. Classes: G4 fail-closed (dataset licenses), G5 frozen/env evidence (release/dopamine/artifact receipts), G3 packaging (governance), env (feature_debt_lock uses stale origin/main; l2_collector needs a live collector), and a resolution/coverage mismatch (examples, audit_report_paths).",
+  "known_red": [
+    "scripts/check_dopamine_contract.py",
+    "scripts/check_l2_collector_health.py",
+    "scripts/ci/check_artifact_freshness.py",
+    "scripts/ci/check_audit_report_paths.py",
+    "scripts/ci/check_dataset_manifests.py",
+    "scripts/ci/check_dopamine_claim_promotion.py",
+    "scripts/ci/check_examples_manifest.py",
+    "scripts/ci/check_feature_debt_lock.py",
+    "scripts/ci/check_governance_kernel_binding.py",
+    "scripts/ci/check_release_evidence.py"
+  ]
+}
