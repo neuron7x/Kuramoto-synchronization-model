@@ -1535,6 +1535,7 @@
 369fcd809920643d263dcfc669acd754233440ede31ed5cb0d81c9bde8fad0a8  ./tools/cns_program/regression_selftest.py
 36a78ad9ccc64fbe7b9707f3c614c27040734711eff11f86a03f32c95caadc1f  ./docs/ui_what_if.md
 36aae518260c3159bd97303538feec85220592def8783ee0a13b6825dd295b54  ./.claude/commit_acceptors/value-target-contract-claim-boundary-surface.yaml
+36b96ec6ad62b9110dc2f8125a6b8512471b33289d67ea84232dfa5b955cbf89  ./governance/remediation_ledger.v1.json
 36bc5855c84946a76ebd6c6577ea2300881986eb92a4cd56aade1aaf55466cf8  ./results/askar_unity_momentum_equity.png
 36c1c047dcd084075c453ce2419321648bc2d3563cf8989712581190aec3f0c2  ./docs/NEURO_OPTIMIZATION_SUMMARY.md
 36c393700422eb9bb57eba460ad411cc18b2b8c76d9b368915f46d757b15a148  ./docs/resilience.md
@@ -1990,6 +1991,7 @@
 455f7f0c417123638bb9942e60ccf3db5448f002d96e542c860fdfef6e3f1783  ./configs/security/denylist.yaml
 456b4190b363e3658b63e7ad88e4d1267e48ec3fb7072d76709f4deb01f34b6d  ./.claude/commit_acceptors/physics-docs-canon-gate.yaml
 456d014fb816898d47c0c577e80e5a107e703bed9c65c18eacd930f9ba4edf85  ./modules/types.py
+4584c2f9745f80a77a569b8323b5f566c01f5556f1eb822a2577a6599d9c9dc8  ./docs/audit/LEDGER_CLOSE_WAVE1_2026-07-21.md
 458e00aa1ec708c323224931816c3abce68c87bdf3bfc803ff513cb939eab6b0  ./governance/evidence_graph.py
 45994cab586694c06e46f04d74c490607dacce58ac316ab54344e461e98f8e9b  ./tests/unit/idempotency/test_operations.py
 45a81984aad00925403fa31ab7ee1859504e806179f17ee1428d5b3088b1cf7e  ./research/calibration/grid_kuramoto/RESULTS.md
@@ -2043,6 +2045,7 @@
 47a093e8e9552bcba73d30070c9492ede5a67c4dcc7db545ccb92329d5f2f828  ./docs/architecture/assets/signal_lifecycle.mmd
 47a2756a9b056837a05a64d28803f850b0849f6110665621eb6d34a01bfa5c84  ./tests/unit/core/test_kuramoto_modules.py
 47a5a4a299b09f7c064bb834f6396b9d58f000f559468e3d652945adb6bf0ab0  ./docs/research/l2_ricci_evidence_protocol.md
+47b14dfa000acce4aea4778d3cad47908d7db671012e6d9d3858b5675efe2367  ./governance/remediation_ledger.v1.md
 47b3ef3bb7cea0ff7f3d6ef22a510e11647b8f5b2016976563f4cc50dbbf25c4  ./tests/ci/test_reproducible_archive.py
 47b9f80b5d28d8c632c81e8bb4e13be597072c40d8ec34b1281accc389d242df  ./.claude/commit_acceptors/web-agent-evaluator-contract-tests.yaml
 47c8ade6e9005db3bc01412a61d9065e1be331311c8554280dd48b8778b16d70  ./nak_controller/core/energetics.py
@@ -4835,7 +4838,6 @@ aaf3f146ad266848aa7e849348fdc9243494e39fd6cd87a11cfe49d1c2fc689d  ./docs/adr/001
 aafeef72e703ee0e8817bacf9085cfaaf5aed9cdce5d427cad05892d3e76b16b  ./src/geosync/core/neuro/serotonin/receptors/ht2a.py
 ab0963c569ee2292227a9739dcbe4094c320672a74a145f1cbfafa952648234b  ./agent/zero_trust_harness.py
 ab0db896bc799d371472b21df951e678c3f78406e4019cd13491bd4152537c75  ./tests/test_reset_wave_stress_validation.py
-ab31bca0ed3ce1758e938492d2ba0e6814de470ba58c54ee8e0b433dca7fe1ac  ./governance/remediation_ledger.v1.md
 ab33704b488531ef9319063b31ca8a6018c532b58072d4ca611f2db719aa7c2e  ./BBB_NVU_Cognitive_Noise_Gate_2026/tests/test_operational_kernel.py
 ab361b042d22317d0caf21b524a47dd04262e32182d1dc3a8eb2e9cc2d9594b8  ./scripts/ci/build_hermetic_image.sh
 ab38072a415cf0b42bcc23fe1cd8591211c2e856020405f11b33213a3366fb9f  ./results/wave1_fx/audits/topology_per_fold.csv
@@ -5845,7 +5847,6 @@ d025c4ef24b437274284db4e3e0b6bff599a7e81cd66c22252186591a8f0ddf2  ./scripts/ci/c
 d037a15315470fa60e0b9b17f5f6804e93de055e1d435d78c7870d352edbc94c  ./.claude/commit_acceptors/fast-shard-oracle-restore.yaml
 d05215e9e73b18bcca1da5978fd0c39f62459339976478a5e2bc2b87b34c39a0  ./.claude/commit_acceptors/adversarial-verify-feedback-guards.yaml
 d059b126bf34656f84015a449eff6ec4c3788c437b88d419db1446e972b30446  ./tests/physics/test_ricci_kuramoto.py
-d064a4ad015e3ea558713759d480f2a488ce9df82a424b60b30922074e5ebd76  ./governance/remediation_ledger.v1.json
 d067339b3d3c689e1d49813e263cbacda42695aeb78433c3c9e536e061eb4ac9  ./src/mycelium_fractal_net/connectors/runner.py
 d06ab248a4c5d1aab9b4296b0f07fdb03035f4f0400a7a162e6a520fe6c85b26  ./physics_contracts/manifold/ricci_trace.py
 d06dd7e539c76af49e5f4c3ee0381ca591f3d4add9a7662498a87001b74381c0  ./protocols/ebsvap/PREREGISTRATION_v1.yaml
