@@ -1003,6 +1003,7 @@ ott_antonsen:
       cross_validation: "N-body Kuramoto with Lorentzian ω matches within 3/√N"
     falsification: "|R_numerical² - (1 − K_c/K)| > 1e-10, OR fitted β deviates from 1/2 by > 0.06, OR N-body R deviates from mean-field by > 3/√N"
     priority: P0
+    source: core/kuramoto/ott_antonsen.py
     tests:
       - "tests/unit/physics/test_T23_ott_antonsen_chimera.py"
       - "tests/unit/physics/test_T23b_ott_antonsen_analytical.py"

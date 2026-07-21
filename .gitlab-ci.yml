@@ -96,6 +96,28 @@ gates-all-meta:
     - python scripts/ci/run_all_gates.py
   allow_failure: false
 
+# False-confidence detector (tools/audit/, NOT a scripts/ci/check_* gate, so the
+# whole-tree meta-ratchet above does not pick it up). Its own C5 finding was that the
+# calibration-layer validators "ship UNWIRED — CI integration is the load-bearing
+# follow-up". This job is that follow-up. ADVISORY (allow_failure:true) per the
+# documented staged philosophy (TRACK first, ENFORCE once the live tree's RED bands
+# reach YELLOW): it RUNS the detector and publishes the report every pipeline, closing
+# the unwired hole, without gating yet. Flip to --exit-on-finding when RED→YELLOW.
+false-confidence-advisory:
+  stage: test
+  timeout: 10m
+  before_script:
+    - python -m pip install --quiet pyyaml
+  script:
+    - python tools/audit/false_confidence_detector.py --output reports/false-confidence.json || true
+    - python tools/audit/false_confidence_detector.py
+  allow_failure: true
+  artifacts:
+    when: always
+    paths:
+      - reports/false-confidence.json
+    expire_in: 30 days
+
 # Release/supply-chain integrity gates. These are fast, deterministic, and touch
 # NO source (no mutation/ratchet probes) — safe to enforce. They previously ran
 # only under .github/workflows/ and stopped after the platform move, letting the

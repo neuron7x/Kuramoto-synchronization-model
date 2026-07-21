@@ -92,7 +92,10 @@ def classify(inv: dict) -> dict:
     inv_id = inv["id"]
     tests = _as_list(inv.get("tests"))
     sources = _as_list(inv.get("source"))
-    src_ok = bool(sources) and any((ROOT / s.strip()).exists() for s in sources)
+    # A source binding may carry a ``::symbol`` suffix (e.g. ``foo.py::Bar``); strip it
+    # before the file-existence check, mirroring the tests branch (line ~104). Without
+    # this, every symbol-qualified source read as a missing file → spurious GAP_SOURCE.
+    src_ok = bool(sources) and any((ROOT / s.strip().split("::", 1)[0]).exists() for s in sources)
     rec = {"id": inv_id, "priority": inv.get("priority"), "provenance": inv.get("provenance"),
            "bound": bool(tests), "source_ok": src_ok, "status": ""}
     if not tests:
