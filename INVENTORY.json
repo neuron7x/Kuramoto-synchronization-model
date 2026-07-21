@@ -27,7 +27,7 @@
     },
     {
       "path": "scripts/ci/audit_invariant_teeth.py",
-      "sha256": "5ca3ada36d992f9bf201fdfd2af54bdc0570a0e249973ff03e3e983fde315a2b"
+      "sha256": "1982351960c1eb729fba76f7bbd10c195656c9b56a9541d2868532a97213e7d7"
     },
     {
       "path": "scripts/ci/benchmark_spine.py",
@@ -336,6 +336,10 @@
     {
       "path": "scripts/ci/check_secret_boundary.py",
       "sha256": "81657273770401212aafcab043983ab050b632954019218ac95cdca1f68d914d"
+    },
+    {
+      "path": "scripts/ci/check_security_regression.py",
+      "sha256": "a80209227805c571aa2e7929ae7e93f4c6fff1c6364300d902c23d586485d4ba"
     },
     {
       "path": "scripts/ci/check_selection_bias.py",
