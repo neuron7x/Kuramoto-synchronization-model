@@ -1556,13 +1556,18 @@
    "class": "CONTROL-GAP",
    "workstream": "SEC",
    "owner": "Application Security Engineer",
-   "source_evidence": "artifacts/security/application_review.json.",
+   "source_evidence": "docs/audit/SEC-010_ATTACK_SURFACE_REVIEW_2026-07-21.md",
    "due_gate": "G2",
-   "status": "open",
+   "status": "closed",
    "waiver": null,
    "expiry": null,
-   "residual_risk": "unassessed",
-   "dependencies": "SEC-009"
+   "residual_risk": "closed-ledger-wave2",
+   "dependencies": "SEC-009",
+   "reviewer_signoff": {
+    "reviewer": "independent-agent",
+    "verdict": "PASS",
+    "date": "2026-07-21"
+   }
   },
   {
    "id": "SEC-011",
@@ -1906,13 +1911,18 @@
    "class": "KNOWN-GAP",
    "workstream": "RES",
    "owner": "Applied Mathematician / Numerical Engineer",
-   "source_evidence": "artifacts/research/dimensional_audit.json.",
+   "source_evidence": "docs/audit/RES-004_DIMENSIONAL_UNITS_AUDIT_2026-07-21.md",
    "due_gate": "G4",
-   "status": "open",
+   "status": "closed",
    "waiver": null,
    "expiry": null,
-   "residual_risk": "unassessed",
-   "dependencies": "RES-003"
+   "residual_risk": "closed-ledger-wave2",
+   "dependencies": "RES-003",
+   "reviewer_signoff": {
+    "reviewer": "independent-agent",
+    "verdict": "PASS",
+    "date": "2026-07-21"
+   }
   },
   {
    "id": "RES-005",
