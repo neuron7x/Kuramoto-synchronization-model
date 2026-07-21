@@ -18,12 +18,24 @@
       "sha256": "120122f1da54c908eb859877e383324e7c284fc3f03f73c221b59de9c9e83954"
     },
     {
+      "path": "scripts/ci/_safe_json.py",
+      "sha256": "0a97fee9ac3627883df37e0f059028286a6da83d8dcb12c097fd93ff6b88dd3d"
+    },
+    {
+      "path": "scripts/ci/_text_normalize.py",
+      "sha256": "bf24dc9e2670cb761a8188a42d1ab54c0129992c890dd194f0fc4567b7fd8358"
+    },
+    {
       "path": "scripts/ci/benchmark_spine.py",
       "sha256": "e253c4bfa0ba7f3ed491cc83d1903b5b4931cb75df7654fc3139f317596789d3"
     },
     {
       "path": "scripts/ci/build_hermetic_image.sh",
       "sha256": "ab361b042d22317d0caf21b524a47dd04262e32182d1dc3a8eb2e9cc2d9594b8"
+    },
+    {
+      "path": "scripts/ci/canonical_counts.py",
+      "sha256": "44380836e8de24468c666eb70659c8997d2a6fccad43bf8499b87d3a14e1827d"
     },
     {
       "path": "scripts/ci/capsule_verification_report.py",
@@ -38,12 +50,20 @@
       "sha256": "94b290f911c9d618968ee8b34f70759c555025650fef51448c959269cb1666e3"
     },
     {
+      "path": "scripts/ci/check_assertion_free_tests.py",
+      "sha256": "06a7341f04879525a16519f0f53db7c1ed035e4729f95e61855eec2332777145"
+    },
+    {
+      "path": "scripts/ci/check_attribute_existence.py",
+      "sha256": "23c2e7972412cc84d2c58a4a1846bd1d392e1c0e30129c62f05247d3931e0bd9"
+    },
+    {
       "path": "scripts/ci/check_audit_report_paths.py",
       "sha256": "a02f43ae1a3f7c41ae742b23cd24135f5800a26b256c35733641f5afb9fe19a4"
     },
     {
       "path": "scripts/ci/check_baselines.py",
-      "sha256": "bde70cc295e662f785d3d6ed7cb730d5e47cfbb5248c985f1f0a95f9e418bea3"
+      "sha256": "84153fde4820219301446fd70785664ab12d134f4f5f1257b6f00b1ee0af5f37"
     },
     {
       "path": "scripts/ci/check_bundle_clone.py",
@@ -67,7 +87,7 @@
     },
     {
       "path": "scripts/ci/check_ci_permissions.py",
-      "sha256": "44f3d6c59e0fdec39043d75c0fe3959bb4233eaff42911d9d6defc0327d45d55"
+      "sha256": "df63e2d0f622bad5598824d67d6cbd1d44bad05a6c5e1d6c922e4a297e957652"
     },
     {
       "path": "scripts/ci/check_claim_artifact_graph.py",
@@ -90,6 +110,10 @@
       "sha256": "ae68e6dec4861a12bb343249789cd89c6a2e2a224c69b32ef39a91377b5e587c"
     },
     {
+      "path": "scripts/ci/check_config_references.py",
+      "sha256": "072fab8a8b80252d4ee6905a5f07d2355f4a9344d59e22e8986ac02ce12d797f"
+    },
+    {
       "path": "scripts/ci/check_config_sprawl.py",
       "sha256": "0da684ef26189993918c8ef0611dc305e2a2ab5de7997b9ffa48d259e2fa93c5"
     },
@@ -99,11 +123,15 @@
     },
     {
       "path": "scripts/ci/check_dataset_manifests.py",
-      "sha256": "894c5087dc9251c41ebb219496bbf4b3f8313ed61954690a1ed02774e95d3566"
+      "sha256": "41252decacc5a87cd94077f8f9b8904e353b438f08379772f7e01b92943525dc"
     },
     {
       "path": "scripts/ci/check_debt_baseline_monotonic.py",
-      "sha256": "aa67b98e8be4d75626a0dc04447485697d068cf83902eed32f28807dbe887e00"
+      "sha256": "f59ec9f9505e54ef45e4a6455eff63a98060819cc17ae9595ea5453484a8950a"
+    },
+    {
+      "path": "scripts/ci/check_doc_commands.py",
+      "sha256": "ddeff56d0607129b3ab76fc2bdedc23e36fa77eb622f6a03603ba93782e745af"
     },
     {
       "path": "scripts/ci/check_doc_status.py",
@@ -207,7 +235,7 @@
     },
     {
       "path": "scripts/ci/check_numerical_stability.py",
-      "sha256": "e1818572d073dd99e11242d6d7c64bd83e6e32d160c5b7b4abfbec611ebead73"
+      "sha256": "3502f3918a6cda9cc376335c948defd68caab3a7f075138134377842e3ef2a6f"
     },
     {
       "path": "scripts/ci/check_package_boundary.py",
@@ -223,7 +251,7 @@
     },
     {
       "path": "scripts/ci/check_physics_inference_readiness.py",
-      "sha256": "e690ec01b422a53e86c68b27495bfc65f6f0ef8c245104a6925a8297dfc1bbbb"
+      "sha256": "f592adac665dae8786288b1c46dc4ff5a5598274bbea31bd5670de7368285c38"
     },
     {
       "path": "scripts/ci/check_physics_law_witness_index.py",
@@ -231,7 +259,7 @@
     },
     {
       "path": "scripts/ci/check_physics_score.py",
-      "sha256": "f12e14b839bb757e33f54d1578764cb74e00f7a97b29be01c63b29d273cbfd76"
+      "sha256": "a8dd07e938673c83b2a85ccb5697bb70227abb2dc584749225f705eb4e3e797c"
     },
     {
       "path": "scripts/ci/check_population_frame.py",
@@ -258,8 +286,16 @@
       "sha256": "8136decb6e3ed9b6102fd54da0f6e8540b0aa11b160712602d813619c7c4c651"
     },
     {
+      "path": "scripts/ci/check_release_evidence.py",
+      "sha256": "489b09cd9e06062f5dbfdc0649aa455754ae85c5a20e3c6299d5d3628dade656"
+    },
+    {
       "path": "scripts/ci/check_release_policy.py",
       "sha256": "74fdb27731e6a1d3ca49d34e28d28c2b70d2916b05564732a09fa06264718028"
+    },
+    {
+      "path": "scripts/ci/check_remediation_ledger.py",
+      "sha256": "ebd0781f6ac6de920ec4d62898c32f49fb7b08c1a63306d8b91cde49c9462f36"
     },
     {
       "path": "scripts/ci/check_reproducible_archive.py",
@@ -294,16 +330,20 @@
       "sha256": "28f91a29f51bd000371be0281bf61bf9d285626c47ad581e0c25336ba5355219"
     },
     {
+      "path": "scripts/ci/check_silent_procedures.py",
+      "sha256": "1320d54042492dd96aa4e78badd395e94e7f583b36cb12d49d7e2b911cda742f"
+    },
+    {
       "path": "scripts/ci/check_skip_ratchet.py",
       "sha256": "fe6fbb23ae5812ff5fe086a857e1a6a3e5a8fc4ae62ee62f06c0a684967eeef2"
     },
     {
       "path": "scripts/ci/check_state_ontology.py",
-      "sha256": "5c4e78b521d46b1244dc689f627f01d4f59ac0c8a800157a9e70c5ee7a12e8fc"
+      "sha256": "d4542743a41e22606d7611d955f4b274c6cca4e5c4f42d53c3de270896b26398"
     },
     {
       "path": "scripts/ci/check_terminology.py",
-      "sha256": "dae1941d6e4c04dee33ee76e64e0718c1c916b42d80026738a3cd47b0b288333"
+      "sha256": "aac190f5d9ef3ded3df220b442c4d0bbeb1950790aea70165d5295edde4b3a80"
     },
     {
       "path": "scripts/ci/check_tombstone_preservation.py",
@@ -339,7 +379,7 @@
     },
     {
       "path": "scripts/ci/ebsvap_wp3_run.py",
-      "sha256": "f4bd3fe499f91324fe9b6ade74f8ab9f3cba3d3857119ffc7586b7aa3473e450"
+      "sha256": "f5a17f7a1e7cc5229811fab68c5415cd79cb66969e13e5f3bbd1c3dea8c61bd1"
     },
     {
       "path": "scripts/ci/emit_pyo3_env.py",
@@ -387,7 +427,7 @@
     },
     {
       "path": "scripts/ci/generate_manifest.py",
-      "sha256": "e99ef38a6683fc2cdc3ba87337fe0482900fcf080f12a2c782388a4d76f81fe7"
+      "sha256": "5cdcee7be49427a459fc053962284315451282ba30ebcf9bdaaf125315bb6f92"
     },
     {
       "path": "scripts/ci/lint_forbidden_terms.py",
@@ -431,7 +471,7 @@
     },
     {
       "path": "scripts/ci/release_gate.py",
-      "sha256": "5a3b615263e6be7ab3561afdb5ef123f15530d6ed8221ded5f056422d4f826f9"
+      "sha256": "8df8afc0996dca9b0395a229de96d1a0a89f538659066182650c6b3adc3d90d6"
     },
     {
       "path": "scripts/ci/replication_packet.py",
@@ -452,6 +492,10 @@
     {
       "path": "scripts/ci/run_actionlint.py",
       "sha256": "a21ae0beda169a249063bf76ad48578fb22b91d73d49aced82dfd50accb1663c"
+    },
+    {
+      "path": "scripts/ci/run_all_gates.py",
+      "sha256": "9dc1a0bb644910c95ebe06a8a0b03845fe0a821f1d897d7dfab6c9d441d2b5d6"
     },
     {
       "path": "scripts/ci/run_canonical_suite.py",
