@@ -769,13 +769,18 @@
    "class": "KNOWN-DEFECT",
    "workstream": "TST",
    "owner": "QA/Evals Lead",
-   "source_evidence": "docs/SKIP_RATCHET_BASELINE.v2.json; skip report.",
+   "source_evidence": "scripts/audit/classify_test_skips.py; artifacts/audit/tst007_skip_inventory.json; docs/audit/TST-007_SKIP_CLASSIFICATION_2026-07-21.md",
    "due_gate": "G2",
-   "status": "open",
+   "status": "closed",
    "waiver": null,
    "expiry": null,
-   "residual_risk": "unassessed",
-   "dependencies": "TST-001"
+   "residual_risk": "closed-ledger-wave3",
+   "dependencies": "TST-001",
+   "reviewer_signoff": {
+    "reviewer": "independent-agent",
+    "verdict": "PASS",
+    "date": "2026-07-21"
+   }
   },
   {
    "id": "TST-008",
@@ -1662,13 +1667,18 @@
    "class": "CONTROL-GAP",
    "workstream": "SEC",
    "owner": "Application Security Engineer / QA",
-   "source_evidence": "tests/security/regression/*; mapping ledger.",
+   "source_evidence": "scripts/ci/check_security_regression.py; .github/security_regression_allowlist.json; tests/security/test_security_regression_corpus.py",
    "due_gate": "G2",
-   "status": "open",
+   "status": "closed",
    "waiver": null,
    "expiry": null,
-   "residual_risk": "unassessed",
-   "dependencies": "SEC-003, SEC-010"
+   "residual_risk": "closed-ledger-wave3",
+   "dependencies": "SEC-003, SEC-010",
+   "reviewer_signoff": {
+    "reviewer": "independent-agent",
+    "verdict": "PASS",
+    "date": "2026-07-21"
+   }
   },
   {
    "id": "DOC-001",
@@ -2409,13 +2419,18 @@
    "class": "CONTROL-GAP",
    "workstream": "OPS",
    "owner": "SRE / Observability Engineer",
-   "source_evidence": "docs/operations/SLO.md; telemetry tests.",
+   "source_evidence": "docs/audit/OPS-002_SLO_SLI_OBSERVABILITY_CONTRACT_2026-07-21.md",
    "due_gate": "G4",
-   "status": "open",
+   "status": "closed",
    "waiver": null,
    "expiry": null,
-   "residual_risk": "unassessed",
-   "dependencies": "ARC-009"
+   "residual_risk": "closed-ledger-wave3",
+   "dependencies": "ARC-009",
+   "reviewer_signoff": {
+    "reviewer": "independent-agent",
+    "verdict": "PASS",
+    "date": "2026-07-21"
+   }
   },
   {
    "id": "OPS-003",
