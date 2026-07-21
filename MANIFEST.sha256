@@ -908,7 +908,6 @@
 1eec045f0ba16f330e7a7a1446b194b9277b39e012f3af412c1ad1a6615cbc9c  ./scripts/ci/falsification_ledger.py
 1eec717e7fc870dffda18780c5bb87cc6837b22cdb49adb81f2bd6a0069d7ea5  ./tests/unit/test_agent_scheduler.py
 1efe8cd283b3b08c834690629dfdc19171fd94ba7a3d5e9e68a5a97308feed03  ./.claude/commit_acceptors/inv-k9-convergence-order.yaml
-1f08547d22b2c86ec597bc2a79f9bd0c8010c9760ffe42c4e4e0d6ac6b1398d3  ./governance/remediation_ledger.v1.json
 1f09c6d0ff1683ff48d32ee2c3063e52e2b885e3f16884e45ec023af3509739d  ./results/L2_HURST.json
 1f0cd3beddc3fd224ca6c297ef3712c67205efa6b7a7dfb75c1f3be17591ffa1  ./tests/unit/physics/test_T7_landauer.py
 1f105cde656d5072dc6808500d90a04cdf8ce6d024eaa1d5a6de4898720a55d4  ./docs/operations/DEPLOYMENT.md
@@ -3804,6 +3803,7 @@
 882e7973f4cfb6b15a260344cbfc413d1fcfcae576c17c52623176485948a122  ./core/kuramoto/dynamic_graph.py
 8831c57259eafa1468a7cc8f11de02073bed1d67b88fef1f363911ced26a8337  ./tests/unit/test_strategy_orchestrator.py
 883e67f4b2f39ba5e40af862f52327d7c8181e59925fa778042998d7699ebf2e  ./docs/REPRODUCIBLE_ARCHIVE.md
+88406d143e0a68a1e4ce6fb92191b9d2320ca765a017fe890876537503cb44c7  ./governance/remediation_ledger.v1.json
 88436a41dc5d28815112dd1a9ba181452d6101255a549afaa84a33eb3330f41a  ./scripts/mlops/__init__.py
 88450fbf8068330dd283b3a5a87103aba455f100b29ab35c0bdfa2a2eda85942  ./research/ctc_falsify/c4/schema/ctc_falsify_c4_result.schema.json
 884df7189ba53fc64706608607c6b9f82e40b4a04567143b407e69f097543ce3  ./tests/unit/test_metrics_optional_deps.py
@@ -3916,7 +3916,6 @@
 8c689baa1109accdb8e6b09a86006f5b840bf30b0974d5f553afda9913462426  ./tests/ci/test_repo_agent_eval.py
 8c7671557a6cfa94b76a32f1dc68b1c64afe0e4f067ecaa912869b8d9162f784  ./analytics/fpma/api/openapi.yaml
 8c776ee04b4cb4b17a8675c76412d8be8bb57a9b5cf55d0d7faa0638e67bedd3  ./data/README.md
-8c78df19d58c4c3d59ff9dacb1c03b3b7c4d38e304cd20343af65509fd7d2b67  ./governance/remediation_ledger.v1.md
 8cb6c3d5e09e504137bb4d7d8e9c562eb117c3399e1b246abd8a382c4f3d2ab9  ./geosync/neural_controller/core/params.py
 8cc3ff4a5cf82a33753b57433e887ae808d9dc90d3a4e25b123fdbdecdcaa24f  ./tests/systemic_risk/test_d002g_r2b_requires_m6_payload.py
 8cdef7eeae54aeaac6558ac216522dbb335e241361696df586695d905a0220fc  ./results/L2_WALK_FORWARD.json
@@ -7002,6 +7001,7 @@ f8032e6e93bd155b28eed090a12e68e123bf9dd0645e1880f53a4b423039f8db  ./schemas/dopa
 f8038522af3a14b25d00ecc4d103a7dcf559ca535f07eb43caac0d4fe239ce29  ./tools/systemic_risk/__init__.py
 f812de4809e5ee654ced04b360d6c6e87d77fceeb67eeee94b89a7113b5c6054  ./tests/research/systemic_risk/test_d002c_null_audit.py
 f81357f89e834d966053df796a13549f2d6adfb1091037ddd89df64240aa5b6d  ./tests/unit/data/test_feature_parity.py
+f82ab0e1221d93e14807b1a220e724b555b33defad655097c1d7579fbc732cf9  ./governance/remediation_ledger.v1.md
 f837c57dd67e6b7e9bf2fef677dfa6b96acc450256b42a735c7994758a1f2cb7  ./infra/terraform/modules/terraform-aws-eks/templates/linux_user_data.tpl
 f841ef5d78635a26f567ed36bc98e65aaaea95038f2f4c83d956ec82c280389f  ./docs/performance_testing.md
 f844d41e2c0a32b7f479892deddb02e4393fe46fafd73bd8a1394b121fbb1d56  ./configs/amm_strategy.yaml
