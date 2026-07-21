@@ -85,3 +85,26 @@ Net: the whole 10-MR consolidation has brought `main` to CI-health — ruff, ful
 mypy (4126 files), every integrity gate, and 355/358 integrity tests pass. The residual
 is release-context (release-gate tests) or owner-decision (dataset licensing, dopamine
 claims-promotion) — none is a latent code defect.
+
+## Destruction battery — the session's gates have TEETH (2026-07-21)
+Per the mandatory-destruction discipline (a gate that cannot fail is not a gate),
+each recovered/fixed gate was adversarially probed by injecting the exact violation
+it exists to catch, then reverting. All 9 FIRED (or proved deterministic):
+
+| gate | injected violation | verdict |
+|---|---|---|
+| check_config_references | dangling `geosync/FAKE_ROOT` in connectome | 🦷 FIRED |
+| check_attribute_existence | `getattr(geosync.risk.kill_switch, "fake_zzz", None)` | 🦷 FIRED |
+| import_architecture ratchet | new `sys.path.insert` in a gate | 🦷 FIRED |
+| run_all_gates meta-ratchet | a new always-red `check_*` gate | 🦷 FIRED (NEW red) |
+| check_reproducible_archive | two regens (post-MR!30 fix) | ✅ byte-identical |
+| coverage_surface | surface pointing at a non-existent dir | 🦷 FIRED |
+| check_silent_procedures | broad silent `except: pass` in a capital-surface procedure | 🦷 FIRED |
+| debt-ratchet | a new `# noqa` over the 338 budget | 🦷 FIRED (+2) |
+| check_inventory_sync | a tracked in-scope file absent from INVENTORY | 🦷 FIRED |
+
+Two gates (attribute_existence, silent_procedures) required a *correctly-scoped* probe to
+fire — they are deliberately narrow (first-party modules only; procedures on capital
+surfaces only). A wrong-shaped probe left them GREEN, which is correct: they do not
+over-fire on non-violations. Precise teeth, not loose or hollow. The 11-MR consolidation's
+gate work is verified real — not fake-green.
