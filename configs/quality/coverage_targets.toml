@@ -36,7 +36,7 @@ claim_risk = "medium"
 rationale = "Analytics supports reporting claims but is less safety-critical than execution."
 
 [surfaces.ingestion]
-paths = ["ingestion/", "data/", "core/data/"]
+paths = ["core/data/", "src/data/", "tools/market_data/"]
 short_term = 85
 mid_term = 92
 final = 95
@@ -44,7 +44,7 @@ claim_risk = "high"
 rationale = "Invalid market data must fail closed, not silently poison downstream tests."
 
 [surfaces.risk]
-paths = ["risk/", "execution/risk", "core/risk"]
+paths = ["geosync/risk/", "execution/risk/"]
 short_term = 90
 mid_term = 95
 final = 98

@@ -641,6 +641,11 @@
       "file": "docs/claims/descriptor_promotion_policy.md",
       "match": "excess return, or a profitable strategy",
       "reason": "forbidden-enumeration: defines the banned feature-to-alpha claim ('Forbidden:' example) per the promotion policy, not an asserted profitable strategy"
+    },
+    {
+      "file": "docs/research/OPERATIONAL_DEFINITIONS.md",
+      "match": "not a live-trading or alpha product.",
+      "reason": "honest-negation: cross-reference to PRODUCT_CATEGORY.md explicitly denying live-trading/alpha framing (verification-first research platform), not a product-category claim"
     }
   ]
 }
