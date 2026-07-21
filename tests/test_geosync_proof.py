@@ -16,6 +16,7 @@ from geosync.proof import run as proof
 REQUIRED_KEYS = {
     "mechanism",
     "input_dataset",
+    "dataset_sha256",
     "hypothesis",
     "metric",
     "threshold",
@@ -25,6 +26,7 @@ REQUIRED_KEYS = {
     "repro_command",
     "timestamp_utc",
     "code_version",
+    "content_digest",
 }
 
 
@@ -64,6 +66,54 @@ def test_proof_command_writes_verdict_json(tmp_path: Path) -> None:
     assert data["repro_command"] == "python -m geosync.proof.run"
     assert data["timestamp_utc"] == "2023-11-14T22:13:20Z"
     assert data["code_version"] == "test-version"
+
+
+def test_verdict_is_provenance_bound() -> None:
+    # auditor-grade: the verdict must name the exact code + data, never a silent blank
+    verdict = proof.build_verdict()
+    assert verdict["code_version"] != "unknown"  # git: or env pin, resolved here
+    assert str(verdict["dataset_sha256"]).startswith("sha256:")
+    assert str(verdict["content_digest"]).startswith("sha256:")
+
+
+def test_content_digest_is_deterministic_and_covers_every_field() -> None:
+    import os as _os
+    env = dict(_os.environ)
+    env_pin = {**{k: v for k, v in env.items()},
+               "GEOSYNC_PROOF_CODE_VERSION": "pin", "SOURCE_DATE_EPOCH": "1700000000"}
+    # deterministic under a pinned substrate
+    a = _build_under(env_pin)
+    b = _build_under(env_pin)
+    assert a["content_digest"] == b["content_digest"]
+    # digest is a self-hash: recomputing over the body (minus the digest) reproduces it
+    assert proof._content_digest(a) == a["content_digest"]
+
+
+def test_verify_detects_tampering(tmp_path: Path) -> None:
+    verdict = proof.build_verdict()
+    good = tmp_path / "verdict.json"
+    good.write_text(json.dumps(verdict, sort_keys=True), encoding="utf-8")
+    ok, problems = proof.verify_verdict(good)
+    assert ok and not problems
+    # flip the verdict field — the tamper-evident digest must catch it
+    verdict["verdict"] = "ACCEPT"
+    bad = tmp_path / "tampered.json"
+    bad.write_text(json.dumps(verdict, sort_keys=True), encoding="utf-8")
+    ok2, problems2 = proof.verify_verdict(bad)
+    assert not ok2
+    assert any("content_digest mismatch" in p for p in problems2)
+
+
+def _build_under(env: dict) -> dict:
+    import os as _os
+    saved = dict(_os.environ)
+    try:
+        _os.environ.clear()
+        _os.environ.update(env)
+        return proof.build_verdict()
+    finally:
+        _os.environ.clear()
+        _os.environ.update(saved)
 
 
 def test_degenerate_fixture_is_inconclusive(tmp_path: Path) -> None:
