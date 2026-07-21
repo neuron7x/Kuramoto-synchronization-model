@@ -89,7 +89,7 @@ class RicciTemporalCalibrator:
 
         # Binomial test
         try:
-            from scipy.stats import binomtest  # noqa: PLC0415
+            from scipy.stats import binomtest
 
             p_value = float(binomtest(n_uncensored, n_events, 0.5, alternative="greater").pvalue)
         except Exception:

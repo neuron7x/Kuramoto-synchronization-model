@@ -50,7 +50,7 @@ class DeterministicLatencyModel:
         if self.ack_delay < 0 or self.fill_delay < 0:
             raise ValueError("latency components must be non-negative")
 
-    def sample(self, order: Order) -> LatencySample:  # noqa: D401 - short delegation
+    def sample(self, order: Order) -> LatencySample:
         """See :class:`LatencyModel`."""
 
         return LatencySample(self.ack_delay, self.fill_delay)

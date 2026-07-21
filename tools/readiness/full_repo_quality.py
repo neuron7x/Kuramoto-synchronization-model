@@ -18,7 +18,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
-import subprocess  # noqa: S404 - controlled, fixed-arg linter invocations
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -38,7 +38,7 @@ def _tool(name: str) -> str:
 
 
 def _ruff_sweep() -> dict[str, Any]:
-    proc = subprocess.run(  # noqa: S603 - fixed args, trusted tool
+    proc = subprocess.run(
         [_tool("ruff"), "check", "."],
         capture_output=True,
         text=True,
@@ -50,7 +50,7 @@ def _ruff_sweep() -> dict[str, Any]:
 
 
 def _black_sweep() -> dict[str, Any]:
-    proc = subprocess.run(  # noqa: S603 - fixed args, trusted tool
+    proc = subprocess.run(
         [_tool("black"), "--check", "."],
         capture_output=True,
         text=True,

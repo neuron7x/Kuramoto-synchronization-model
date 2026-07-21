@@ -19,7 +19,7 @@ def build_parser(subparsers: _SubParsersAction[object]) -> None:
 
 
 @register("gen-proto")
-def handle(args: object) -> int:  # noqa: ARG001 - required signature
+def handle(args: object) -> int:
     from shutil import which
 
     if which("buf") is None:

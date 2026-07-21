@@ -133,7 +133,7 @@ class FeatureBlock(BaseBlock):
         for feature in self.features:
             try:
                 yield feature.transform(data, **kwargs)
-            except Exception as exc:  # noqa: BLE001 - we re-raise with context
+            except Exception as exc:
                 raise FeatureExecutionError(feature=feature, block=self.name, cause=exc) from exc
 
     def evaluate(self, data: FeatureInput, **kwargs: Any) -> Mapping[str, FeatureResult]:
@@ -259,7 +259,7 @@ def _execute_feature(
 ) -> FeatureResult:
     try:
         return feature.transform(data, **kwargs)
-    except Exception as exc:  # noqa: BLE001 - we re-raise with context
+    except Exception as exc:
         raise FeatureExecutionError(feature=feature, block=block_name, cause=exc) from exc
 
 

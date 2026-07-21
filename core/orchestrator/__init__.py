@@ -8,13 +8,13 @@ deliberately keeps the interface minimal so that both Python- and Rust-based
 runtimes can share the same state-machine semantics.
 """
 
-from .interaction_sequencer import (  # noqa: F401
+from .interaction_sequencer import (
     ExecutionContext,
     ModuleDefinition,
     ModuleInteractionOrchestrator,
     ModulePhase,
 )
-from .mode_orchestrator import (  # noqa: F401
+from .mode_orchestrator import (
     DelayBudget,
     GuardBand,
     GuardConfig,

@@ -26,7 +26,7 @@ class Controller:
         self.cfg = cfg or MPCConfig()
 
     def decide(self, state: Dict[str, float], mode: str, D: float) -> Tuple[str, Dict[str, Any]]:
-        _H = state["H"]  # noqa: F841 - extracted for state completeness
+        _H = state["H"]
         M = state["M"]
         E = state["E"]
         S = state["S"]

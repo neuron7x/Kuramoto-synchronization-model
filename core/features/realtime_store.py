@@ -343,14 +343,14 @@ class RealTimeFeatureStore:
                     await self._delete_from_timescale(record)
                 except Exception as rollback_error:  # pragma: no cover - defensive logging
                     _LOGGER.error(
-                        "Failed to rollback Timescale write for %s/%s after Redis error: %s",  # noqa: TRY400
+                        "Failed to rollback Timescale write for %s/%s after Redis error: %s",
                         descriptor.name,
                         entity_id,
                         rollback_error,
                     )
                 else:
                     _LOGGER.warning(
-                        "Rolled back Timescale write for %s/%s after Redis error",  # noqa: TRY400
+                        "Rolled back Timescale write for %s/%s after Redis error",
                         descriptor.name,
                         entity_id,
                     )

@@ -52,7 +52,7 @@ def _welch_psd(
 ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
     """Welch PSD via scipy.signal if present; pure-NumPy Hann+FFT fallback."""
     try:
-        from scipy.signal import welch  # noqa: PLC0415
+        from scipy.signal import welch
 
         freq, psd = welch(
             signal,

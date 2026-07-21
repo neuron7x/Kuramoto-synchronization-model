@@ -4,7 +4,7 @@
 
 __CANONICAL__ = True
 
-from core.neuro.serotonin.profiler.behavioral_profiler import (  # noqa: F401
+from core.neuro.serotonin.profiler.behavioral_profiler import (
     BehavioralProfile,
     ProfileStatistics,
     SerotoninProfiler,

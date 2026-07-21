@@ -64,7 +64,7 @@ class RegimeSignal:
     timestamp_ns: int
     instrument: str
     gamma: float
-    order_parameter_R: float  # noqa: N815 — physics notation
+    order_parameter_R: float
     ricci_curvature: float
     lyapunov_max: float
     regime: Regime

@@ -47,7 +47,7 @@ LEVELS = (1, 2, 3, 4, 5)
 
 
 def _fetch(url: str, timeout: int = 600) -> bytes:
-    with urllib.request.urlopen(url, timeout=timeout) as r:  # noqa: S310
+    with urllib.request.urlopen(url, timeout=timeout) as r:
         return r.read()
 
 

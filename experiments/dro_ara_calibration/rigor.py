@@ -284,7 +284,7 @@ def baseline_random_gate_sharpe(
     Averages over ``n_draws`` random masks to reduce Monte Carlo noise.
     Matches the fold-level signal shape used by ``vectorized_backtest``.
     """
-    from backtest.event_driven import vectorized_backtest  # noqa: PLC0415
+    from backtest.event_driven import vectorized_backtest
 
     p = np.asarray(test_prices, dtype=np.float64)
     sig = np.asarray(combo_signal, dtype=np.float64)

@@ -28,7 +28,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from research.real_data.rd_grid_002 import (  # noqa: E402
+from research.real_data.rd_grid_002 import (
     DISCOVERY_DATES,
     SIGNAL_FN,
     SIGNALS,

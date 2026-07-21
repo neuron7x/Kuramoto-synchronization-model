@@ -71,7 +71,7 @@ class NullImpactModel:
 
     def adjusted_price(
         self, price: float, side: Side, executed_qty: float, level_index: int
-    ) -> float:  # noqa: D401
+    ) -> float:
         return price
 
 
@@ -85,7 +85,7 @@ class LinearImpactModel:
 
     def adjusted_price(
         self, price: float, side: Side, executed_qty: float, level_index: int
-    ) -> float:  # noqa: D401
+    ) -> float:
         if executed_qty <= 0:
             return price
         multiplier = self.coefficient * executed_qty

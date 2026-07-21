@@ -108,8 +108,8 @@ class StaticTokenAuthenticator:
     def authenticate(
         self,
         *,
-        session: httpx.Client,  # noqa: ARG002 - part of the authenticator protocol
-        config: "VaultClientConfig",  # noqa: ARG002 - part of the authenticator protocol
+        session: httpx.Client,
+        config: "VaultClientConfig",
         clock: Callable[[], datetime],
     ) -> VaultToken:
         if not self.token:

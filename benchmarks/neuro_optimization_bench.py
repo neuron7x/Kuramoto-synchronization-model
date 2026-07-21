@@ -22,15 +22,15 @@ from pathlib import Path
 src_path = Path(__file__).parent.parent / "src"
 sys.path.insert(0, str(src_path))
 
-import importlib.util  # noqa: E402
+import importlib.util
 
-import numpy as np  # noqa: E402
+import numpy as np
 
-from benchmarks._neuro_optimizer_loader import (  # noqa: E402
+from benchmarks._neuro_optimizer_loader import (
     compute_stability_score,
     load_validation,
 )
-from utils.seed import set_global_seed  # noqa: E402
+from utils.seed import set_global_seed
 
 
 def load_module(name, path):

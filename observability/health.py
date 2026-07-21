@@ -65,7 +65,7 @@ class HealthServer:
 
             def do_GET(
                 self,
-            ) -> None:  # noqa: N802 - interface defined by BaseHTTPRequestHandler
+            ) -> None:
                 snapshot = state.snapshot()
                 if self.path == "/healthz":
                     status = 200 if snapshot["live"] else 503

@@ -104,7 +104,7 @@ class MarketDataAdapter:
         numeric_values = [value for value in payload.values() if isinstance(value, float)]
         if any(np.isnan(value) or np.isinf(value) for value in numeric_values):
             log.warning(
-                "adapter produced invalid payload",  # noqa: TRY400 - structured logging
+                "adapter produced invalid payload",
                 extra={"event": "neuro.adapter_invalid", "payload": payload},
             )
             payload = {

@@ -421,7 +421,7 @@ def run_cache_liveness_proof(
     if not HAS_Z3:
         raise RuntimeError(MISSING_Z3_MESSAGE)
 
-    from z3 import And, Bool, If, Int, Not, Or, Solver, sat, unsat  # noqa: F401
+    from z3 import And, Bool, If, Int, Not, Or, Solver, sat, unsat
 
     if steps <= 0:
         raise ValueError("steps must be positive")

@@ -147,7 +147,7 @@ try:
     # test-time warning strictness is unchanged.
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        import torch as _torch_probe  # noqa: F401
+        import torch as _torch_probe
 
     _TORCH_AVAILABLE = True
     del _torch_probe
@@ -188,12 +188,12 @@ if "exchange_calendars" not in sys.modules:  # pragma: no cover - optional depen
                 ts = ts.replace(tzinfo=timezone.utc)
             return ts.astimezone(ZoneInfo(self.tz.key))
 
-        def valid_days(self, start, end):  # noqa: D401 - mimic API
+        def valid_days(self, start, end):
             """Return continuous range between ``start`` and ``end``."""
 
             return []
 
-        def is_open_on_minute(self, ts):  # noqa: D401 - mirror API surface
+        def is_open_on_minute(self, ts):
             local = self._normalize(ts)
             if local.weekday() in self._weekend_closure:
                 return False
@@ -204,7 +204,7 @@ if "exchange_calendars" not in sys.modules:  # pragma: no cover - optional depen
                 return self._open_time <= current < self._close_time
             return current >= self._open_time or current < self._close_time
 
-        def minutes_in_range(self, start, end):  # noqa: D401 - mirror API surface
+        def minutes_in_range(self, start, end):
             start_local = self._normalize(start)
             end_local = self._normalize(end)
             if end_local < start_local:
@@ -229,13 +229,13 @@ if "exchange_calendars" not in sys.modules:  # pragma: no cover - optional depen
         def __init__(self) -> None:
             super().__init__("UTC", time(0, 0), time(23, 59, 59), tuple())
 
-        def is_open_on_minute(self, ts):  # noqa: D401 - mirror API surface
+        def is_open_on_minute(self, ts):
             """Always-open venues report every minute as tradable."""
 
             return True
 
     class _AlwaysOpenNamespace:
-        AlwaysOpenCalendar = _AlwaysOpenCalendar  # noqa: N803 - match third-party naming
+        AlwaysOpenCalendar = _AlwaysOpenCalendar
 
     class _ErrorsNamespace:
         class InvalidCalendarName(Exception):
@@ -268,7 +268,7 @@ if "exchange_calendars" not in sys.modules:  # pragma: no cover - optional depen
         ),
     }
 
-    def _get_calendar(name: str):  # noqa: D401 - mimic API signature
+    def _get_calendar(name: str):
         key = name.upper()
         return _CALENDARS.get(key, _AlwaysOpenCalendar())
 

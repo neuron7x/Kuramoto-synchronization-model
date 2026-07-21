@@ -348,7 +348,7 @@ def _evaluate_cell_one_mechanism(
             precursor_real = substrate.realize(
                 N=int(N), lambda_=float(lambda_value), seed=int(base_seed_i)
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             wall = time.monotonic() - t0
             return CellEvaluation(
                 cell_key=cell_key,
@@ -639,7 +639,7 @@ def _process_size(repo_root: Path) -> int:
     try:
         proc = psutil.Process(os.getpid())
         return int(proc.memory_info().rss // (1024 * 1024))
-    except Exception:  # noqa: BLE001
+    except Exception:
         return 0
 
 

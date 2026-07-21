@@ -263,7 +263,7 @@ class CentralRiskEngine:
         self,
         order: OrderContext,
         portfolio_state: PortfolioState,
-        market_state: MarketState,  # noqa: ARG002 — reserved for regime-aware risk
+        market_state: MarketState,
     ) -> RiskDecision:
         """Assess whether an order should be allowed.
 

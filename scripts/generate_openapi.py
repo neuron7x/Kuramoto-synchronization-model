@@ -15,7 +15,7 @@ os.environ.setdefault("GEOSYNC_OAUTH2_ISSUER", "https://openapi.geosync.local")
 os.environ.setdefault("GEOSYNC_OAUTH2_AUDIENCE", "geosync-api")
 os.environ.setdefault("GEOSYNC_OAUTH2_JWKS_URI", "https://openapi.geosync.local/jwks")
 
-from application.api.service import create_app  # noqa: E402
+from application.api.service import create_app
 
 
 def parse_args() -> argparse.Namespace:

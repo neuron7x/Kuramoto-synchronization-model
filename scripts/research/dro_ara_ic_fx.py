@@ -351,7 +351,7 @@ def main() -> int:
             max_bars=args.max_bars,
             out_path=args.out,
         )
-    except Exception as exc:  # noqa: BLE001 — fail-closed report
+    except Exception as exc:
         err = {
             "spike_name": "dro_ara_ic_fx",
             "verdict": "ABORT",

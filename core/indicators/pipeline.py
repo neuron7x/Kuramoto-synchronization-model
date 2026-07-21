@@ -158,7 +158,7 @@ class IndicatorPipeline:
     def __enter__(self) -> IndicatorPipeline:
         return self
 
-    def __exit__(self, exc_type, exc, tb) -> None:  # noqa: ANN001 - context manager contract
+    def __exit__(self, exc_type, exc, tb) -> None:
         self.close(wait=exc_type is None)
 
     def __del__(self) -> None:  # pragma: no cover - best effort cleanup

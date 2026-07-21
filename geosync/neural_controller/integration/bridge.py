@@ -83,7 +83,7 @@ class TACLSystem:
                 return ThermoController(nx.DiGraph())
             except Exception as exc:  # pragma: no cover - best effort
                 log.warning(
-                    "Failed to load runtime ThermoController",  # noqa: TRY400
+                    "Failed to load runtime ThermoController",
                     extra={"event": "neuro.tacl_import_failed", "error": str(exc)},
                 )
         return None
@@ -148,7 +148,7 @@ class KuramotoSync:
                 return _monitor
             except Exception as exc:
                 log.warning(
-                    "Kuramoto provider failed",  # noqa: TRY400
+                    "Kuramoto provider failed",
                     extra={"event": "neuro.kuramoto_import_failed", "error": str(exc)},
                 )
         return lambda: 0.5

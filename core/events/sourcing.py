@@ -116,7 +116,7 @@ class DomainEvent(BaseModel):
     # historical rename is required.
     event_name: ClassVar[str]
 
-    def __init_subclass__(cls, **kwargs: Any) -> None:  # noqa: D401
+    def __init_subclass__(cls, **kwargs: Any) -> None:
         """Register subclasses for lookup during event hydration."""
 
         super().__init_subclass__(**kwargs)

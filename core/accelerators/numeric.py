@@ -215,7 +215,7 @@ class BackendHealthReport:
 
 
 @contextmanager
-def BackendHealth(label: str) -> Iterator["_HealthSpan"]:  # noqa: N802 — context manager
+def BackendHealth(label: str) -> Iterator["_HealthSpan"]:
     """Scoped observability span over an accelerator-using block.
 
     Usage::

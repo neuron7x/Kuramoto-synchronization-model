@@ -211,7 +211,7 @@ class ResilientExecutionRouter:
                 connector,
                 func,
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             translated = self._record_result(
                 route_key,
                 resilience,
@@ -235,7 +235,7 @@ class ResilientExecutionRouter:
                     backup.connector,
                     func,
                 )
-            except Exception as secondary_exc:  # noqa: BLE001
+            except Exception as secondary_exc:
                 secondary_translated = self._record_result(
                     failover_key,
                     backup.resilience,
@@ -315,7 +315,7 @@ class ResilientExecutionRouter:
                 lambda connector: connector.cancel_order(order_id),
                 route.connector,
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             error = exc
             self._record_result(route_key, resilience, started_at=started, success=False, error=exc)
             failover_key = self._failover.get(route_key)
@@ -332,7 +332,7 @@ class ResilientExecutionRouter:
                     lambda connector: connector.cancel_order(order_id),
                     backup.connector,
                 )
-            except Exception as secondary_exc:  # noqa: BLE001
+            except Exception as secondary_exc:
                 self._record_result(
                     failover_key,
                     backup.resilience,

@@ -124,7 +124,7 @@ def _load_manifest(path: Path) -> Mapping[str, Any]:
 
 def _default_runner(command: str) -> int:
     """Real runner: shell out and return exit code."""
-    completed = subprocess.run(  # noqa: S603 — command source is the manifest
+    completed = subprocess.run(
         shlex.split(command),
         cwd=REPO_ROOT,
         capture_output=True,

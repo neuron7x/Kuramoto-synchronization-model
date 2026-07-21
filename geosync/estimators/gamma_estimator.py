@@ -148,7 +148,7 @@ class PSDGammaEstimator:
 
 def _adf_stationary(x: np.ndarray) -> bool:
     try:
-        from statsmodels.tsa.stattools import adfuller  # noqa: PLC0415
+        from statsmodels.tsa.stattools import adfuller
 
         result = adfuller(x, maxlag=int(np.sqrt(len(x))), autolag=None)
         return float(result[1]) < 0.05

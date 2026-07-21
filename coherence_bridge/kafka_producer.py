@@ -57,7 +57,7 @@ class KafkaSignalProducer:
         if self._producer is not None:
             return
         try:
-            from kafka import KafkaProducer  # type: ignore[import-not-found]  # noqa: PLC0415
+            from kafka import KafkaProducer  # type: ignore[import-not-found]
 
             self._producer = KafkaProducer(
                 bootstrap_servers=self.bootstrap_servers,

@@ -635,7 +635,7 @@ def evaluate(deep: bool) -> list[Result]:
     for p in PROBES:
         try:
             status, evidence = p.run(deep)
-        except Exception as exc:  # noqa: BLE001 - a crashing probe is itself a RED
+        except Exception as exc:
             status, evidence = RED, f"probe raised: {exc!r}"
         results.append(Result(p.pid, p.section, p.title, p.gating, status, evidence))
     return results

@@ -60,7 +60,7 @@ class GeoSyncDecisionEngine:
             regime_memory=self._memory,
             abort_threshold=abort_threshold,
         )
-        from geosync.neuroeconomics.ergodicity_correction import (  # noqa: PLC0415
+        from geosync.neuroeconomics.ergodicity_correction import (
             ErgodicityCorrection,
         )
 
@@ -86,7 +86,7 @@ class GeoSyncDecisionEngine:
         # Step 1b: Ergodicity correction (Peters SDE)
         returns_window = signal.get("returns_window")
         if returns_window is not None:
-            import numpy as np  # noqa: PLC0415
+            import numpy as np
 
             erg = self._ergodicity.update(np.asarray(returns_window))
             if not erg.is_ergodic:

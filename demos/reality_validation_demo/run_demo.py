@@ -76,7 +76,7 @@ class DemoReport:
 
 
 def _run(command: list[str]) -> tuple[int, str]:
-    completed = subprocess.run(  # noqa: S603 — command list is hard-coded in this module
+    completed = subprocess.run(
         command,
         cwd=REPO_ROOT,
         capture_output=True,

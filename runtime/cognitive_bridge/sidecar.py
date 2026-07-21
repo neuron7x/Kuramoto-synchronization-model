@@ -134,7 +134,7 @@ class CognitiveSidecar:
             return self._record_unavailable(
                 correlation_id, f"schema: {exc}", InvariantId.CB_INV_1_SCHEMA
             )
-        except Exception as exc:  # noqa: BLE001 -- fail-closed on any sidecar fault
+        except Exception as exc:
             return self._record_unavailable(
                 correlation_id,
                 f"unexpected: {exc.__class__.__name__}",

@@ -70,7 +70,7 @@ class SensoryPipeline:
     ) -> None:
         if schema_version is not None and schema_version != SCHEMA_VERSION:
             log.critical(
-                "Sensory schema version mismatch",  # noqa: TRY400 - structured logging
+                "Sensory schema version mismatch",
                 extra={
                     "event": "neuro.schema_version_mismatch",
                     "schema_version": schema_version,

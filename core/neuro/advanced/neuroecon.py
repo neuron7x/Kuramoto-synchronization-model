@@ -47,7 +47,7 @@ if torch is None or nn is None:
     class AdvancedNeuroEconCore:  # pragma: no cover - runtime guard
         """Stub that surfaces the missing dependency at call time."""
 
-        def __init__(self, *args, **kwargs) -> None:  # noqa: D401
+        def __init__(self, *args, **kwargs) -> None:
             raise ModuleNotFoundError(
                 "PyTorch is required for AdvancedNeuroEconCore"
             ) from _IMPORT_ERROR

@@ -140,7 +140,7 @@ class EvidenceResult:
 
 def _default_runner(command: str, timeout_s: float) -> CompletedProcess[str]:
     """Real subprocess runner. Trusts maintainer-committed acceptor YAML."""
-    return subprocess.run(  # noqa: S602  # nosec B602 - shell=True required by spec
+    return subprocess.run(  # nosec B602 - shell=True required by spec
         command,
         shell=True,
         capture_output=True,

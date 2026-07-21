@@ -215,12 +215,12 @@ class PhaseMatrix(_FrozenArrayMixin):
             )
 
     @property
-    def T(self) -> int:  # noqa: N802 - physics convention
+    def T(self) -> int:
         """Number of timesteps."""
         return int(self.theta.shape[0])
 
     @property
-    def N(self) -> int:  # noqa: N802 - physics convention
+    def N(self) -> int:
         """Number of oscillators."""
         return int(self.theta.shape[1])
 
@@ -286,7 +286,7 @@ class CouplingMatrix(_FrozenArrayMixin):
             )
 
     @property
-    def N(self) -> int:  # noqa: N802
+    def N(self) -> int:
         return int(self.K.shape[0])
 
     def nonzero_mask(self) -> np.ndarray:
@@ -418,7 +418,7 @@ class NetworkState(_FrozenArrayMixin):
         _require(self.noise_std >= 0.0, "noise_std must be ≥ 0")
 
     @property
-    def N(self) -> int:  # noqa: N802
+    def N(self) -> int:
         return self.phases.N
 
     @property

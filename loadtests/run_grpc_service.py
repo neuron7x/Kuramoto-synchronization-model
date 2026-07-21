@@ -28,7 +28,7 @@ def main() -> None:
     stop_signals = {signal.SIGINT, signal.SIGTERM}
     received = False
 
-    def _handle(signum: int, frame) -> None:  # noqa: ARG001 - required signature
+    def _handle(signum: int, frame) -> None:
         nonlocal received
         received = True
 

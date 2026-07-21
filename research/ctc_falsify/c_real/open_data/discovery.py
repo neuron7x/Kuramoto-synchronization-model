@@ -48,7 +48,7 @@ def _get_json(url: str, timeout: float = 15.0) -> dict[str, Any]:
     req = urllib.request.Request(
         url, headers={"Accept": "application/json", "User-Agent": "geosync-ctc-discovery/0"}
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - https only, bounded
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
         data: dict[str, Any] = json.load(resp)
     return data
 

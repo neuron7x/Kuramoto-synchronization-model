@@ -973,7 +973,7 @@ class RiskManager(RiskController):
         if not sanitized:
             return self.limits
         new_limits = replace(self.limits, **sanitized)
-        self._logger.info(  # noqa: TRY400 - structured logging
+        self._logger.info(
             "Risk limits updated",
             extra={
                 "event": "risk.limits_updated",
@@ -1001,7 +1001,7 @@ class RiskManager(RiskController):
             "alloc_scale": float(max(0.0, min(1.0, alloc_scale))),
         }
         self._latest_neural_directive = directive
-        self._logger.info(  # noqa: TRY400 - structured logging
+        self._logger.info(
             "Neural directive applied",
             extra={"event": "risk.neural_directive", "payload": directive},
         )
@@ -1033,7 +1033,7 @@ class RiskManager(RiskController):
                 self._positions[canonical] = float(position)
             except Exception:  # pragma: no cover - defensive normalisation path
                 self._logger.warning(
-                    "Failed to restore position entry",  # noqa: TRY400 - structured logging
+                    "Failed to restore position entry",
                     extra={
                         "event": "risk.restore_position_failed",
                         "symbol": symbol,
@@ -1045,7 +1045,7 @@ class RiskManager(RiskController):
                 self._last_notional[canonical] = abs(float(notional))
             except Exception:  # pragma: no cover - defensive normalisation path
                 self._logger.warning(
-                    "Failed to restore notional entry",  # noqa: TRY400
+                    "Failed to restore notional entry",
                     extra={
                         "event": "risk.restore_notional_failed",
                         "symbol": symbol,
@@ -1059,7 +1059,7 @@ class RiskManager(RiskController):
             self._risk_state_store.save(self._positions, self._last_notional)
         except Exception as exc:  # pragma: no cover - persistence failures rare
             self._logger.warning(
-                "Failed to persist risk exposure snapshot",  # noqa: TRY400
+                "Failed to persist risk exposure snapshot",
                 extra={"event": "risk.persist_failed", "error": str(exc)},
             )
 

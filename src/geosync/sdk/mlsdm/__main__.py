@@ -124,7 +124,7 @@ def main() -> None:
     except (FileNotFoundError, OSError) as exc:
         logger.exception("Failed to load config '%s': %s", args.config, exc)
         raise SystemExit(1) from exc
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.exception("Unexpected error loading config '%s': %s", args.config, exc)
         raise SystemExit(1) from exc
 
@@ -140,7 +140,7 @@ def main() -> None:
     except (RuntimeError, ValueError) as exc:
         logger.exception("Simulation failed: %s", exc)
         raise SystemExit(1) from exc
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.exception("Unexpected simulation error: %s", exc)
         raise SystemExit(1) from exc
     logger.info("Simulation finished successfully.")

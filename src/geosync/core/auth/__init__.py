@@ -4,14 +4,14 @@
 
 __CANONICAL__ = True
 
-from .mfa import MFA  # noqa: F401
+from .mfa import MFA
 from .rbac import (
     Permission,
     User,
     get_current_user,
     require,
     set_current_user,
-)  # noqa: F401
+)
 
 __all__ = [
     "MFA",

@@ -302,7 +302,7 @@ class GeoSyncAdapter:
 
     def update_market_data(self, instrument: str, df: Any) -> None:
         """Feed new OHLCV DataFrame for an instrument."""
-        import pandas  # noqa: PLC0415
+        import pandas
 
         if not isinstance(df, pandas.DataFrame):
             raise TypeError(f"Expected DataFrame, got {type(df)}")

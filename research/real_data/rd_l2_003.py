@@ -33,9 +33,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from research.kernels.ofi_unity_live import ofi_unity_kernel  # noqa: E402
-from research.real_data.rd_grid_002 import _spearman  # noqa: E402
-from research.real_data.rd_grid_002_l2 import load_depth  # noqa: E402
+from research.kernels.ofi_unity_live import ofi_unity_kernel
+from research.real_data.rd_grid_002 import _spearman
+from research.real_data.rd_grid_002_l2 import load_depth
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "artifacts" / "research" / "rd_l2_003"

@@ -970,7 +970,7 @@ def _emit_exec_output(
     help="Output format for results: table, jsonl, or parquet.",
 )
 @click.pass_context
-def exec(  # noqa: A001
+def exec(
     ctx: click.Context,
     config: Path | None,
     generate_config: bool,

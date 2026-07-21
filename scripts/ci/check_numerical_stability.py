@@ -329,7 +329,7 @@ def refuses_via_exception(fn: Callable[[np.ndarray], Any], x: np.ndarray) -> boo
         fn(x)
     except (ValueError, FloatingPointError):
         return True
-    except Exception:  # noqa: BLE001 - any other error is still a refusal, not a number
+    except Exception:
         return True
     return False
 
