@@ -879,6 +879,7 @@
 1d9ae8eddc83a8eaf704c1cce8ddec97559910eac6683e9bd4935f4f99ff1719  ./tests/unit/physics/test_inv_dro2_risk_scalar.py
 1d9b02ba913cfbb53749aced6f43999b394e61026c61bfc33389b9bea30c9888  ./interfaces/execution/binance.py
 1dba5deed347a637328e2c896824e83dab07b82e513d64e8949c714378349c13  ./core/experiments/registry.py
+1dbb0f005f3497f88f81e589a76b757812e4c1a2ee4dd56778be7874b8195a73  ./docs/audit/PROOF_AUDIT_ENGINE_2026-07-22.md
 1dbb548a558f1a86933db1ce3bc7803c3f1258288afc69ff163e3672093bea9f  ./tests/governance/test_reality_budget.py
 1dbdca3012c839ad42575c5c9625c65174c6316960af26fcfce972a7b79d75b8  ./formal/cryptographic_proofs.py
 1dc80b29ed3e6eaa5c68b15133acf7b36aa51c87f7da79398949f5160041e05b  ./core/kuramoto/second_order.py
@@ -905,6 +906,7 @@
 1ecd15756a229c746a0358ea97c63c0b48bc6890abf7a2f4a6bff0c7e78a5596  ./examples/optimization_examples.py
 1ecea088bda27bae29025dc709443513596f39441e23d306456ad9901f6defad  ./tests/nightly/test_chaos_resilience.py
 1ee1b1a6d764bcd76f551b057f33d02dc025d7829540a6482ef934e33e50cbc2  ./docs/research/INFERENCE_TRANSFORMER_CONTROL_PLANE.md
+1eeae36ab0ddbdd04d9f4b4c81a7b2b65e1b79b3b678d601c57f914c9fd0dcef  ./.gitlab-ci.yml
 1eec045f0ba16f330e7a7a1446b194b9277b39e012f3af412c1ad1a6615cbc9c  ./scripts/ci/falsification_ledger.py
 1eec717e7fc870dffda18780c5bb87cc6837b22cdb49adb81f2bd6a0069d7ea5  ./tests/unit/test_agent_scheduler.py
 1efe8cd283b3b08c834690629dfdc19171fd94ba7a3d5e9e68a5a97308feed03  ./.claude/commit_acceptors/inv-k9-convergence-order.yaml
@@ -981,6 +983,7 @@
 21b88cd2a6f4bcb0812ff827d0ebf7ac789503188105bd8d87158f2125b33669  ./observability/generated/dashboards/tp-pipeline.json
 21ba0439195a18971e683fe981b4d15fa2f4a24c6da6d9bdf0361747100a6d3b  ./tests/unit/physics/test_T8_kelly_oms_signalbus_hpc.py
 21c9b0c5790e34361a80bf322f916d3d496f23267ed2bd77d7687bcb1a39c4d7  ./.claude/commit_acceptors/ho-kuramoto-dense-sparse-equivalence.yaml
+21ca76b32009c8e8067f6dca5902e8f2c81ba8ade820902778ee7fd2b6080c42  ./tests/test_geosync_proof_audit.py
 21cdc9d29cb6a8c0eacd78d9d4d3fd445bc10de2134ce906f672de439a0ac84d  ./BBB_NVU_Cognitive_Noise_Gate_2026/tests/test_l1_data_quality_gate.py
 21d1683185d0812f7781648a6b9e53b21bece93d28d05ef2d3bb735df5dc8187  ./tests/askar/test_prime_architect_vx.py
 21d348d48809ecb49aaab43ce6118e2a406c636468f08dc7793eb1d51dd0dfed  ./agent/reports/action_intent.json
@@ -3266,6 +3269,7 @@
 742640e8fa012efa13bc46277669c1235d38786419adc5ead0398a505b0b3d32  ./src/geosync/core/neuro/neuro_optimizer.py
 742fdd3ef804fe9883f09d6cacd22087313fd7ebc883029f68e371db01ec80d9  ./results/askar_prime_architect_vx/signal_series_narrow.csv
 74372e4abbaa8dee491b54983cc74eb639e048971fb2059e7f6d9fe4941c7ed9  ./domain/__init__.py
+743867df783822ad3526c6db134f84f0c7310c755fb1e0f31fa43dc5e4cb277d  ./geosync/proof/audit.py
 7470cb76554fe5dbb1a90f34a7846271d694bffe24b85bd1868b2407e3ccf999  ./tests/physics/test_free_energy_descent.py
 74783e5e02e0dcf05bf3b8f31878a2729e0493b70c6f01fa1d4af0c725a8a4be  ./scripts/check_namespace_policy.py
 748535cf3f0ca8b1aaa6bcfc2b9b591ed6da42b5cbac9801eb4adc51fdfbb2a1  ./deploy/kustomize/addons/logging/logstash-deployment.yaml
@@ -3860,7 +3864,6 @@
 8a2f1e45827f28b66704e6ea46fd030385ceff7f0b0f02b49b0bf89de51608bb  ./research/reconstruction/allocator/synthetic.py
 8a49d0c0c9773dbff29a48421ea5ea1fd27f09fe9017a0860d86a8e61c57f9ec  ./results/FINAL_REPORT.json
 8a4cc56d858a53259280e73cd6c4ff890cd0b8eaa52ebff73d6c4a210216f030  ./tests/test_research_line_registry.py
-8a4f29785068a9006a7c3518577ff5e4fab9970a1b9b12033dd119544aed8a76  ./.gitlab-ci.yml
 8a5728f16df13f27e30035296c98e0024c2a8ce9c4c18b8f51ab1f9445741adb  ./tests/unit/geosync/core/neuro/serotonin/test_fixes_standalone.py
 8a5e5d4660e951bab8ddf2430e3bfd54583a7f9e09248449cad5e98e20068ce0  ./interfaces/backtest.py
 8a5fdb6ffdad941c687a78fd1fc6f555b710f119c5a34bff2f618ac24e35c16b  ./geosync_hydro/utils.py
