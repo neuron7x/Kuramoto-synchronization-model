@@ -33,6 +33,12 @@ ROOT = Path(__file__).resolve().parents[2]
 BASELINE = ROOT / ".github" / "gate_run_baseline.json"
 TIMEOUT = 120
 
+# Inverted tripwire gates: exit != 0 is their HEALTHY state (the guarded-against
+# condition did not occur); exit 0 means the tripwire FIRED (a real problem).
+_INVERTED = {
+    "scripts/ci/check_audit_report_paths.py",  # OK -> return 1; FIRED -> return 0
+}
+
 # Substrings that mark an "I need arguments / a changeset" exit, not a tree defect.
 _NEEDS_ARGS = (
     "usage:",
@@ -66,6 +72,9 @@ def _classify(rel: str) -> tuple[str, str]:
         )
     except subprocess.TimeoutExpired:
         return "RED", "timeout"
+    if rel in _INVERTED:
+        # Inverted: non-zero == healthy, zero == the tripwire fired.
+        return ("GREEN", "") if r.returncode != 0 else ("RED", "inverted tripwire FIRED")
     if r.returncode == 0:
         return "GREEN", ""
     blob = (r.stdout + r.stderr).lower()
