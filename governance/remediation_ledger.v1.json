@@ -641,13 +641,18 @@
    "class": "DOCUMENTATION-DEBT",
    "workstream": "ENV",
    "owner": "Dev Productivity Engineer",
-   "source_evidence": "artifacts/cli/golden_path_receipt.json.",
+   "source_evidence": "scripts/ci/check_golden_paths.py; .github/golden_path_baseline.json; tests/ci/test_golden_paths_gate.py; docs/audit/ENV-011_GOLDEN_PATH_DEBT_2026-07-21.md",
    "due_gate": "G2",
-   "status": "open",
+   "status": "closed",
    "waiver": null,
    "expiry": null,
-   "residual_risk": "unassessed",
-   "dependencies": "ENV-009"
+   "residual_risk": "closed-gate-ratchet; 37 legacy dangling baselined for paydown",
+   "dependencies": "ENV-009",
+   "reviewer_signoff": {
+    "reviewer": "independent-agent",
+    "verdict": "PASS",
+    "date": "2026-07-21"
+   }
   },
   {
    "id": "ENV-012",

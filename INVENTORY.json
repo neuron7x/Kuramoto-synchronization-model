@@ -182,6 +182,10 @@
       "sha256": "fe1ab3d9652f038d2b8ff37b6220089c36afdc6e79ab9556846a092ded260939"
     },
     {
+      "path": "scripts/ci/check_golden_paths.py",
+      "sha256": "9e6ff09b8c3787aae1d452bec72c1c2f0bf44fd984f701cfb9608b3e3253c46e"
+    },
+    {
       "path": "scripts/ci/check_governance_kernel_binding.py",
       "sha256": "4c9b2d9a8ce62f8962df95cb2e90b01693632439c7f18b1b5abb1854c9bded56"
     },
