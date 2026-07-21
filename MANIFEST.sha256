@@ -247,6 +247,7 @@
 087743cd13372d565ce7a76fce6e4773d377506121ed3568f0a6b5c889de57c0  ./tests/test_homeostatic_stabilizer.py
 087f95f749419e42b814894bdeb9163718a473453475f651ccb3004967ed607b  ./.github/PR_TESTING_GUIDE.md
 087ffb6a9137b1916fbdd3f594b6a0330c5f1f7b6f9031cb36246d0e74b7173b  ./tests/unit/geosync/risk/test_automated_testing.py
+088c05af0d7e73eb0b85528bcfd229c1ff26cc6c21ba40a1de3417c8b8b72cb0  ./scripts/ci/check_reproducible_archive.py
 08a0f81b52225f93519f4c1a2e3358adbeea4ba4f82acb76695835c58e4ac4f9  ./.github/bwheel_baseline.json
 08a777022b6a13b022c91a445f6ba61b45299c8041a2014e8d4566c2713abe71  ./results/signal_combiner_verdict.json
 08c23e709f136bcaf5170eca608b82be7cb60450ea20188ee32590ceb8178f98  ./docs/contracts/data_contracts.md
@@ -2917,7 +2918,6 @@
 67f0fda44e3258d39a508cdb7cb274071995ecb92f81f797d1cd96f53141307d  ./docs/cognitive_dynamics/WEIGHT_PATCHES.json
 67f241550cf51fffbee7573129605f2e0bbc6aaade009a1ec47e7304d274e061  ./core/neuro/advanced/config.py
 67f34db7f1c887abc5324792ce2bad80de46be9a326943b80a7600f38c198d7d  ./data/raw/binance_btcusdt_depth10.csv.meta.json
-67fb32cdb5df4498188334e58807d9b4a3c2994969d8f2d2f8ec7d30352bfd2c  ./scripts/ci/check_reproducible_archive.py
 67fd61350cef6840cace8af6ceb00be7dea9773679754f486e8adb94e4b8e9cd  ./docs/readiness_note.md
 6809da32fb89d2187e9db16a53bee6026e79e5dea569cfa667870c81ba13852e  ./apps/web/app/layout.tsx
 681890b1d0984500bccd62dffe0c39b6839ec958cad60fa427abf3ea0378b155  ./docs/NUMERICAL_STABILITY_REPORT.md

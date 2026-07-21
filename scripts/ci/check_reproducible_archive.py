@@ -158,7 +158,10 @@ def main() -> int:
 
     report = {
         "task": "REL-010",
-        "generated_utc": _dt.datetime.now(_dt.timezone.utc).isoformat(),
+        # Deterministic: a reproducible-build report must itself reproduce. Tie the
+        # stamp to SOURCE_DATE_EPOCH (the build's fixed source date), not wall-clock
+        # now(), so two regens at the same source state are byte-identical.
+        "generated_utc": _dt.datetime.fromtimestamp(epoch, _dt.timezone.utc).isoformat(),
         "ref": ref,
         "resolved_commit": subprocess.run(
             ["git", "-C", str(ROOT), "rev-parse", ref],
