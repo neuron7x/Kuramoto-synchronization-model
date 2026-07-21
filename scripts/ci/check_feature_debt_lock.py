@@ -159,6 +159,30 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", dest="json_out", default=None)
     args = parser.parse_args(argv)
 
+    # This is a changeset gate: it diffs base_ref...HEAD. If base_ref does not
+    # resolve (e.g. a stale/absent `origin` remote in a local checkout — the
+    # canonical remote is `grp`), fail *clean* with guidance instead of leaking
+    # a raw CalledProcessError traceback. In CI `origin/main` resolves normally.
+    try:
+        # `base_ref...HEAD` needs a MERGE-BASE, not just a resolvable ref. A
+        # stale `origin` (unrelated re-rooted history) resolves but shares no
+        # ancestor, so the diff dies with exit 128. Guard the merge-base.
+        process.run(
+            ["git", "merge-base", args.base_ref, "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+            cwd=ROOT,
+        )
+    except process.CalledProcessError:
+        print(
+            f"base-ref '{args.base_ref}' shares no merge-base with HEAD in this "
+            "checkout (stale/unrelated remote?); pass --base-ref <canonical ref> "
+            "(e.g. grp/main). This gate compares base-ref...HEAD and needs one.",
+            file=sys.stderr,
+        )
+        return 2
+
     verdict = evaluate(args.base_ref)
     if args.json_out:
         Path(args.json_out).write_text(

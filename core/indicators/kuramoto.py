@@ -65,7 +65,7 @@ except ImportError:  # pragma: no cover
     def njit(*args, **kwargs):  # type: ignore[misc]
         """No-op decorator when numba is unavailable."""
 
-        def decorator(func):  # type: ignore[no-untyped-def]
+        def decorator(func: Any) -> Any:
             return func
 
         if len(args) == 1 and callable(args[0]):

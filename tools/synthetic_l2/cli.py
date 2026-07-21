@@ -19,7 +19,7 @@ from __future__ import annotations
 import argparse
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Final, get_args
+from typing import Final, cast, get_args
 
 import numpy as np
 
@@ -103,13 +103,13 @@ def _resolve_regime(name: str) -> RegimeName:
         # bounds: argparse 'choices' already enforces this; defensive guard
         # keeps the type-narrowing visible to mypy.
         raise ValueError(f"unknown regime {name!r}")
-    return name  # type: ignore[return-value]
+    return cast(RegimeName, name)
 
 
 def _resolve_mid_price(name: str) -> MidPriceDistribution:
     if name not in _MID_PRICE_CHOICES:
         raise ValueError(f"unknown mid_price_distribution {name!r}")
-    return name  # type: ignore[return-value]
+    return cast(MidPriceDistribution, name)
 
 
 def main(argv: Sequence[str] | None = None) -> int:

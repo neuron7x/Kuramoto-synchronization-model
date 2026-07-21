@@ -37,6 +37,24 @@ SCHEMA_PATH = ROOT / "schemas" / "governance" / "neuron7x_verification_protocol.
 KERNEL_PATH = ROOT / "data" / "governance" / "neuron7x_verification_protocol_v2026_8.json"
 
 
+def _ensure_pkg(_name: str, _pkg_dir: Path) -> None:
+    """Register a first-party package by file location — no sys.path mutation
+    (the import-architecture ratchet forbids path hacks; repo tooling only)."""
+    import importlib.util as _ilu
+
+    if _name in sys.modules:
+        _existing = next(iter(getattr(sys.modules[_name], "__path__", [])), "")
+        if _existing and Path(_existing).resolve() == _pkg_dir.resolve():
+            return
+    _spec = _ilu.spec_from_file_location(
+        _name, _pkg_dir / "__init__.py", submodule_search_locations=[str(_pkg_dir)]
+    )
+    if _spec and _spec.loader:
+        _mod = _ilu.module_from_spec(_spec)
+        sys.modules[_name] = _mod
+        _spec.loader.exec_module(_mod)
+
+
 def main() -> int:
     if not SCHEMA_PATH.exists():
         print(f"schema not found: {SCHEMA_PATH}", file=sys.stderr)
@@ -64,6 +82,8 @@ def main() -> int:
     # ImportError ⇒ the engine was deleted; ValueError ⇒ the kernel drifted out
     # of the executable contract. Either means the binding regressed.
     try:
+        if (ROOT / "governance" / "__init__.py").exists():
+            _ensure_pkg("governance", ROOT / "governance")
         from governance.verification_protocol import VerificationProtocol
 
         vp = VerificationProtocol.load(KERNEL_PATH)

@@ -43,10 +43,12 @@ state. Must not be recomputed locally (frozen-calibration discipline).
 | 6 sys.path gates → `_ensure_pkg` | G3 | ✅ !24 |
 | `check_inventory_sync` (INVENTORY.json ← !22 residue) | G1 | ✅ this branch |
 | `check_examples_manifest` (6 unregistered `examples/*.py` + 4 mis-filed `docs/examples/*.md`) | G1/G2 | ✅ 2026-07-21 — registered the 6 demos (real seed/deps), removed the 4 doc entries (manifest governs `examples/*.py` only) |
-| `check_governance_kernel_binding` (`import governance` standalone) | G3 | ⏳ documented — needs binding decision (bootstrap vs install) |
-| `check_dataset_manifests` (askar-* UNKNOWN license) | G4 | ⏳ licensing decision, not a code fix |
-| `check_release_evidence`, `check_artifact_freshness`, dopamine contract/promotion | G5 | ⏳ CI-receipt / frozen evidence — not recomputed locally |
-| debt-ratchet | — | ⬇️ 2026-07-21: **noqa reduced 534→338** (197 dead directives removed via `ruff --extend-select RUF100 --fix`, ruff error count unchanged at 20 = proven dead; budget tightened 510→338). **type_ignore 709>704 (+5) remains** — 0 unused (all live), needs 5 real type-fixes, not a suppression cleanup; not forced. |
+| `check_governance_kernel_binding` | G3 | ✅ 2026-07-21 — `_ensure_pkg('governance')` file-location bootstrap; PASS standalone |
+| `check_dataset_manifests` (askar-*/binance-* UNKNOWN/PUBLIC_NO_LICENSE) | G4 | ⏳ licensing decision (P5) |
+| `check_artifact_freshness` | G5 | ✅ 2026-07-21 (P6) — classified REL-004 receipt as `generated-but-excluded` (timestamped verdict-gate output, same as law_witness_index); regenerated artifacts/manifest.json bookkeeping (no deterministic/frozen artifact recomputed) |
+| `check_release_evidence` (coverage/mutation/sbom/wheel receipts) | G5 | ⏳ produced by CI release lanes — release-context/env, not faked |
+| dopamine contract / claim_promotion (BLOCKED/DENIED) | G5/gov | ⏳ governance-state: gate correctly denies an un-promoted claim; flipping would improperly promote — owner decision |
+| debt-ratchet | — | ⬇️ 2026-07-21: **noqa reduced 534→338** (197 dead directives removed via `ruff --extend-select RUF100 --fix`, ruff error count unchanged at 20 = proven dead; budget tightened 510→338). **type_ignore 709→703 (P1, 2026-07-21)**: 6 real mypy-verified fixes — `message: Any` on 2 event_bus broker handlers, `func: Any` on 2 no-op njit-fallback decorators (kuramoto/ricci), `cast()` on 2 cli return-narrowings. All runtime no-ops (annotations/casts); mypy 'Success' each. **Debt gate GREEN** (both classes under budget; budgets tightened noqa 510→338, type_ignore 704→703). |
 
 ## The actual root cause (the function above the functions)
 **Gates exist but do not run.** CI is quota-blocked, `make verify` is changeset-only, and no
@@ -55,3 +57,8 @@ every registry silently desyncs — invisibly. The highest-leverage fix is not a
 is **restoring a whole-tree gate run** (self-hosted runner, or a `make gates-all` target that
 executes this X-ray) so drift is caught the moment it appears, at every scale, instead of
 accumulating unseen. Until then, this map is the manual X-ray; re-run it after any file-set change.
+
+## P2/P3/P4 (2026-07-21)
+- **check_governance_kernel_binding** ✅ bootstrap fix (G3).
+- **check_feature_debt_lock**: now fails *clean* (exit 2, guidance) when base-ref shares no merge-base with HEAD — a stale/unrelated `origin` (github) instead of a raw traceback; classified NEEDS_ARGS. In CI `origin/main`=gitlab resolves normally.
+- **check_audit_report_paths**: an INVERTED tripwire (exit 1 = healthy). run_all_gates now models `_INVERTED` gates. Baseline 9→6.
