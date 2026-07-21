@@ -42,7 +42,7 @@ state. Must not be recomputed locally (frozen-calibration discipline).
 | connectome roots, coverage surfaces, config refs | G2 | ✅ !23 |
 | 6 sys.path gates → `_ensure_pkg` | G3 | ✅ !24 |
 | `check_inventory_sync` (INVENTORY.json ← !22 residue) | G1 | ✅ this branch |
-| `check_examples_manifest` (6 unregistered `examples/*.py` + 4 `docs/examples/*.md` resolution mismatch) | G1/G2 | ⏳ documented — files exist; do not blind-edit |
+| `check_examples_manifest` (6 unregistered `examples/*.py` + 4 mis-filed `docs/examples/*.md`) | G1/G2 | ✅ 2026-07-21 — registered the 6 demos (real seed/deps), removed the 4 doc entries (manifest governs `examples/*.py` only) |
 | `check_governance_kernel_binding` (`import governance` standalone) | G3 | ⏳ documented — needs binding decision (bootstrap vs install) |
 | `check_dataset_manifests` (askar-* UNKNOWN license) | G4 | ⏳ licensing decision, not a code fix |
 | `check_release_evidence`, `check_artifact_freshness`, dopamine contract/promotion | G5 | ⏳ CI-receipt / frozen evidence — not recomputed locally |
