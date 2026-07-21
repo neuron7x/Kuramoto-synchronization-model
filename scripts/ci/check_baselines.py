@@ -40,8 +40,6 @@ BASELINES_DIR = ROOT / "benchmarks" / "flagship_baselines"
 HIERARCHY_YAML = BASELINES_DIR / "hierarchy.yaml"
 COMPARISON_REPORT = BASELINES_DIR / "comparison_report.json"
 
-if str(BASELINES_DIR) not in sys.path:
-    sys.path.insert(0, str(BASELINES_DIR))
 
 
 class GateError(Exception):
@@ -72,8 +70,17 @@ def evaluate() -> dict[str, Any]:
     Raises GateError (exit 2) on missing/malformed files.
     """
     try:
-        import baselines as B  # local module in benchmarks/flagship_baselines
-    except ImportError as exc:  # pragma: no cover - defensive
+        # Load by file location — no sys.path mutation (import-architecture ratchet).
+        import importlib.util as _ilu
+
+        _sp = _ilu.spec_from_file_location(
+            "_flagship_baselines", BASELINES_DIR / "baselines.py"
+        )
+        assert _sp and _sp.loader
+        B = _ilu.module_from_spec(_sp)
+        sys.modules["_flagship_baselines"] = B  # register before exec (dataclasses needs it)
+        _sp.loader.exec_module(B)
+    except (ImportError, FileNotFoundError, AssertionError) as exc:  # pragma: no cover - defensive
         raise GateError(f"cannot import baselines module: {exc}") from exc
 
     hierarchy = _load_yaml(HIERARCHY_YAML)

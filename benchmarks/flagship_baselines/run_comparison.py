@@ -23,18 +23,23 @@ import sys
 from pathlib import Path
 
 _HERE = Path(__file__).resolve().parent
-if str(_HERE) not in sys.path:
-    sys.path.insert(0, str(_HERE))
 
-from baselines import (  # noqa: E402
-    BASELINES,
-    FLAGSHIP_NAME,
-    PREREG_MARGIN,
-    REQUIRED_TIERS,
-    EvidenceContext,
-    decide,
-    flagship_check,
-)
+# Load the sibling `baselines` module by file location — no sys.path mutation
+# (the import-architecture ratchet forbids path hacks; this is repo tooling).
+import importlib.util as _ilu  # noqa: E402
+
+_sp = _ilu.spec_from_file_location("_flagship_baselines", _HERE / "baselines.py")
+assert _sp and _sp.loader
+_b = _ilu.module_from_spec(_sp)
+sys.modules["_flagship_baselines"] = _b  # register before exec (dataclasses needs it)
+_sp.loader.exec_module(_b)
+BASELINES = _b.BASELINES
+FLAGSHIP_NAME = _b.FLAGSHIP_NAME
+PREREG_MARGIN = _b.PREREG_MARGIN
+REQUIRED_TIERS = _b.REQUIRED_TIERS
+EvidenceContext = _b.EvidenceContext
+decide = _b.decide
+flagship_check = _b.flagship_check
 
 REPORT_PATH = _HERE / "comparison_report.json"
 

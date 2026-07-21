@@ -22,13 +22,15 @@ touch frozen evidence.
    catch future growth) vs a suppression-reduction sweep. Not bumped unilaterally — a
    ratchet ceiling is a governance decision.
 2. **`test_ratchets_enforced[check_import_architecture]` — import-architecture ratchet.**
-   5 sys.path hacks exceed the "only shrinks" baseline:
-   `benchmarks/flagship_baselines/run_comparison.py`, `scripts/ci/check_baselines.py`,
-   `check_numerical_stability.py`, `check_physics_score.py`, `check_state_ontology.py`.
-   All main-native (no ratchet-compliant version on any recovery branch). **Fix path:**
-   convert each to the `_ensure_pkg` file-location bootstrap (as done for the 4 gates in
-   `cf6841de`) — real refactoring, deferred to avoid rushing behaviour-changing edits to
-   benchmarks/score gates.
+   ✅ **FIXED (2026-07-21, this branch).** 6 sys.path hacks (the head-truncated view
+   showed 5; the full set added `scripts/ci/check_terminology.py`) converted to
+   importlib file-location loads — no sys.path mutation:
+   `run_comparison.py`, `check_baselines.py`, `check_numerical_stability.py`
+   (`_ensure_pkg` for core+geosync), `check_physics_score.py`, `check_state_ontology.py`,
+   `check_terminology.py` (`_text_normalize` fallback). Each verified runnable standalone
+   from a foreign cwd; the two `baselines.py` loaders register the module in `sys.modules`
+   before `exec_module` (dataclasses needs it). Ratchet: no new debt (55 baseline hacks
+   remain, target 0). Their own gate tests: 116 passed.
 3. **`test_artifact_freshness_gate` (×2) — provenance/evidence.**
    `artifacts/physics_v2/REL-004_readiness_receipt.json` (committed by remediation wave-2,
    `68d12f2f`) is an **unclassified evidence artifact** — not in the provenance contract —
