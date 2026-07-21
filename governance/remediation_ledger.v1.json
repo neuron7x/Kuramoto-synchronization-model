@@ -662,13 +662,18 @@
    "class": "CONTROL-GAP",
    "workstream": "ENV",
    "owner": "Research Software Engineer",
-   "source_evidence": "docs/DETERMINISM_POLICY.md; determinism report.",
+   "source_evidence": "docs/DETERMINISM_POLICY.md; scripts/ci/check_code_hygiene.py; core/physics/determinism_kit.py; scripts/ci/check_reproducible_archive.py; docs/audit/ENV-012_DETERMINISM_ENFORCEMENT_2026-07-21.md",
    "due_gate": "G2",
-   "status": "open",
+   "status": "closed",
    "waiver": null,
    "expiry": null,
-   "residual_risk": "unassessed",
-   "dependencies": "ENV-001"
+   "residual_risk": "closed-policy+enforcement; ambient debt frozen for ARC-008 paydown",
+   "dependencies": "ENV-001",
+   "reviewer_signoff": {
+    "reviewer": "independent-agent",
+    "verdict": "PASS",
+    "date": "2026-07-21"
+   }
   },
   {
    "id": "TST-001",
