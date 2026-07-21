@@ -212,6 +212,11 @@ verify:
 	@echo "🔎 Deterministic PR-gate mirror (changeset vs origin/main)..."
 	python scripts/ci/verify_changeset.py $(if $(BASE),--base-ref $(BASE),)
 
+.PHONY: gates-all
+gates-all:
+	@echo "🌀 Whole-tree gate meta-ratchet (every check_* gate vs full tree)..."
+	python scripts/ci/run_all_gates.py
+
 .PHONY: clean
 clean:
 	@echo "🧹 Cleaning cache and build artifacts..."

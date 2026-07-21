@@ -1,0 +1,57 @@
+# Fractal Health Map of `main` — full gate X-ray (2026-07-21)
+
+Ran **every** gate (81 `scripts/ci/check_*.py` + 12 `scripts/check_*.py`) against the full
+`main` tree — not the 26-gate CI `integrity` subset, and not `make verify` (changeset-only).
+CI is `ci_quota_exceeded`, so this whole-tree view had never been taken. Result: **78 GREEN,
+13 non-green, 2 need-args**. The non-green are not 13 unrelated bugs — they collapse into
+**five self-similar generating functions** that recur at every scale of the system.
+
+## The generating functions (why the same defect keeps appearing)
+
+**G1 — registry desync.** A file-set change must ripple to *every* parallel registry, but a
+change syncs only some. The registries are self-similar: root `MANIFEST.sha256`, `INVENTORY.json`,
+`examples_manifest.yaml`, dataset manifests, the evidence-provenance contract, the import-arch
+baseline, the debt budget. MR !22 (recovery) updated the tree but not all registries → root
+manifest drifted (fixed in !23), then **INVENTORY.json** drifted (fixed here), and fixing
+INVENTORY re-drifts the manifest — the ripple is the function itself.
+
+**G2 — dangling reference.** A config/manifest names a path that (dis)appeared. Same shape at
+every scale: connectome `import_roots` → non-existent `geosync/*` (fixed in !23); config
+templates → missing modules; coverage surfaces → empty dirs (fixed in !23); examples manifest →
+resolution mismatch.
+
+**G3 — standalone / packaging binding.** First-party code not importable without repo-root on
+`sys.path`. Fixed for 6 gates via `_ensure_pkg` file-location loads (!24). Still latent:
+`check_governance_kernel_binding` (`import governance` fails standalone though `governance/` is a
+valid package with `__init__.py`).
+
+**G4 — fail-closed catch (gate working as designed).** Not a gate defect — the gate refusing
+ungoverned input. `check_dataset_manifests`: `askar-instruments-v1`, `askar-market-panel-v1`
+carry `license=UNKNOWN` → UNLICENSED, fail-closed. Correct behaviour; needs a licensing decision,
+not a code fix.
+
+**G5 — environmental / frozen evidence.** Gate needs a CI-produced receipt or reads frozen
+calibration. `check_release_evidence` (missing coverage/mutation/sbom/tests/wheel receipts —
+produced by CI lanes), `check_artifact_freshness` (REL-004 provenance), dopamine contract/promotion
+state. Must not be recomputed locally (frozen-calibration discipline).
+
+## Disposition
+| gate(s) | G | status |
+|---|---|---|
+| root `MANIFEST.sha256` | G1 | ✅ !23 |
+| connectome roots, coverage surfaces, config refs | G2 | ✅ !23 |
+| 6 sys.path gates → `_ensure_pkg` | G3 | ✅ !24 |
+| `check_inventory_sync` (INVENTORY.json ← !22 residue) | G1 | ✅ this branch |
+| `check_examples_manifest` (6 unregistered `examples/*.py` + 4 `docs/examples/*.md` resolution mismatch) | G1/G2 | ⏳ documented — files exist; do not blind-edit |
+| `check_governance_kernel_binding` (`import governance` standalone) | G3 | ⏳ documented — needs binding decision (bootstrap vs install) |
+| `check_dataset_manifests` (askar-* UNKNOWN license) | G4 | ⏳ licensing decision, not a code fix |
+| `check_release_evidence`, `check_artifact_freshness`, dopamine contract/promotion | G5 | ⏳ CI-receipt / frozen evidence — not recomputed locally |
+| debt-ratchet (type_ignore 709>704, noqa 534>510) | — | ⏳ monotone-down ratchet: reduce or explicit owner re-baseline |
+
+## The actual root cause (the function above the functions)
+**Gates exist but do not run.** CI is quota-blocked, `make verify` is changeset-only, and no
+local target runs the full gate set against the whole tree. So every ratchet silently slips and
+every registry silently desyncs — invisibly. The highest-leverage fix is not any single gate; it
+is **restoring a whole-tree gate run** (self-hosted runner, or a `make gates-all` target that
+executes this X-ray) so drift is caught the moment it appears, at every scale, instead of
+accumulating unseen. Until then, this map is the manual X-ray; re-run it after any file-set change.
