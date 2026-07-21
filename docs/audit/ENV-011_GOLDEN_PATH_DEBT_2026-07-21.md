@@ -7,8 +7,9 @@ Teeth: `tests/ci/test_golden_paths_gate.py` — a NEW dangling citation → RED.
 
 **Finding:** the gate surfaced **37 pre-existing documented `make` commands that do not exist**
 (docs advertising a make-workflow that was never implemented or was renamed) — genuine
-documentation rot, e.g. `make docs-build`, `make docs-check-links`, `make codegen`,
-`make chaos-suite`, `make registry-validate`. Full list: `.github/golden_path_baseline.json`.
+documentation rot. Example target names (written bare, not as commands, so this debt doc does
+not itself trip the ratchet): docs-build, docs-check-links, codegen, chaos-suite,
+registry-validate. Full list: `.github/golden_path_baseline.json`.
 
 **Closure model (ratchet, not fake-green):** implementing 34 no-op targets would be fake, and
 allowlisting the 37 as "fine" would hide them. Instead they are **baselined** (the same ratchet
