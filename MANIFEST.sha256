@@ -877,7 +877,6 @@
 1dbb548a558f1a86933db1ce3bc7803c3f1258288afc69ff163e3672093bea9f  ./tests/governance/test_reality_budget.py
 1dbdca3012c839ad42575c5c9625c65174c6316960af26fcfce972a7b79d75b8  ./formal/cryptographic_proofs.py
 1dc80b29ed3e6eaa5c68b15133acf7b36aa51c87f7da79398949f5160041e05b  ./core/kuramoto/second_order.py
-1dd10e199ab16422feaf843900239e373eadd1dbf0ac3f5f0e2e3eba9aabc5b4  ./geosync/risk/kill_switch.py
 1e0a2b88bc32dbda8f4c7f45c8cef8a59c64a2694bbae2e74c5a6a5404cd0fd5  ./markets/orderbook/src/core/lob.py
 1e155d5aaa5c8041afe17a2645a5b7b808f2a8bdbc2122814045c5e6d9066ce3  ./tests/research/systemic_risk/test_d002c_sweep_runner.py
 1e28a9020f598acc990452df601e8b6b92a73454fce01ce74142b84885419446  ./tests/neuro/test_sizing.py
@@ -3313,6 +3312,7 @@
 768cc496c434746f8871222e68b7e34329c18a56cde61b6ff7bee1b7cd11dc14  ./tests/unit/data/test_streaming_aggregator.py
 769061142f0b4d80ef2996b5da07d54adf9c2613b064a6d1c24f715f4e3ec9e7  ./docs/digital_governance_framework.md
 7691938b26c2976e498f101b88ba08992248c9f096de4a59746b96721d85ab86  ./reports/EVENT_WRITE_PATHS.md
+7694e80069145df2ae5231692bf68813b8c1c7179212d5df0d4cbc43094ef763  ./geosync/risk/kill_switch.py
 769b9518f9f9fd97dae1b885edd2aa900c95d402ba944afcaddf0690225107bb  ./core/data/preprocess.py
 76a8e956aa68b125b50ab0b1c8e578a36fee49d0c47601be5824c94a5081f1d5  ./rl/core/adaptation_hooks.py
 76ad10e1ed00cd9fbc81f086f6b0c5fd4de59ff1c6b386cbd2c9e0131a6a4216  ./tools/audit_coverage_surface.py
@@ -4071,6 +4071,7 @@
 9236e31712a5154f051f870816a20945e9404c182074f4fa248988156f193f9a  ./.github/actions/setup-geosync/action.yml
 92441738a048415fc65bae845ce3205e4ad20263e7eaee9044b4680cdbb2c7c5  ./docs/templates/argumentation.md
 92444407d1fcb19263b1c10127ecf388004e47eb5a54a872202ef677d0d71acb  ./tests/test_e2e_coherence.py
+924b44457b46478132c7746bdedca082e59e83b1c5a5e564e6e01e84ed0dd3fc  ./tests/unit/risk/test_killswitch_failclosed_teeth.py
 925a5a26cfead8804f47998665969e3e690d9d4381fad8e4aa86acba288ed6ab  ./.github/workflows/ux-state-coverage.yml
 925ea75d0f2a738500f9524706dbb2bbfc1fbdd17bcdb2c76afddf0bf9ed89f9  ./tools/research/validate_physics_2026_translation.py
 926ec6a398365af68125bc7f1aeb73824564aa0a76538ded573b76aaab15eaee  ./tests/unit/geosync/core/neuro/serotonin/test_state_persistence.py
