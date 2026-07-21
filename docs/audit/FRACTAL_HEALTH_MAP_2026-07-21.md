@@ -108,3 +108,20 @@ fire — they are deliberately narrow (first-party modules only; procedures on c
 surfaces only). A wrong-shaped probe left them GREEN, which is correct: they do not
 over-fire on non-violations. Precise teeth, not loose or hollow. The 11-MR consolidation's
 gate work is verified real — not fake-green.
+
+
+## Governance-decision round (2026-07-21) — narrowed, not forced
+- **l2_collector**: ✅ excluded from the whole-tree gate sweep — its own docstring says
+  "cron every ~60s, or systemd watchdog sidecar"; it probes a LIVE collector, not repo state.
+- **dopamine claims-promotion**: NARROWED to a precise owner question. Ran the REAL evaluator
+  (`scripts/evaluate_dopamine_rpe_extension.py`) — genuine PASS (config/schema/properties/
+  backtest/slo/performance all PASS + EVAL_SUMMARY PASS); the cited test
+  `test_td_error_is_linear_in_reward` passes, so the **"tested" wording is truthful** and
+  resolvable by committing the real EVAL evidence. Sole residual: the claim carries
+  `tier: ANCHORED`, and the gate models ANCHORED as requiring *rollback* evidence — but this
+  is an **algebraic** invariant (INV-DA7, ∂δ/∂r=1 to float precision), anchored mathematically,
+  not deployment-anchored. Whether an algebraic claim should carry a tier the gate reads as
+  deployment-grade is a governance/epistemic call — NOT a code defect, and not softened,
+  fabricated, or gate-edited here.
+- **dataset licensing**: unchanged — binance PUBLIC_NO_LICENSE (ToS) / askar UNKNOWN provenance;
+  a legal grant cannot be fabricated. Owner/legal decision.
