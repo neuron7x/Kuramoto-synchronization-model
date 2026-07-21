@@ -26,7 +26,7 @@ class UTCFormatter(logging.Formatter):
 
     def formatTime(
         self, record: logging.LogRecord, datefmt: str | None = None
-    ) -> str:  # noqa: N802
+    ) -> str:
         dt = datetime.fromtimestamp(record.created, tz=timezone.utc)
         if datefmt:
             return dt.strftime(datefmt)

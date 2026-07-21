@@ -29,9 +29,9 @@ import yaml
 # Import calibration_constants from the canonical ``core`` package.
 # Install the project first (``pip install -e .``) so these resolve.
 os.environ.setdefault("GEOSYNC_LIGHT_DATA_IMPORT", "1")
-from core.data.dataset_contracts import contract_by_path  # noqa: E402
-from core.data.fingerprint import record_run_fingerprint  # noqa: E402
-from core.neuro.calibration_constants import (  # noqa: E402
+from core.data.dataset_contracts import contract_by_path
+from core.data.fingerprint import record_run_fingerprint
+from core.neuro.calibration_constants import (
     validate_parameter_invariants,
 )
 

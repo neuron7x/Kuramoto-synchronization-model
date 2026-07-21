@@ -195,7 +195,7 @@ def _inverse_normal_cdf(p: float) -> float:
     if p <= 0.0 or p >= 1.0:
         return float("nan")
     # Use scipy if available at runtime (cleaner path in a library context)
-    from scipy.stats import norm  # noqa: PLC0415
+    from scipy.stats import norm
 
     return float(norm.ppf(p))
 
@@ -239,7 +239,7 @@ def deflated_sharpe(
     if n_observations < 2:
         raise ValueError(f"n_observations must be >= 2, got {n_observations}")
 
-    from scipy.stats import norm  # noqa: PLC0415
+    from scipy.stats import norm
 
     gamma = _euler_mascheroni()
     expected_max_z = (1.0 - gamma) * _inverse_normal_cdf(
@@ -289,7 +289,7 @@ def adf_stationarity(
             verdict="INCONCLUSIVE",
         )
     try:
-        from statsmodels.tsa.stattools import adfuller  # noqa: PLC0415
+        from statsmodels.tsa.stattools import adfuller
 
         result = adfuller(x, maxlag=max_lag, autolag="AIC")
         stat = float(result[0])

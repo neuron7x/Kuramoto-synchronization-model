@@ -87,7 +87,7 @@ def _load_module(rel_path: str) -> ModuleType | None:
     sys.modules[target.stem] = module
     try:
         spec.loader.exec_module(module)
-    except Exception:  # noqa: BLE001 - we want resilience here
+    except Exception:
         return None
     return module
 
@@ -377,7 +377,7 @@ def collect() -> TruthReport:
     ):
         try:
             band, payload = loader()
-        except Exception as exc:  # noqa: BLE001 — keep aggregator resilient
+        except Exception as exc:
             band, payload = "UNKNOWN", {"error": f"{type(exc).__name__}: {exc}"}
         bands[name] = band
         sections[name] = payload

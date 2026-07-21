@@ -146,7 +146,7 @@ def _count_claims(repo_root: Path) -> int:
         import yaml
 
         data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
-    except Exception:  # noqa: BLE001 — best-effort count, never block the audit
+    except Exception:
         return 0
     if isinstance(data, dict):
         for key in ("claims", "entries", "ledger"):

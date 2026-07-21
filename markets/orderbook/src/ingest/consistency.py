@@ -22,7 +22,7 @@ class ConsistencyError(Exception):
     instrument: str
     sequence: int | None
 
-    def __str__(self) -> str:  # noqa: D401 - provide rich error string
+    def __str__(self) -> str:
         return f"{self.instrument} seq={self.sequence}: {self.message}"
 
 

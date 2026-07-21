@@ -29,12 +29,12 @@ def build_parser(subparsers: _SubParsersAction[object]) -> None:
 
 
 @register("fpma-graph")
-def handle_graph(args: object) -> int:  # noqa: ARG001 - required signature
+def handle_graph(args: object) -> int:
     return _invoke_runner("graph")
 
 
 @register("fpma-check")
-def handle_check(args: object) -> int:  # noqa: ARG001 - required signature
+def handle_check(args: object) -> int:
     return _invoke_runner("check")
 
 

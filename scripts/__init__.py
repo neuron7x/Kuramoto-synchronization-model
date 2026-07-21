@@ -40,4 +40,4 @@ def __dir__() -> list[str]:  # pragma: no cover - trivial helper
 
 
 if False:  # pragma: no cover - aid static type checkers without side effects
-    from .cli import main as main  # noqa: F401
+    from .cli import main as main

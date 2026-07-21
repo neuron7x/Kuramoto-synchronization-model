@@ -31,7 +31,7 @@ def _fetch_license_from_pypi(name: str, version: str) -> list[str]:
 
     url = f"https://pypi.org/pypi/{name}/{version}/json"
     try:
-        with urlopen(url, timeout=10) as response:  # noqa: S310 - controlled domain
+        with urlopen(url, timeout=10) as response:
             payload = json.load(response)
     except (HTTPError, URLError, TimeoutError, json.JSONDecodeError):
         return []

@@ -71,7 +71,7 @@ class CoherenceBridgeServicer:
         self._last_signal_ts: dict[str, int] = {}
         self._lock = threading.Lock()
 
-    def StreamSignals(  # noqa: N802
+    def StreamSignals(
         self,
         request: Any,
         context: grpc.ServicerContext,
@@ -115,7 +115,7 @@ class CoherenceBridgeServicer:
 
             time.sleep(interval_s)
 
-    def GetSnapshot(  # noqa: N802
+    def GetSnapshot(
         self,
         request: Any,
         context: grpc.ServicerContext,
@@ -129,7 +129,7 @@ class CoherenceBridgeServicer:
             return None
         return self._dict_to_proto(_sanitize_signal(sig))
 
-    def Health(  # noqa: N802
+    def Health(
         self,
         request: Any,
         context: grpc.ServicerContext,

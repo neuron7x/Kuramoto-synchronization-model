@@ -36,7 +36,7 @@ class BasalGangliaController:
     ) -> Tuple[str, Dict[str, float]]:
         mode_key = mode.upper()
         mode_cfg = self._resolve_mode_config(mode_key)
-        _H = float(  # noqa: F841 - extracted for completeness
+        _H = float(
             state.get("H", state.get("H_est", 0.5))
         )
         M = float(state.get("M", state.get("M_est", 0.8)))

@@ -492,7 +492,7 @@ class ConfigRegistry:
                 validator(profile_name, payload)
             except ConfigValidationError:
                 raise
-            except Exception as exc:  # noqa: BLE001 - propagate wrapped validation errors
+            except Exception as exc:
                 msg = f"Validator {validator!r} rejected payload for profile '{profile_name}'"
                 raise ConfigValidationError(msg) from exc
 
@@ -502,7 +502,7 @@ class ConfigRegistry:
                 policy.ensure(profile_name, record.version, record.payload)
             except ConfigCompatibilityError:
                 raise
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 msg = f"Compatibility policy {policy!r} rejected version {record.version}"
                 raise ConfigCompatibilityError(msg) from exc
 
@@ -512,6 +512,6 @@ class ConfigRegistry:
                 check(profile_name, record.version, record.payload)
             except ConfigPublicationError:
                 raise
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 msg = f"Release check {check!r} failed for version {record.version}"
                 raise ConfigPublicationError(msg) from exc

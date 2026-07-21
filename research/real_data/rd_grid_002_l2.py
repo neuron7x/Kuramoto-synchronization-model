@@ -33,9 +33,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from research.kernels.ofi_unity_live import ofi_unity_kernel  # noqa: E402
-from research.real_data.rd_grid_002 import _spearman, block_bootstrap_ci, load_bars  # noqa: E402
-from research.real_data.rd_grid_002_confirm import empirical_p  # noqa: E402
+from research.kernels.ofi_unity_live import ofi_unity_kernel
+from research.real_data.rd_grid_002 import _spearman, block_bootstrap_ci, load_bars
+from research.real_data.rd_grid_002_confirm import empirical_p
 
 ROOT = Path(__file__).resolve().parents[2]
 DEPTH = ROOT / "data" / "real" / "binance_bookdepth"

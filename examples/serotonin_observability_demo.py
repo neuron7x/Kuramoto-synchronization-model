@@ -25,9 +25,9 @@ import yaml
 serotonin_path = Path(__file__).parent.parent / "src" / "geosync" / "core" / "neuro" / "serotonin"
 sys.path.insert(0, str(serotonin_path))
 
-from serotonin_controller import SerotoninController  # type: ignore  # noqa: E402
+from serotonin_controller import SerotoninController  # type: ignore
 
-from observability import (  # type: ignore  # noqa: E402
+from observability import (  # type: ignore
     SEROTONIN_ALERTS,
     SEROTONIN_SLOS,
     Alert,

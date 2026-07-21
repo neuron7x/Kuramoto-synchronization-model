@@ -4,7 +4,7 @@
 
 __CANONICAL__ = True
 
-from .drift import (  # noqa: F401
+from .drift import (
     DriftDetector,
     DriftMetric,
     DriftTestResult,

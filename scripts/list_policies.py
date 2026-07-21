@@ -75,7 +75,7 @@ class _PolicyVisitor(ast.NodeVisitor):
         self._module = module
         self._definitions = definitions
 
-    def visit_ClassDef(self, node: ast.ClassDef) -> None:  # noqa: D401 - inherited doc
+    def visit_ClassDef(self, node: ast.ClassDef) -> None:
         if node.name.endswith("Policy"):
             bases = tuple(_render_base(base) for base in node.bases)
             doc = ast.get_docstring(node)

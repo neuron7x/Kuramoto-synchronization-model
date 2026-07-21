@@ -125,7 +125,7 @@ class HyperdirectVeto:
             )
         try:
             channel_pairs = tuple(conflict.items())
-        except Exception as exc:  # noqa: BLE001 - fail-closed boundary
+        except Exception as exc:
             raise HyperdirectVetoError("veto denied: conflict mapping could not be read") from exc
 
         validated: dict[str, float] = {}

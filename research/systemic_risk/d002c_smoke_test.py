@@ -238,7 +238,7 @@ def _run_cell(
             ok=True,
             error="",
         )
-    except Exception as exc:  # noqa: BLE001 — smoke is a diagnostic harness
+    except Exception as exc:
         wall = time.monotonic() - t0
         # Compact traceback summary so the capsule remains diff-friendly
         tb = "".join(traceback.format_exception_only(type(exc), exc)).strip()

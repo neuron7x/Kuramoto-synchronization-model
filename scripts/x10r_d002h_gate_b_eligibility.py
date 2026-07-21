@@ -126,7 +126,7 @@ def _evaluate_m1(substrate: RicciFlowSubstrate, *, N: int, lambda_value: float) 
             "evaluate_walltime_seconds": round(time.time() - t0, 3),
             "null_seed": LOCKED_BASE_SEED + NULL_SEED_OFFSET,
         }
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         # Substrate raised something we did not expect. Per the
         # operating law: no silent INELIGIBLE — record the type honestly
         # so downstream auditors can triage. Gate B FAILs on this cell.

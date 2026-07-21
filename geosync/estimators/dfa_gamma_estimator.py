@@ -178,7 +178,7 @@ def _wavelet_check(x: np.ndarray, dfa_H: float, tol: float = 0.15) -> bool:
       Var(d_j) ∝ 2^{j(2H+1)} → H = (slope - 1) / 2
     """
     try:
-        import pywt  # noqa: PLC0415
+        import pywt
     except ImportError:
         return False
 

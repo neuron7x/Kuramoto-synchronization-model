@@ -16,7 +16,7 @@ from .advanced import (  # noqa: F401 - re-exported in __all__
     TimeWeightedExposureTracker,
     VolatilityAdjustedSizer,
 )
-from .core import *  # noqa: F401,F403 - re-export legacy API
+from .core import *  # noqa: F403 - re-export legacy API
 from .core import __all__ as _core_all
 
 __all__ = sorted(

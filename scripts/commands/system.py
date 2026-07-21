@@ -91,7 +91,7 @@ def build_parser(subparsers: _SubParsersAction[ArgumentParser]) -> None:
 
 
 @register("system-launch")
-def handle(args: object) -> int:  # noqa: ARG001 - argparse namespace
+def handle(args: object) -> int:
     namespace: Mapping[str, object] = args if isinstance(args, Mapping) else vars(args)
 
     compose_file = Path(namespace.get("compose_file", Path("docker-compose.yml")))

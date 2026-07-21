@@ -248,7 +248,7 @@ def infer() -> dict[str, object]:
         try:
             count = c.measure()
             status = UNKNOWN if count < 0 else ("DEBT" if count > c.threshold else "OK")
-        except Exception:  # noqa: BLE001 - a measure that crashes is UNKNOWN, not OK
+        except Exception:
             count, status = -1, UNKNOWN
         effective = (
             c.severity

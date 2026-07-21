@@ -58,29 +58,29 @@ class ExperimentDeviationError(RuntimeError):
 class NullExperimentTracker:
     """No-op tracker used when experiment tracking is disabled."""
 
-    def log_configuration(self, cfg: DictConfig, safe_yaml: str | None) -> None:  # noqa: D401
+    def log_configuration(self, cfg: DictConfig, safe_yaml: str | None) -> None:
         return
 
-    def log_data_version(self, data_path: Path) -> None:  # noqa: D401
+    def log_data_version(self, data_path: Path) -> None:
         return
 
-    def log_metrics(self, metrics: Mapping[str, Any]) -> None:  # noqa: D401
+    def log_metrics(self, metrics: Mapping[str, Any]) -> None:
         return
 
     def record_status(
         self, status: str, payload: Mapping[str, Any] | None = None
-    ) -> None:  # noqa: D401
+    ) -> None:
         return
 
-    def log_artifact(self, path: Path, alias: str | None = None) -> None:  # noqa: D401
+    def log_artifact(self, path: Path, alias: str | None = None) -> None:
         return
 
-    def log_metadata(self, metadata: Any) -> None:  # noqa: D401
+    def log_metadata(self, metadata: Any) -> None:
         return
 
     def finalize(
         self, results: Mapping[str, Any] | None, error: BaseException | None
-    ) -> None:  # noqa: D401
+    ) -> None:
         return
 
 

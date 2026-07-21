@@ -26,7 +26,7 @@ _HERE = Path(__file__).resolve().parent
 
 # Load the sibling `baselines` module by file location — no sys.path mutation
 # (the import-architecture ratchet forbids path hacks; this is repo tooling).
-import importlib.util as _ilu  # noqa: E402
+import importlib.util as _ilu
 
 _sp = _ilu.spec_from_file_location("_flagship_baselines", _HERE / "baselines.py")
 assert _sp and _sp.loader

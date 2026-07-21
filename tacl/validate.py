@@ -80,7 +80,7 @@ def run_validation(mode: str, *, scenarios: Mapping[str, EnergyMetrics]) -> int:
         for name, metrics in degradations.items():
             try:
                 validator.validate(metrics)
-            except EnergyValidationError as exc:  # noqa: PERF203 - deliberate control flow
+            except EnergyValidationError as exc:
                 summary[f"{name}_result"] = {
                     "passed": False,
                     "free_energy": round(exc.result.free_energy, 6),

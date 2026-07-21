@@ -32,7 +32,7 @@ def build_parser(subparsers: _SubParsersAction[object]) -> None:
 
 
 @register("dev-up")
-def handle_up(args: object) -> int:  # noqa: ARG001 - required signature
+def handle_up(args: object) -> int:
     _ensure_docker_available()
     LOGGER.info("Starting docker compose services…")
     run_subprocess([*DOCKER_COMPOSE_COMMAND, "up", "-d"])
@@ -41,7 +41,7 @@ def handle_up(args: object) -> int:  # noqa: ARG001 - required signature
 
 
 @register("dev-down")
-def handle_down(args: object) -> int:  # noqa: ARG001 - required signature
+def handle_down(args: object) -> int:
     _ensure_docker_available()
     LOGGER.info("Stopping docker compose services…")
     run_subprocess([*DOCKER_COMPOSE_COMMAND, "down"])

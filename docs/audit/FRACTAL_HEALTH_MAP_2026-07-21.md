@@ -46,7 +46,7 @@ state. Must not be recomputed locally (frozen-calibration discipline).
 | `check_governance_kernel_binding` (`import governance` standalone) | G3 | ⏳ documented — needs binding decision (bootstrap vs install) |
 | `check_dataset_manifests` (askar-* UNKNOWN license) | G4 | ⏳ licensing decision, not a code fix |
 | `check_release_evidence`, `check_artifact_freshness`, dopamine contract/promotion | G5 | ⏳ CI-receipt / frozen evidence — not recomputed locally |
-| debt-ratchet (type_ignore 709>704, noqa 534>510) | — | ⏳ monotone-down ratchet: reduce or explicit owner re-baseline |
+| debt-ratchet | — | ⬇️ 2026-07-21: **noqa reduced 534→338** (197 dead directives removed via `ruff --extend-select RUF100 --fix`, ruff error count unchanged at 20 = proven dead; budget tightened 510→338). **type_ignore 709>704 (+5) remains** — 0 unused (all live), needs 5 real type-fixes, not a suppression cleanup; not forced. |
 
 ## The actual root cause (the function above the functions)
 **Gates exist but do not run.** CI is quota-blocked, `make verify` is changeset-only, and no

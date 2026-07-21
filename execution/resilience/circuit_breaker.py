@@ -513,7 +513,7 @@ class ExchangeResilienceProfile:
     ) -> object:
         try:
             return primary(*args, **kwargs)
-        except Exception as exc:  # noqa: BLE001 - intentionally broad for resilience
+        except Exception as exc:
             with self._lock:
                 self.health.failures += 1
                 self.health.last_error = str(exc)
@@ -522,7 +522,7 @@ class ExchangeResilienceProfile:
                     continue
                 try:
                     return fallback.execute(exchange, operation, *args, **kwargs)
-                except Exception:  # noqa: BLE001 - fallback errors should not mask original
+                except Exception:
                     continue
             raise
 

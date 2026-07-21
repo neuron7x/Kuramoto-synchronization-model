@@ -24,7 +24,7 @@ class NonFiniteJSONError(ValueError):
     """Raised when a JSON payload carries NaN/Infinity/-Infinity."""
 
 
-def _reject_constant(token: str) -> Any:  # noqa: ANN401 - json hook signature
+def _reject_constant(token: str) -> Any:
     """``parse_constant`` hook: any of NaN/Infinity/-Infinity is a hard error."""
     raise NonFiniteJSONError(
         f"non-finite JSON constant {token!r} is not permitted "
@@ -32,7 +32,7 @@ def _reject_constant(token: str) -> Any:  # noqa: ANN401 - json hook signature
     )
 
 
-def loads_finite(text: str) -> Any:  # noqa: ANN401 - passthrough of parsed JSON
+def loads_finite(text: str) -> Any:
     """Parse JSON text, rejecting NaN/Infinity/-Infinity via ``parse_constant``."""
     return json.loads(text, parse_constant=_reject_constant)
 

@@ -279,7 +279,7 @@ def _extract_per_seed_arrays(
         # (which in turn imports from this module via the preflight
         # validator chain). Function-scope mirrors the
         # _canonical_capsule_sha pattern below.
-        from .d002c_sweep_runner import (  # noqa: PLC0415
+        from .d002c_sweep_runner import (
             NullAuditCellPayload,
             NullAuditPayloadInvalid,
         )
@@ -780,7 +780,7 @@ def _canonical_capsule_sha(body: dict[str, Any]) -> str:
     ``d002c_preflight``) so any future import-graph change in
     ``d002c_preflight`` does not break ``d002c_null_audit`` at module
     load time."""
-    from .d002c_preflight import canonical_preflight_json  # noqa: PLC0415
+    from .d002c_preflight import canonical_preflight_json
 
     body_for_sha = {k: v for k, v in body.items() if k != "sha256"}
     canon = canonical_preflight_json(body_for_sha)

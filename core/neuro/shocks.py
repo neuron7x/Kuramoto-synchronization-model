@@ -63,7 +63,7 @@ if nn is not None and torch is not None and Normal is not None and F is not None
 else:
 
     class _ShockPolicy:
-        def __init__(self, feature_dim: int) -> None:  # noqa: D401 - simple guard
+        def __init__(self, feature_dim: int) -> None:
             raise ModuleNotFoundError(
                 "PyTorch is required for ShockScenarioGenerator",
             ) from _IMPORT_ERROR

@@ -198,7 +198,7 @@ class RebusGate:
             attenuated: dict[str, float] = {}
             try:
                 prior_pairs = tuple(prior_weights.items())
-            except Exception as exc:  # noqa: BLE001 - fail-closed boundary
+            except Exception as exc:
                 raise ExplorationContractError(
                     "activation denied: prior_weights mapping could not be read"
                 ) from exc
@@ -467,7 +467,7 @@ class RebusGate:
     ) -> None:
         try:
             applied = callback(payload)
-        except Exception as exc:  # noqa: BLE001 - fail-closed boundary
+        except Exception as exc:
             details: dict[str, object] = {"reason": f"{failure_reason}_exception"}
             if attempted_terminal_event is not None:
                 details["attempted_terminal_event"] = attempted_terminal_event

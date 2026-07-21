@@ -4,7 +4,7 @@
 
 __CANONICAL__ = True
 
-from geosync.core.neuro.serotonin.observability import (  # noqa: F401
+from geosync.core.neuro.serotonin.observability import (
     SEROTONIN_ALERTS,
     SEROTONIN_SLIS,
     SEROTONIN_SLOS,
@@ -16,7 +16,7 @@ from geosync.core.neuro.serotonin.observability import (  # noqa: F401
     create_grafana_dashboard_json,
     create_prometheus_metrics,
 )
-from geosync.core.neuro.serotonin.serotonin_controller import (  # noqa: F401
+from geosync.core.neuro.serotonin.serotonin_controller import (
     ControllerOutput,
     SerotoninConfig,
     SerotoninConfigEnvelope,

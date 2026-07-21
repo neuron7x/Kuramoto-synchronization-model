@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 """Deprecated mirror. Canonical module lives in core.neuro.serotonin.observability."""
 
-from core.neuro.serotonin.observability import (  # noqa: F401
+from core.neuro.serotonin.observability import (
     SEROTONIN_ALERTS,
     SEROTONIN_SLIS,
     SEROTONIN_SLOS,

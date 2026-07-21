@@ -70,7 +70,7 @@ class PerUnitCommission(TransactionCostModel):
 
     def get_commission(
         self, volume: float, price: float
-    ) -> float:  # noqa: D401 - see base docstring
+    ) -> float:
         del price
         volume = float(abs(volume))
         if not math.isfinite(volume) or volume <= 0.0:
@@ -86,7 +86,7 @@ class FixedBpsCommission(TransactionCostModel):
     def __init__(self, bps: float) -> None:
         self.bps = float(max(bps, 0.0))
 
-    def get_commission(self, volume: float, price: float) -> float:  # noqa: D401
+    def get_commission(self, volume: float, price: float) -> float:
         volume = float(abs(volume))
         notional = volume * float(max(price, 0.0))
         if not math.isfinite(notional) or notional <= 0.0:
@@ -102,7 +102,7 @@ class PercentVolumeCommission(TransactionCostModel):
     def __init__(self, percent: float) -> None:
         self.percent = float(max(percent, 0.0))
 
-    def get_commission(self, volume: float, price: float) -> float:  # noqa: D401
+    def get_commission(self, volume: float, price: float) -> float:
         volume = float(abs(volume))
         notional = volume * float(max(price, 0.0))
         if not math.isfinite(notional) or notional <= 0.0:
@@ -118,7 +118,7 @@ class FixedSpread(TransactionCostModel):
     def __init__(self, spread: float) -> None:
         self.spread = float(max(spread, 0.0))
 
-    def get_spread(self, price: float, side: str | None = None) -> float:  # noqa: D401
+    def get_spread(self, price: float, side: str | None = None) -> float:
         del price, side
         return self.spread
 
@@ -131,7 +131,7 @@ class BpsSpread(TransactionCostModel):
     def __init__(self, bps: float) -> None:
         self.bps = float(max(bps, 0.0))
 
-    def get_spread(self, price: float, side: str | None = None) -> float:  # noqa: D401
+    def get_spread(self, price: float, side: str | None = None) -> float:
         price = float(max(price, 0.0))
         if not math.isfinite(price) or price <= 0.0:
             return 0.0
@@ -148,7 +148,7 @@ class FixedSlippage(TransactionCostModel):
 
     def get_slippage(
         self, volume: float, price: float, side: str | None = None
-    ) -> float:  # noqa: D401
+    ) -> float:
         del volume, price, side
         return self.slippage
 
@@ -163,7 +163,7 @@ class VolumeProportionalSlippage(TransactionCostModel):
 
     def get_slippage(
         self, volume: float, price: float, side: str | None = None
-    ) -> float:  # noqa: D401
+    ) -> float:
         del price, side
         volume = float(abs(volume))
         if not math.isfinite(volume) or volume <= 0.0:
@@ -182,7 +182,7 @@ class SquareRootSlippage(TransactionCostModel):
 
     def get_slippage(
         self, volume: float, price: float, side: str | None = None
-    ) -> float:  # noqa: D401
+    ) -> float:
         volume = float(abs(volume))
         price = float(max(price, 0.0))
         if not math.isfinite(volume) or volume <= 0.0 or not math.isfinite(price):
@@ -208,7 +208,7 @@ class BorrowFinancing(TransactionCostModel):
         self.periods_per_year = max(int(periods_per_year), 1)
         self.exponent = float(exponent) if exponent > 0 else 1.0
 
-    def get_financing(self, position: float, price: float) -> float:  # noqa: D401
+    def get_financing(self, position: float, price: float) -> float:
         position = float(position)
         price = float(max(price, 0.0))
         volume = abs(position)
@@ -230,21 +230,21 @@ class CompositeTransactionCostModel(TransactionCostModel):
     slippage_model: TransactionCostModel | None = None
     financing_model: TransactionCostModel | None = None
 
-    def get_commission(self, volume: float, price: float) -> float:  # noqa: D401
+    def get_commission(self, volume: float, price: float) -> float:
         model = self.commission_model
         return model.get_commission(volume, price) if model else 0.0
 
-    def get_spread(self, price: float, side: str | None = None) -> float:  # noqa: D401
+    def get_spread(self, price: float, side: str | None = None) -> float:
         model = self.spread_model
         return model.get_spread(price, side) if model else 0.0
 
     def get_slippage(
         self, volume: float, price: float, side: str | None = None
-    ) -> float:  # noqa: D401
+    ) -> float:
         model = self.slippage_model
         return model.get_slippage(volume, price, side) if model else 0.0
 
-    def get_financing(self, position: float, price: float) -> float:  # noqa: D401
+    def get_financing(self, position: float, price: float) -> float:
         model = self.financing_model
         return model.get_financing(position, price) if model else 0.0
 

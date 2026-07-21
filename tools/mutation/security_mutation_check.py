@@ -136,7 +136,7 @@ EXIT_PATTERN_NOT_FOUND = 3
 EXIT_INVOCATION = 4
 
 
-def _list(argv_unused: object) -> int:  # noqa: ARG001
+def _list(argv_unused: object) -> int:
     print(f"Registered mutants: {len(MUTANTS)}")
     for m in MUTANTS:
         print(f"  {m.mutant_id}  ({m.target_file})")

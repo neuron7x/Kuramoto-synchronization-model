@@ -43,7 +43,7 @@ _PHASE_TO_REGIME: dict[str, str] = {
 def download_tick_data(instrument: str, start: str, end: str) -> pd.DataFrame:
     """Download tick data from Exness via efinance."""
     try:
-        from exfinance import Exness  # type: ignore[import-not-found]  # noqa: PLC0415
+        from exfinance import Exness  # type: ignore[import-not-found]
     except ImportError as exc:
         raise ImportError(
             "efinance not installed. "

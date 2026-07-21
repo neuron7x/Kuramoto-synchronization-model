@@ -67,7 +67,7 @@ LICENSE_PROVENANCE = (
 
 
 def _fetch(url: str, timeout: int = 600) -> bytes:
-    with urllib.request.urlopen(url, timeout=timeout) as r:  # noqa: S310 (fixed https host)
+    with urllib.request.urlopen(url, timeout=timeout) as r:
         return r.read()
 
 

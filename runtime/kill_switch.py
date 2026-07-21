@@ -450,7 +450,7 @@ class KillSwitchManager:
         for callback in self.callbacks:
             try:
                 callback(is_active, reason)
-            except Exception as e:  # noqa: BLE001 - isolate per callback, aggregate below
+            except Exception as e:
                 logger.error("Kill switch callback error: %s", e)
                 errors.append(e)
         if errors:

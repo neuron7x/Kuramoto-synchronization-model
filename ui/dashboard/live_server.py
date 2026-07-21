@@ -618,10 +618,10 @@ def _snapshot() -> dict[str, Any]:
 class _Handler(BaseHTTPRequestHandler):
     server_version = "GeoSyncDashboard/1.0"
 
-    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+    def log_message(self, format: str, *args: Any) -> None:
         _LOG.info("%s — " + format, self.address_string(), *args)
 
-    def do_GET(self) -> None:  # noqa: N802
+    def do_GET(self) -> None:
         if self.path.startswith("/api/state"):
             self._send_json(_snapshot())
             return

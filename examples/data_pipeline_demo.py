@@ -35,14 +35,14 @@ sys.path.insert(0, str(project_root))
 
 # Import data generation utilities
 # Import validation utilities
-from core.data.validation import validate_ohlcv  # noqa: E402
+from core.data.validation import validate_ohlcv
 
 # Import analysis engine
 from core.indicators.kuramoto_ricci_composite import (
     GeoSyncCompositeEngine,
-)  # noqa: E402
-from core.utils.determinism import DEFAULT_SEED  # noqa: E402
-from scripts.generate_sample_ohlcv import generate_multi_asset_data  # noqa: E402
+)
+from core.utils.determinism import DEFAULT_SEED
+from scripts.generate_sample_ohlcv import generate_multi_asset_data
 
 # Configure logging
 logging.basicConfig(
