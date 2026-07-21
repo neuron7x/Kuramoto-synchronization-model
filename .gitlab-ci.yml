@@ -68,6 +68,19 @@ test-fast-unit:
     - python -m pytest tests/unit/utils --timeout=60 --maxfail=20 -q
   allow_failure: true
 
+# Claim-falsifier node resolution (full deps: collecting the physics witness nodes
+# imports numpy/core, so this cannot live in the slim integrity image). Fail-closed
+# + BLOCKING: a claim whose falsifier.test_id does not resolve to a collectible pytest
+# node is a falsifier that cannot fire — previously unenforced on any running platform
+# (the claim gates lived only in suspended GitHub Actions).
+claim-falsifier-nodes:
+  stage: test
+  timeout: 15m
+  before_script: *install_deps
+  script:
+    - python scripts/ci/check_falsifier_nodes.py
+  allow_failure: false
+
 # Release/supply-chain integrity gates. These are fast, deterministic, and touch
 # NO source (no mutation/ratchet probes) — safe to enforce. They previously ran
 # only under .github/workflows/ and stopped after the platform move, letting the
