@@ -897,13 +897,18 @@
    "class": "CONTROL-GAP",
    "workstream": "TST",
    "owner": "QA / Platform Engineer",
-   "source_evidence": "artifacts/tests/fault_injection.json.",
+   "source_evidence": "tests/reliability/test_fault_injection_suite.py; docs/audit/LEDGER_DEPENDENCY_CYCLE_2026-07-21.md",
    "due_gate": "G2",
-   "status": "open",
+   "status": "closed",
    "waiver": null,
    "expiry": null,
-   "residual_risk": "unassessed",
-   "dependencies": "ARC-016, SEC-010"
+   "residual_risk": "closed-safety-cluster",
+   "dependencies": "ARC-016, SEC-010",
+   "reviewer_signoff": {
+    "reviewer": "independent-agent",
+    "verdict": "PASS",
+    "date": "2026-07-21"
+   }
   },
   {
    "id": "TST-016",
@@ -1206,13 +1211,18 @@
    "class": "VALIDATION-DEBT",
    "workstream": "ARC",
    "owner": "Execution Engineer",
-   "source_evidence": "formal/oms_state_machine.*; property and mutation receipts.",
+   "source_evidence": "execution/oms.py; tests/unit/execution/test_oms_concurrent_idempotency_teeth.py; tests/physics_contracts/test_oms_idempotency_causal_witnesses.py; docs/audit/LEDGER_DEPENDENCY_CYCLE_2026-07-21.md",
    "due_gate": "G3",
-   "status": "open",
+   "status": "closed",
    "waiver": null,
    "expiry": null,
-   "residual_risk": "unassessed",
-   "dependencies": "ARC-001, TST-012, TST-015"
+   "residual_risk": "closed-safety-cluster",
+   "dependencies": "ARC-001, TST-012, TST-015",
+   "reviewer_signoff": {
+    "reviewer": "independent-agent",
+    "verdict": "PASS",
+    "date": "2026-07-21"
+   }
   },
   {
    "id": "ARC-017",
@@ -2405,13 +2415,18 @@
    "class": "KNOWN-GAP",
    "workstream": "OPS",
    "owner": "SRE / Execution Engineer",
-   "source_evidence": "artifacts/operations/recovery_drill.json.",
+   "source_evidence": "geosync/risk/kill_switch.py; tests/unit/risk/test_killswitch_failclosed_teeth.py; tests/reliability/test_fault_injection_suite.py; docs/audit/LEDGER_DEPENDENCY_CYCLE_2026-07-21.md",
    "due_gate": "G4",
-   "status": "open",
+   "status": "closed",
    "waiver": null,
    "expiry": null,
-   "residual_risk": "unassessed",
-   "dependencies": "ARC-016, TST-015"
+   "residual_risk": "closed-safety-cluster",
+   "dependencies": "ARC-016, TST-015",
+   "reviewer_signoff": {
+    "reviewer": "independent-agent",
+    "verdict": "PASS",
+    "date": "2026-07-21"
+   }
   },
   {
    "id": "OPS-004",

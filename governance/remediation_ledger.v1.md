@@ -1,6 +1,6 @@
 # Remediation Ledger (generated)
 
-SSOT. Items 142, closed 43. Follow-ups 8. Escalations 1.
+SSOT. Items 142, closed 46. Follow-ups 8. Escalations 1.
 
 ## Gate G1 — 15/22 closed
 | ID | Sev | Stream | Status |
