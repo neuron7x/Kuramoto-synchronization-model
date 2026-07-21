@@ -6158,6 +6158,7 @@ dbba6c5f3c677610fdf64d5815c9b9b09a40c597dac90bcaf451446bd0563e6b  ./.claude/comm
 dbc2f17dc681c131584bae3fecad591395a82a5ce59fb72d41e61e54c61f5e7c  ./experiments/dro_ara_calibration/results/multi_asset/xauusd_grid.csv
 dbc4d7aed060372a039021be87de39899c23b57b043bb7913ce12af676252476  ./docs/thermodynamics/INDEX.md
 dbc68f39cd2f44311a0ce6ea40fd5bd8237b03edaed98e3059512fef6e4a64a8  ./admin/__init__.py
+dbd4488bc0718c5240655cf574806649cb3ad5761be616d1e5843a1000d3d617  ./.github/gate_run_baseline.json
 dbdb18266cd4c4211b80df55fe191984bc2b35479d5930edcdf4d7d75a037e96  ./tests/research/ctc_falsify/test_ctc_falsify_l2v2.py
 dbebaf4c7a76f3adc16f7cb3553a8bd837de674f03424810735f86b2d7f30247  ./scripts/ci/emit_pyo3_env.py
 dbee75765efed558fdeb08d945955021c1729cfd613fd37c3ae55d640b1d9034  ./infra/terraform/eks/providers.tf
