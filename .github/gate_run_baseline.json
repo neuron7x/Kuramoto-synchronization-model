@@ -3,7 +3,6 @@
   "known_red": [
     "scripts/check_dopamine_contract.py",
     "scripts/check_l2_collector_health.py",
-    "scripts/ci/check_artifact_freshness.py",
     "scripts/ci/check_dataset_manifests.py",
     "scripts/ci/check_dopamine_claim_promotion.py",
     "scripts/ci/check_release_evidence.py"

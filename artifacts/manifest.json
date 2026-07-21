@@ -50,7 +50,7 @@
         ".claude/physics/INVARIANTS.yaml"
       ],
       "exclusion_reason": "Produced by a VERDICT GATE (check_physics_law_witness_index.py), not a pure generator: --write is coupled to mutable on-disk state and can exit non-zero mid-pipeline. Byte-freshness is enforced by its own dedicated gate step in phd_evidence.sh, not by re-running the gate as a generator here.",
-      "artifact_sha256": "204c93d94f1eb786fe9941a9441ccd61d9913d718a7039f1f0ad8fde65f4622e"
+      "artifact_sha256": "8b0c4c929989696b462137fb67baa1f4736036cce60f7d85f2b47909f050fe1d"
     },
     {
       "artifact": "artifacts/physics_v2/inference_readiness.json",
@@ -81,6 +81,17 @@
       ],
       "exclusion_reason": "",
       "artifact_sha256": "5c635f3dd12b1502ebd8bb3ad1689a0bd46b354316cb46b136ca6843fd53a6d0"
+    },
+    {
+      "artifact": "artifacts/physics_v2/REL-004_readiness_receipt.json",
+      "determinism_class": "generated-but-excluded",
+      "generator_command": "",
+      "sources": [
+        "scripts/ci/check_physics_law_witness_index.py",
+        ".claude/physics/INVARIANTS.yaml"
+      ],
+      "exclusion_reason": "Timestamped readiness RECEIPT emitted by a VERDICT GATE (check_physics_law_witness_index.py --write) \u2014 carries a mutable generated_utc field, so it is not bit-reproducible on re-run. Same rationale as physics_v2/law_witness_index.json and inference_readiness.json; freshness of the underlying index is enforced by that gate's own step, not by re-running it here.",
+      "artifact_sha256": "961e8fed59539cac240536553bbe1528435e7f237a3c01ded78a30e11bf31693"
     }
   ]
 }
