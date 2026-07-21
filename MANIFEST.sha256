@@ -1806,6 +1806,7 @@
 3facda93fe4bfb0ec914b9b1f54d41a53b85f1e9f7524a72589a0ab8dd46e7ca  ./tests/performance/budget_loader.py
 3fb64aa757edb19741001ff0a29e06ea23c772bd1f09adf5cd7d6e9c6b1daee9  ./tests/unit/indicators/test_value_inference_pipeline.py
 3fc309c869a6594b59ac7dc75a022a1129d54c7b860bacde926ac6c38ee345b1  ./docs/cognitive_dynamics/NEXT_ITERATION_PLAN.md
+3fc9f67430e65e4df4fd426ea000671e02c35e81403c8e4245d0e4ccc2756da7  ./.github/claim_boundary_allow.json
 3fcb4333205e47fa78100e85e9488fa298817654e75fa24bdd60bfcf7f264efa  ./tests/unit/modulation/test_regime_hot_swap.py
 3fd96e501f95890c78c64dd0f9eb53b8b596b7537668aeac973c087af0e36d40  ./tests/unit/physics/test_T5_coulomb.py
 3fe279e005b94b5a58ca8e36d9b6883f525c4429719f84db469c5ce0e51ac91d  ./.claude/commit_acceptors/scripts-packaging-smoke.yaml
@@ -2270,7 +2271,6 @@
 4fbc6a40430491a4992d48419bfb5dff30f786ae113b9bcab9a1c7af84a31f67  ./core/utils/dataframe_io.py
 4fd15280cc8672f7c30a7136e46ca7dfabe26bbf914d0b3a3a3b30210f52ea16  ./.claude/commit_acceptors/production-readiness-stack.yaml
 4fe897e555cded786ff43aabe95a60bcab5b6eaaeec064c2a0ef57e09a5454e2  ./tests/formal/test_aar_pro_tla_spec.py
-4fed50356bdcf9a30e6779c4cf74acbda28d7fb3d2fa88c3b2bbea5db68ad5e4  ./.github/claim_boundary_allow.json
 4ff959155ce990a148fae605608b50fa175bcd842ad6b3596f0b8fedf5cba48e  ./cortex_service/app/services/signal_service.py
 5007c63d8da86902ff98b147485928ced602daf7d331b61778626b8a51267071  ./ui/dashboard/src/i18n/locales/fr-FR.json
 5011af42dc854915deaac2f36a65f14939b1ba077a991f69e1abc9f2677f84ec  ./rust/geosync-accel/pyproject.toml
@@ -2742,6 +2742,7 @@
 61e351bf1a0e11a9185857d59910b17f2c0da7d07fe09c5292c722ac838b34f8  ./core/indicators/physics.py
 61ed4cbb58c147afa131c3ba0fa1ac7f420fabc5214d6e352d3b3429029fe57f  ./configs/na_ach.yaml
 61f58a04ba9a9be63ed08baa1c81b95a9451a4ae2f1840c4d3d8b262c4096f28  ./ui/dashboard/screenshots/geosync-dashboard-neuron7xLab-palette.png
+6215dd5572988b5c415c11e4617c828681b470318bf74e492846746ddc19b829  ./docs/audit/MAIN_CI_HEALTH_2026-07-21.md
 623057b0b47bebb19899bdea4bf204c5968eda849780e8bd4ad0b4255864d770  ./tests/tools/test_descriptor_promotion_firewall.py
 62375d339c34f9b79ecfd5633c8e6409fc8a985489ec9132a7f0022dda6b85f2  ./tests/unit/test_agents.py
 623c5fac1062a836d09d6f05661548d2c4125bed99125c9c1da9682498d0ad43  ./tests/test_nlca_core.py
