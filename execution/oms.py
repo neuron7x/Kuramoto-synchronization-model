@@ -137,6 +137,13 @@ class OrderManagementSystem:
         # ._state_lock: RiskManager guards its own state and never calls back into
         # the OMS, so holding this lock across a self.risk.* call cannot deadlock.
         self._lock = threading.RLock()
+        # DEFECT-1 fix: correlation_ids whose submit has passed the idempotency
+        # gate but not yet reached the enqueue mutation (the pre-trade checks run
+        # with the lock RELEASED). A concurrent same-cid submit must block on this
+        # in-flight marker — otherwise both pass the _pending/_processed check and
+        # double-enqueue. Guarded + signalled by _cond (wraps the same RLock).
+        self._in_flight: set[str] = set()
+        self._cond = threading.Condition(self._lock)
         self._compliance = compliance_monitor
         self._risk_compliance = risk_compliance
         self._circuit_breaker = circuit_breaker
@@ -408,7 +415,12 @@ class OrderManagementSystem:
         # under the lock (they call out through a ThreadPoolExecutor and could
         # block for the full pre_trade_timeout), so the lock is released before
         # them and re-taken for the enqueue mutation below.
-        with self._lock:
+        with self._cond:
+            # Block while a concurrent submit of THIS correlation_id is in the
+            # unlocked pre-trade window, then re-evaluate: by the time we wake it
+            # will be in _pending/_processed and we return it idempotently.
+            while correlation_id in self._in_flight:
+                self._cond.wait()
             existing_fp = self._fingerprints.get(correlation_id)
             if existing_fp is not None and existing_fp != fingerprint:
                 raise ValueError("Correlation ID reused with a different order payload")
@@ -423,6 +435,8 @@ class OrderManagementSystem:
                     self._fingerprints[correlation_id] = fingerprint
                 return self._pending[correlation_id]
             self._fingerprints[correlation_id] = fingerprint
+            # Claim the cid before releasing the lock for the slow pre-trade checks.
+            self._in_flight.add(correlation_id)
 
         try:
             if self._compliance is not None:
@@ -625,8 +639,10 @@ class OrderManagementSystem:
                 self._emit_risk_audit(order, correlation_id, str(exc), {"timeout": True})
                 raise ComplianceViolation("Risk validation timed out") from exc
         except Exception:
-            with self._lock:
+            with self._cond:
                 self._fingerprints.pop(correlation_id, None)
+                self._in_flight.discard(correlation_id)
+                self._cond.notify_all()
                 # A pre-trade check may time out AFTER validate_order reserved (the
                 # timeout races the underlying call); release defensively so a
                 # rejected submission never leaves a hold behind. Idempotent when
@@ -636,10 +652,12 @@ class OrderManagementSystem:
                 self._release_risk_reservation(correlation_id)
             raise
 
-        with self._lock:
+        with self._cond:
             queued_order = QueuedOrder(correlation_id, order)
             self._queue.append(queued_order)
             self._pending[correlation_id] = order
+            self._in_flight.discard(correlation_id)
+            self._cond.notify_all()
             self._persist_state()
         self._record_ledger_event(
             "order_queued",
