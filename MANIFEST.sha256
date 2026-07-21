@@ -937,7 +937,6 @@
 1fbc82fc85b15bc016c67c3475f86702dc817258ef1281002325baff28b42372  ./tests/archive/test_old_repo_salvage_ledger.py
 1fe5070c6c996db8996c14cd50b8cde2973c46a4b8438fa73fb89f0e1aee688d  ./configs/production_readiness.json
 1fe894dc082a2c920222661f2faed7e1eaa060edf83d9b7cd025c07cab86b364  ./tests/ci/test_artifact_freshness_gate.py
-1ff972df85fe6ddb304575b3d13b0e1d4debdbd80d05c8e909e83acc37a91594  ./docs/audit/ENV-011_GOLDEN_PATH_DEBT_2026-07-21.md
 2009258df0f7879262efbe625fb4bb13d60532a3f81152b80f28ad4306d88144  ./analytics/fpma/src/ports/ports.py
 200d98852b02950624889a2b2dc9aeaedf7213f35efbf24f230618fffa2a820e  ./tests/test_l2_walk_forward_summary.py
 2010e43d3deb48358cc4726acac6d21554d019401bc4be54d427a6fa42a98ce9  ./data/lineage/raw.sample-stocks-daily-v1.json
@@ -1786,6 +1785,7 @@
 3e417c3c007e86780d3b663a74981a55a513d9e116860edae00a90c0f8f9c3ff  ./tests/property/time/test_causal_prefix_invariance.py
 3e488ad8f69d1e7989cf3ce01d98a0abd756aa0682d96eba31c3987f68741b14  ./deploy/helm/geosync/charts/admin/templates/serviceaccount.yaml
 3e4e958d9d918c7bcc1dd9553c935305f2d63da70a832536dea34d12d53b8551  ./scripts/ci/check_rtm_traceability.py
+3e56ea05e54d539f3824770e960bd04aca164329bec720ce595c334ddecabd83  ./docs/audit/ENV-011_GOLDEN_PATH_DEBT_2026-07-21.md
 3e57317b5eacd632a983205b7a241ebc5dadace90f1dcbc9484458e984750ff7  ./src/data/streaming_aggregator.py
 3e615e56756f9083fcc914c01e2bea8d2e10b13df3ff3fdf0ee2a81c5692950c  ./tools/compliance/generate_license_report.py
 3e654735ecb8a8d01b94edffcb33c5a4cd7830011cadbbff67d1b24cf6ebcc74  ./src/system/integration.py
