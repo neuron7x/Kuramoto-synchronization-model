@@ -5314,7 +5314,6 @@ bd071f0174bcb4d38933410835947e58a417c909d4268854ec14f47a8280127e  ./data/manifes
 bd0f5628b9a54e5aa382d406dfd11688d8f65074f65b888b0561cf52ebeb9e0b  ./tests/unit/backtest/test_execution_simulation.py
 bd10c11918161baa63b5e9335f8422c4a37e479f24a07225d3125ecd47cefe57  ./research/systemic_risk/d002c_verdict.py
 bd22037f5184cf581e8fcf816b0da479d58ab05898af03a7caa1738f0ec8bf91  ./core/utils/debug.py
-bd23609a621195dc329c191f6cd2639a348972897f69c86c9f86502f9d2f56f1  ./docs/audit/FRACTAL_HEALTH_MAP_2026-07-21.md
 bd24a6fa7320536bd80d7ca0b9b261b498705526a29d9ec5a296031d1aac0706  ./tests/unit/execution/test_risk_advanced_state_edges.py
 bd2c2683e4f5c33d4cba6dbf7b9e9dbc81431bc901a7ccbab7ad8c3d0f381703  ./application/api/errors.py
 bd2d6e2d7a901993c23e905f72f6fb7bedf03976a160954ddc01966aceea232a  ./tools/rvg_verify_artifacts.py
@@ -6723,6 +6722,7 @@ eddcaaa5e9fabefbc8590c2469d3cbc962864f8b8c21c8ec6fc8bafb24acdbab  ./modules/orde
 edf0d8d9fca3fb193f376a82634b50d22915c777836cbec07f7c439b92b7b1b9  ./tests/regression/test_risk_monitoring_regression.py
 edf61719d7b778439eeb25eaa0e3037ad801ada40946931c02da67213d77e3e8  ./tests/unit/mfn/test_mfn_manifest_completeness.py
 ee03a4fb009a5aa5504a261500c77a6afefdde861c26cddfdb929f2741e475ea  ./docs/adr/0013-failure-mode-drills-and-fallbacks.md
+ee0b7c9f13f0254b94a4a61bf2627cababa1766e5237a635042b5b89f59aa18e  ./docs/audit/FRACTAL_HEALTH_MAP_2026-07-21.md
 ee0fce850ce43267072d7b8cd3702444bce4f472606a270844bf387543c08b65  ./geosync/estimators/ricci_calibrator.py
 ee1082024deb2ab064781ecb352a9716552f0465e161fc96a23394c6f4c3f4a7  ./ui/dashboard/src/i18n/locales/it-IT.json
 ee10e8512bce328d04b2e4bff660029ac11e55fdb03d0512fbff8c79ad53b290  ./.github/ISSUE_TEMPLATE/feature_request.yml
