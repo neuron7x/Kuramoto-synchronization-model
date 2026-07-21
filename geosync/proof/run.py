@@ -4,9 +4,12 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
+import hashlib
 import json
 import os
+import subprocess
 import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -57,8 +60,47 @@ def _utc_timestamp() -> str:
     return datetime.fromtimestamp(epoch, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+DIGEST_KEY = "content_digest"
+
+
 def _code_version() -> str:
-    return os.environ.get("GEOSYNC_PROOF_CODE_VERSION", "unknown")
+    """Bind the verdict to the exact verifying code.
+
+    Precedence: explicit env override (reproducible pin) -> best-effort git commit ->
+    ``unknown``. An auditor-grade verdict must name the code that produced it; ``unknown``
+    is the honest last resort, never a silent blank.
+    """
+    override = os.environ.get("GEOSYNC_PROOF_CODE_VERSION")
+    if override:
+        return override
+    try:
+        out = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=ROOT, capture_output=True, text=True, timeout=5, check=False,
+        )
+        if out.returncode == 0 and out.stdout.strip():
+            return f"git:{out.stdout.strip()}"
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return "unknown"
+
+
+def _sha256_file(path: Path) -> str:
+    return "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _canonical(payload: object) -> bytes:
+    return json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def _content_digest(verdict: dict[str, object]) -> str:
+    """Tamper-evident self-hash over every field EXCEPT the digest itself.
+
+    An auditor recomputes this over the received verdict (minus content_digest) and compares —
+    a single flipped byte anywhere in the verdict changes it. See ``--verify``.
+    """
+    body = {k: v for k, v in verdict.items() if k != DIGEST_KEY}
+    return "sha256:" + hashlib.sha256(_canonical(body)).hexdigest()
 
 
 def load_market_data(path: Path = FIXTURE) -> list[MarketBar]:
@@ -131,9 +173,10 @@ def build_verdict(dataset: Path = FIXTURE) -> dict[str, object]:
         verdict = "ACCEPT"
     else:
         verdict = "REJECT"
-    return {
+    payload: dict[str, object] = {
         "mechanism": MECHANISM,
         "input_dataset": _relpath(dataset),
+        "dataset_sha256": _sha256_file(dataset),
         "hypothesis": hypothesis.text,
         "metric": "holdout_hit_rate",
         "threshold": f">= {THRESHOLD:.2f}",
@@ -154,6 +197,32 @@ def build_verdict(dataset: Path = FIXTURE) -> dict[str, object]:
         "timestamp_utc": _utc_timestamp(),
         "code_version": _code_version(),
     }
+    # tamper-evident self-hash MUST be added last (covers every field above)
+    payload[DIGEST_KEY] = _content_digest(payload)
+    return payload
+
+
+def verify_verdict(path: Path) -> tuple[bool, list[str]]:
+    """Independent auditor check: recompute the digest + dataset hash on a received verdict.
+
+    Trusts nothing but the bytes on disk — proves the verdict was not edited after it was
+    produced, and that the named dataset still hashes to what the verdict claims.
+    """
+    problems: list[str] = []
+    verdict = json.loads(path.read_text(encoding="utf-8"))
+    claimed = verdict.get(DIGEST_KEY)
+    recomputed = _content_digest(verdict)
+    if claimed != recomputed:
+        problems.append(f"content_digest mismatch: claimed {claimed!r} != recomputed {recomputed!r}")
+    ds_rel = str(verdict.get("input_dataset", ""))
+    ds_path = ROOT / ds_rel
+    if ds_path.exists():
+        actual = _sha256_file(ds_path)
+        if actual != verdict.get("dataset_sha256"):
+            problems.append(f"dataset_sha256 mismatch for {ds_rel}: {actual} != {verdict.get('dataset_sha256')}")
+    else:
+        problems.append(f"dataset not found for re-hash: {ds_rel}")
+    return (not problems), problems
 
 
 def write_verdict(verdict: dict[str, object], path: Path = ARTIFACT) -> None:
@@ -163,7 +232,28 @@ def write_verdict(verdict: dict[str, object], path: Path = ARTIFACT) -> None:
         fh.write("\n")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="python -m geosync.proof.run",
+        description="Five-minute GeoSync proof pipeline (D->H->T->F->V). Emits a "
+                    "provenance-bound, tamper-evident verdict an external auditor can "
+                    "re-verify without trusting the author.",
+    )
+    parser.add_argument("--verify", metavar="VERDICT_JSON", type=Path,
+                        help="auditor mode: recompute the digest + dataset hash of an existing "
+                             "verdict and report OK/TAMPERED instead of running the proof.")
+    args = parser.parse_args(argv)
+
+    if args.verify is not None:
+        ok, problems = verify_verdict(args.verify)
+        if ok:
+            sys.stdout.write(f"GEOSYNC_PROOF_VERIFY ok verdict={_relpath(args.verify)}\n")
+            return 0
+        sys.stderr.write(f"GEOSYNC_PROOF_VERIFY TAMPERED verdict={_relpath(args.verify)}\n")
+        for p in problems:
+            sys.stderr.write(f"    {p}\n")
+        return 1
+
     verdict = build_verdict()
     write_verdict(verdict)
     result = verdict["result"]
