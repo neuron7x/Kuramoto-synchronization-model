@@ -217,6 +217,10 @@ gates-all:
 	@echo "🌀 Whole-tree gate meta-ratchet (every check_* gate vs full tree)..."
 	python scripts/ci/run_all_gates.py
 
+.PHONY: install-hooks
+install-hooks:
+	@git config core.hooksPath .githooks && echo "✅ git hooks enabled (.githooks) — pre-push runs the gate meta-ratchet"
+
 .PHONY: clean
 clean:
 	@echo "🧹 Cleaning cache and build artifacts..."
