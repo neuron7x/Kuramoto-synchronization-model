@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
-from typing import Awaitable, Callable, Dict, MutableMapping, Optional
+from typing import Any, Awaitable, Callable, Dict, MutableMapping, Optional
 
 from .idempotency import (
     EventIdempotencyStore,
@@ -441,7 +441,7 @@ class NATSEventBus(BaseEventBus):
             )
 
 
-def _envelope_from_kafka_message(message) -> EventEnvelope:  # type: ignore[no-untyped-def]
+def _envelope_from_kafka_message(message: Any) -> EventEnvelope:
     headers = {key: value.decode("utf-8") for key, value in message.headers}
     occurred_at = (
         datetime.fromisoformat(headers.get("occurred_at"))
@@ -460,7 +460,7 @@ def _envelope_from_kafka_message(message) -> EventEnvelope:  # type: ignore[no-u
     )
 
 
-def _envelope_from_nats_message(message) -> EventEnvelope:  # type: ignore[no-untyped-def]
+def _envelope_from_nats_message(message: Any) -> EventEnvelope:
     headers = dict(message.headers or {})
     occurred_at_raw = headers.get("occurred_at")
     occurred_at = (

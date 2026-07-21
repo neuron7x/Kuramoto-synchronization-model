@@ -48,7 +48,7 @@ state. Must not be recomputed locally (frozen-calibration discipline).
 | `check_artifact_freshness` | G5 | ✅ 2026-07-21 (P6) — classified REL-004 receipt as `generated-but-excluded` (timestamped verdict-gate output, same as law_witness_index); regenerated artifacts/manifest.json bookkeeping (no deterministic/frozen artifact recomputed) |
 | `check_release_evidence` (coverage/mutation/sbom/wheel receipts) | G5 | ⏳ produced by CI release lanes — release-context/env, not faked |
 | dopamine contract / claim_promotion (BLOCKED/DENIED) | G5/gov | ⏳ governance-state: gate correctly denies an un-promoted claim; flipping would improperly promote — owner decision |
-| debt-ratchet | — | ⬇️ 2026-07-21: **noqa reduced 534→338** (197 dead directives removed via `ruff --extend-select RUF100 --fix`, ruff error count unchanged at 20 = proven dead; budget tightened 510→338). **type_ignore 709>704 (+5) remains** — 0 unused (all live), needs 5 real type-fixes, not a suppression cleanup; not forced. |
+| debt-ratchet | — | ⬇️ 2026-07-21: **noqa reduced 534→338** (197 dead directives removed via `ruff --extend-select RUF100 --fix`, ruff error count unchanged at 20 = proven dead; budget tightened 510→338). **type_ignore 709→703 (P1, 2026-07-21)**: 6 real mypy-verified fixes — `message: Any` on 2 event_bus broker handlers, `func: Any` on 2 no-op njit-fallback decorators (kuramoto/ricci), `cast()` on 2 cli return-narrowings. All runtime no-ops (annotations/casts); mypy 'Success' each. **Debt gate GREEN** (both classes under budget; budgets tightened noqa 510→338, type_ignore 704→703). |
 
 ## The actual root cause (the function above the functions)
 **Gates exist but do not run.** CI is quota-blocked, `make verify` is changeset-only, and no
