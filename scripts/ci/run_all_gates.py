@@ -39,6 +39,13 @@ _INVERTED = {
     "scripts/ci/check_audit_report_paths.py",  # OK -> return 1; FIRED -> return 0
 }
 
+# Runtime watchdogs (cron / systemd sidecars) that probe a LIVE service, not repo
+# state. They report UNREACHABLE when no collector is running — an environment
+# condition, not a tree defect — so they do not belong in a whole-tree gate sweep.
+_EXCLUDE = {
+    "scripts/check_l2_collector_health.py",  # docstring: "cron every ~60s, or systemd watchdog sidecar"
+}
+
 # Substrings that mark an "I need arguments / a changeset" exit, not a tree defect.
 _NEEDS_ARGS = (
     "usage:",
@@ -54,9 +61,10 @@ _NEEDS_ARGS = (
 
 def _gates() -> list[str]:
     found = sorted(
-        p.relative_to(ROOT).as_posix()
+        rel
         for p in list((ROOT / "scripts" / "ci").glob("check_*.py"))
         + list((ROOT / "scripts").glob("check_*.py"))
+        if (rel := p.relative_to(ROOT).as_posix()) not in _EXCLUDE
     )
     return found
 
