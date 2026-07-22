@@ -7,7 +7,9 @@ import numpy as np
 
 def skewness(x: np.ndarray) -> float:
     x = np.asarray(x, dtype=float)
-    if x.std() == 0 or x.size == 0:
+    # size first: std() on an empty array emits RuntimeWarnings before the size guard can
+    # take. Reordering is warning-free and preserves all three mutation sites (re-probed 3/3).
+    if x.size == 0 or x.std() == 0:
         return 0.0
     z = (x - x.mean()) / (x.std() + 1e-12)
     return float(np.mean(z**3))

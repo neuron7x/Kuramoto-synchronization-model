@@ -1311,10 +1311,14 @@ def main(argv: list[str] | None = None) -> int:
             # headroom. So the working BASELINE FILE is itself ratcheted against the committed
             # one -- the frozen record may improve, never worsen.
             historical = compare(report, historical_baseline)
+            # Same exemptions as the report comparison below. Omitting ENROLMENT ADDED here
+            # made every enrolment MR unmergeable -- i.e. the gate blocked the exact
+            # improvement its own weakest axis demands. Caught on the first real paydown.
+            baseline_exempt = ("POPULATION INFLATION", "UNFROZEN PROBE", "ENROLMENT ADDED")
             problems += [
                 f"baseline vs {args.against_ref}: {p}"
                 for p in compare(working, historical_baseline)
-                if not p.startswith(("POPULATION INFLATION", "UNFROZEN PROBE"))
+                if not p.startswith(baseline_exempt)
             ]
         # Everything is enforced against history EXCEPT the two classes that can only mark
         # genuine progress: POPULATION INFLATION (a denominator that grew, re-frozen on
