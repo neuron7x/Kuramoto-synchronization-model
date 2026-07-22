@@ -8,6 +8,7 @@
     "core/config/hydra_profiles.py",
     "core/config/postgres.py",
     "core/cross_asset_kuramoto/invariants.py",
+    "core/data/feature_catalog.py",
     "core/data/leakage.py",
     "core/indicators/gauss_bonnet.py",
     "core/kuramoto/second_order.py",
@@ -25,6 +26,7 @@
     "execution/arbitrage/liquidity.py",
     "execution/workflows.py",
     "geosync/risk/risk_core.py",
+    "runtime/filters/vlpo_core_filter/data/sensory_calibrator.py",
     "runtime/inference_promotion_brake.py",
     "runtime/riee/sdk.py",
     "scripts/ci/check_mutation_kill_ratchet.py"
@@ -82,7 +84,7 @@
   },
   "axes_unmeasured": [],
   "weakest_axis": "completeness",
-  "weakest_score": 0.039246,
+  "weakest_score": 0.042386,
   "axes": {
     "elegance": {
       "state": "MEASURED",
@@ -152,9 +154,9 @@
       "state": "MEASURED",
       "probes": 4,
       "measured": 4,
-      "score": 0.039246,
+      "score": 0.042386,
       "binding_probe": "mutation_calibration",
-      "mean_informational": 0.607006
+      "mean_informational": 0.607792
     },
     "reproducibility": {
       "state": "MEASURED",
@@ -288,9 +290,9 @@
       "axis": "completeness",
       "procedure": "1 - (runtime-root modules whose mutation-ratchet enrolment in docs/MUTATION_KILL_BASELINE.json does not verify here) / (all runtime .py files)",
       "state": "MEASURED",
-      "debt": 612,
+      "debt": 610,
       "population": 637,
-      "score": 0.039246
+      "score": 0.042386
     },
     {
       "id": "assertion_bearing_tests",
@@ -298,8 +300,8 @@
       "procedure": "1 - (assertion-free test functions) / (all test functions under tests/)",
       "state": "MEASURED",
       "debt": 125,
-      "population": 18685,
-      "score": 0.99331
+      "population": 18690,
+      "score": 0.993312
     },
     {
       "id": "skip_free_tests",
@@ -307,8 +309,8 @@
       "procedure": "1 - (skip/skipif/xfail markers) / (all test functions under tests/) -- markers are a LOWER bound on disabled tests",
       "state": "MEASURED",
       "debt": 113,
-      "population": 18685,
-      "score": 0.993952
+      "population": 18690,
+      "score": 0.993954
     },
     {
       "id": "ambient_determinism",

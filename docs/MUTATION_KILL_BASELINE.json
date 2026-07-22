@@ -38,6 +38,12 @@
       "total": 10,
       "tests": "tests/core/cross_asset_kuramoto/test_invariants.py"
     },
+    "core/data/feature_catalog.py": {
+      "floor": 1.0,
+      "killed": 4,
+      "total": 4,
+      "tests": "tests/unit/data/test_feature_catalog.py"
+    },
     "core/data/leakage.py": {
       "floor": 0.85,
       "killed": 6,
@@ -139,6 +145,12 @@
       "killed": 5,
       "total": 5,
       "tests": "tests/unit/geosync/risk/test_risk_core.py"
+    },
+    "runtime/filters/vlpo_core_filter/data/sensory_calibrator.py": {
+      "floor": 1.0,
+      "killed": 5,
+      "total": 5,
+      "tests": "tests/runtime/test_sensory_calibrator.py"
     },
     "runtime/inference_promotion_brake.py": {
       "floor": 1.0,
