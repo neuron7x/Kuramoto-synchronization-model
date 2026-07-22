@@ -106,6 +106,10 @@
       "sha256": "a806ff3b73ed908990e7f8255bb4c80695475592ba7cdf59f5c6d9aee8f56f0a"
     },
     {
+      "path": "scripts/ci/check_claim_promotion.py",
+      "sha256": "e6d870b69ba614f435908954f3620dbe38ad3de2cbd1f4c307135d3b7829ec73"
+    },
+    {
       "path": "scripts/ci/check_claims.py",
       "sha256": "a665d6d250a1512d93db0df5512693514f453a0c07882e9d8c22f95863cee1fa"
     },

@@ -95,6 +95,22 @@ claim-audit-resolve:
     - python -m geosync.proof.audit --resolve-only
   allow_failure: false
 
+# Tier-promotion gate (RES-020): a claim's self-declared `tier` in docs/CLAIMS.yaml must
+# have EARNED the executed audit verdict its tier demands (ANCHORED requires SUPPORTED,
+# EXTRAPOLATED requires not-broken). "The right to assert ANCHORED is machine-earned." The
+# gate consumes an EXECUTED audit report, so this job runs the audit in DEFAULT mode first
+# (executes non-heavy falsifiers — resolve-only cannot prove SUPPORTED, and the gate
+# correctly refuses to let NOT_TESTED satisfy an ANCHORED floor). Fail-closed on any
+# over-promotion; the policy is pinned by sha256 in the gate output.
+claim-promotion:
+  stage: test
+  timeout: 20m
+  before_script: *install_deps
+  script:
+    - python -m geosync.proof.audit
+    - python scripts/ci/check_claim_promotion.py
+  allow_failure: false
+
 # Whole-tree gate meta-ratchet. THE fix for the health-map's root-cause-above-the-
 # root-causes ("gates exist but do not run": CI was the only runner, `make verify` is
 # changeset-only, so ~90 check_* gates never ran against the full tree → every ratchet
