@@ -166,11 +166,21 @@ def main(argv: list[str] | None = None) -> int:
                 "(mutation-kill floors only rise)."
             )
 
-    # 2) re-probe every module whose source or tests changed.
+    # 2) re-probe every module whose source or tests changed -- AND every NEWLY ENROLLED one.
+    #
+    # Keying only on "source or tests changed" left the enrolling MR itself unverified: a new
+    # entry for an untouched module was accepted on the word of whoever typed it, and the
+    # module would not be probed until it next changed. That is the one moment the numbers are
+    # asserted for the first time, so it is exactly the moment to check them. (Found by
+    # adversarial review of the first real enrolment batch, in which four of six new entries
+    # were accepted unprobed.)
+    newly_enrolled = set(ledger) - set(base)
     to_probe = [
         (mod, spec)
         for mod, spec in sorted(ledger.items())
-        if mod in changed or any(t in changed for t in str(spec["tests"]).split())
+        if mod in changed
+        or mod in newly_enrolled
+        or any(t in changed for t in str(spec["tests"]).split())
     ]
     if not to_probe:
         print("Mutation-kill ratchet held: no claim-critical module changed.")
@@ -191,6 +201,26 @@ def main(argv: list[str] | None = None) -> int:
             print("---- end mutation probe diagnostics ----")
             return 2
         rate = float(report["kill_rate"])
+        # A module with no logic-mutation sites is reported by the probe as kill-rate 1.0 --
+        # a vacuous perfect score. Enrolling one buys coverage credit for zero evidence, so
+        # zero-site modules are refused enrolment outright rather than left to discipline.
+        if int(report["total"]) <= 0:
+            print(
+                f"ERROR: {mod} has no logic-mutation sites (total=0); the probe reports that "
+                "as kill-rate 100% and it is not evidence. Do not enrol zero-site modules."
+            )
+            failed = True
+        # Cross-check the RECORDED counts against what the probe just measured. Comparing only
+        # the rate against the floor left killed/total unverified for free -- a fabricated
+        # "99/99" on a module that really has 1 mutation site passed silently.
+        for field in ("killed", "total"):
+            recorded = spec.get(field)
+            if recorded is not None and int(recorded) != int(report[field]):
+                print(
+                    f"ERROR: {mod} ledger records {field}={recorded} but the probe measured "
+                    f"{report[field]} -- the enrolment's own numbers do not reproduce."
+                )
+                failed = True
         status = "ok" if rate >= floor else "REGRESSED"
         print(
             f"  {status}: {mod} logic kill-rate {rate:.1%} "

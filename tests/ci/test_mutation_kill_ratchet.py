@@ -81,7 +81,17 @@ def test_meeting_floor_on_change_holds(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(gate, "_changed_files", lambda ref: {mod})
 
     def _ok(module: str, tests: str, floor: float) -> tuple[int, dict[str, Any]]:
-        return 0, {"kill_rate": floor, "killed": 1, "total": 1, "survivors": []}
+        # Echo the ledger's OWN recorded counts: the gate now cross-checks killed/total
+        # against the probe report, so a hard-coded 1/1 stub would report a false mismatch
+        # for any module whose real counts differ (it did, the moment a 2/2 module sorted
+        # first). The stub must simulate an honest probe, not a fixed one.
+        spec = ledger[module]
+        return 0, {
+            "kill_rate": floor,
+            "killed": int(spec["killed"]),
+            "total": int(spec["total"]),
+            "survivors": [],
+        }
 
     monkeypatch.setattr(gate, "_probe_module", _ok)
     assert gate.main(["--base-ref", "HEAD"]) == 0
@@ -135,3 +145,108 @@ def test_broken_probe_report_fails_closed(monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.setattr(gate, "_changed_files", lambda ref: {mod})
     monkeypatch.setattr(gate, "_probe_module", lambda *a: (1, {}))
     assert gate.main(["--base-ref", "HEAD"]) == 2
+
+
+def test_recorded_counts_must_reproduce(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A fabricated 99/99 that meets its floor must not pass on the strength of the rate."""
+    ledger = gate._load_ledger()
+    mod = sorted(ledger)[0]
+    monkeypatch.setattr(gate, "_base_ledger", lambda ref: ledger)
+    monkeypatch.setattr(gate, "_changed_files", lambda ref: {mod})
+
+    def _mismatch(module: str, tests: str, floor: float) -> tuple[int, dict[str, Any]]:
+        return 0, {"kill_rate": 1.0, "killed": 99, "total": 99, "survivors": []}
+
+    monkeypatch.setattr(gate, "_probe_module", _mismatch)
+    assert gate.main(["--base-ref", "HEAD"]) == 1
+
+
+def test_newly_enrolled_module_is_probed_on_the_mr_that_adds_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Keying probe selection on 'source or tests changed' admitted new entries unprobed."""
+    ledger = gate._load_ledger()
+    mod = sorted(ledger)[0]
+    base = {k: v for k, v in ledger.items() if k != mod}
+    monkeypatch.setattr(gate, "_base_ledger", lambda ref: base)
+    monkeypatch.setattr(gate, "_changed_files", lambda ref: set())  # nothing changed
+
+    probed: list[str] = []
+
+    def _record(module: str, tests: str, floor: float) -> tuple[int, dict[str, Any]]:
+        probed.append(module)
+        spec = ledger[module]
+        return 0, {
+            "kill_rate": floor,
+            "killed": int(spec["killed"]),
+            "total": int(spec["total"]),
+            "survivors": [],
+        }
+
+    monkeypatch.setattr(gate, "_probe_module", _record)
+    assert gate.main(["--base-ref", "HEAD"]) == 0
+    assert probed == [mod], f"the newly enrolled module was not probed: {probed}"
+
+
+def test_zero_site_enrolment_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`total == 0` is reported by the probe as kill-rate 1.0 -- free credit for no evidence."""
+    ledger = gate._load_ledger()
+    mod = sorted(ledger)[0]
+    forged = {**ledger, mod: {**ledger[mod], "killed": 0, "total": 0}}
+    monkeypatch.setattr(gate, "_load_ledger", lambda: forged)
+    monkeypatch.setattr(gate, "_base_ledger", lambda ref: forged)
+    monkeypatch.setattr(gate, "_changed_files", lambda ref: {mod})
+    monkeypatch.setattr(
+        gate,
+        "_probe_module",
+        lambda *a: (0, {"kill_rate": 1.0, "killed": 0, "total": 0, "survivors": []}),
+    )
+    assert gate.main(["--base-ref", "HEAD"]) == 1
+
+
+def test_status_label_matches_the_verdict(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`status = "ok" if rate >= floor else "REGRESSED"` feeds ONLY the printed line.
+
+    Every other case here asserts the exit code, and the exit code is decided by a separate
+    `if rate < floor`. So an inverted label — every held module printed as REGRESSED, every
+    real regression printed as ok — survived the whole suite. An operator reading a green
+    pipeline full of the word REGRESSED, or a red one full of "ok", is being actively misled.
+    """
+    ledger = gate._load_ledger()
+    mod = sorted(ledger)[0]
+    floor = float(ledger[mod]["floor"])
+    monkeypatch.setattr(gate, "_base_ledger", lambda ref: ledger)
+    monkeypatch.setattr(gate, "_changed_files", lambda ref: {mod})
+
+    def _at_floor(module: str, tests: str, f: float) -> tuple[int, dict[str, Any]]:
+        spec = ledger[module]
+        return 0, {
+            "kill_rate": f,
+            "killed": int(spec["killed"]),
+            "total": int(spec["total"]),
+            "survivors": [],
+        }
+
+    monkeypatch.setattr(gate, "_probe_module", _at_floor)
+    assert gate.main(["--base-ref", "HEAD"]) == 0
+    held = capsys.readouterr().out
+    assert f"  ok: {mod}" in held, f"a module AT its floor was not labelled ok:\n{held}"
+    assert "REGRESSED" not in held, f"a held module was labelled REGRESSED:\n{held}"
+
+    def _below_floor(module: str, tests: str, f: float) -> tuple[int, dict[str, Any]]:
+        spec = ledger[module]
+        return 0, {
+            "kill_rate": max(0.0, floor - 0.5),
+            "killed": int(spec["killed"]),
+            "total": int(spec["total"]),
+            "survivors": [],
+        }
+
+    monkeypatch.setattr(gate, "_probe_module", _below_floor)
+    assert gate.main(["--base-ref", "HEAD"]) == 1
+    regressed = capsys.readouterr().out
+    assert f"  REGRESSED: {mod}" in regressed, (
+        f"a module BELOW its floor was not labelled REGRESSED:\n{regressed}"
+    )

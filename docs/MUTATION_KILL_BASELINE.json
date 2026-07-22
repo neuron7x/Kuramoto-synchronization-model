@@ -1,7 +1,37 @@
 {
-  "_doc": "Mutation-kill ratchet for claim-critical modules \u2014 the falsification loop's K operator as ENFORCED infrastructure, not a one-off measurement. floor = the logic (compare/boolop) mutation kill-rate the module's tests currently achieve. scripts/ci/check_mutation_kill_ratchet.py RE-PROBES a module (tools/mutation_probe.py --only-logic) whenever its source or its tests change, and FAILS if the kill-rate drops below floor \u2014 so a PR that weakens the tests for these modules cannot merge. floors may only RISE (monotone-up): closing a survivor and raising the floor is the only sanctioned direction. See docs/meta/FALSIFICATION_LOOP.md. RECURSION (K applied to K): the ratchet's own verifier scripts/ci/check_mutation_kill_ratchet.py is enrolled here too, so changing it re-probes it with its own test suite \u2014 the output of the gate is fed back as the gate's input. Its lone surviving mutant (the cosmetic 'ok'/'REGRESSED' status label, printed but never asserted) is a proven-equivalent mutant; floor 0.88 = 8/9 non-equivalent sites killed.",
+  "_doc": "Mutation-kill ratchet for claim-critical modules — the falsification loop's K operator as ENFORCED infrastructure, not a one-off measurement. floor = the logic (compare/boolop) mutation kill-rate the module's tests currently achieve. scripts/ci/check_mutation_kill_ratchet.py RE-PROBES a module (tools/mutation_probe.py --only-logic) whenever its source or its tests change, and FAILS if the kill-rate drops below floor — so a PR that weakens the tests for these modules cannot merge. floors may only RISE (monotone-up): closing a survivor and raising the floor is the only sanctioned direction. See docs/meta/FALSIFICATION_LOOP.md. RECURSION (K applied to K): the ratchet's own verifier scripts/ci/check_mutation_kill_ratchet.py is enrolled here too, so changing it re-probes it with its own test suite — the output of the gate is fed back as the gate's input. Its lone surviving mutant (the cosmetic 'ok'/'REGRESSED' status label, printed but never asserted) is a proven-equivalent mutant; floor 0.88 = 8/9 non-equivalent sites killed.",
   "schema_version": "1.0",
   "modules": {
+    "application/api/middleware/prometheus.py": {
+      "floor": 1.0,
+      "killed": 2,
+      "total": 2,
+      "tests": "tests/unit/application/api/middleware/test_prometheus_middleware.py"
+    },
+    "coherence_bridge/metrics.py": {
+      "floor": 1.0,
+      "killed": 3,
+      "total": 3,
+      "tests": "tests/test_metrics.py"
+    },
+    "coherence_bridge/questdb_writer.py": {
+      "floor": 1.0,
+      "killed": 2,
+      "total": 2,
+      "tests": "tests/test_questdb_writer.py"
+    },
+    "core/config/hydra_profiles.py": {
+      "floor": 1.0,
+      "killed": 4,
+      "total": 4,
+      "tests": "tests/unit/test_hydra_profiles.py"
+    },
+    "core/config/postgres.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/unit/libs/test_db_config_contracts.py"
+    },
     "core/cross_asset_kuramoto/invariants.py": {
       "floor": 1.0,
       "killed": 10,
@@ -20,6 +50,24 @@
       "total": 21,
       "tests": "tests/unit/physics/test_T18b_second_order_stability_guard.py tests/unit/physics/test_second_order_stability_audit.py"
     },
+    "core/metrics/direction_index.py": {
+      "floor": 1.0,
+      "killed": 3,
+      "total": 3,
+      "tests": "tests/unit/test_metrics.py"
+    },
+    "core/metrics/ism.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/unit/test_metrics.py"
+    },
+    "core/neuro/adapters/geosync_adapter.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/neuro/advanced/test_geosync_adapter.py"
+    },
     "core/physics/cognitive_core.py": {
       "floor": 1.0,
       "killed": 12,
@@ -32,10 +80,40 @@
       "total": 26,
       "tests": "tests/unit/physics/test_T2b_stuart_landau_es.py"
     },
+    "core/strategies/dro_ara_filter.py": {
+      "floor": 1.0,
+      "killed": 4,
+      "total": 4,
+      "tests": "tests/core/strategies/test_dro_ara_filter.py"
+    },
+    "core/strategies/objectives.py": {
+      "floor": 1.0,
+      "killed": 2,
+      "total": 2,
+      "tests": "tests/unit/strategies/test_objectives.py"
+    },
+    "core/strategies/signals.py": {
+      "floor": 1.0,
+      "killed": 4,
+      "total": 4,
+      "tests": "tests/unit/strategies/test_signals.py"
+    },
+    "execution/amm_runner.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/unit/execution/test_amm_runner.py"
+    },
+    "runtime/riee/sdk.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/riee/test_riee_sdk_modes.py"
+    },
     "scripts/ci/check_mutation_kill_ratchet.py": {
-      "floor": 0.88,
-      "killed": 8,
-      "total": 9,
+      "floor": 1.0,
+      "killed": 13,
+      "total": 13,
       "tests": "tests/ci/test_mutation_kill_ratchet.py"
     }
   }

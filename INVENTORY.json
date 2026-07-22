@@ -235,7 +235,7 @@
     },
     {
       "path": "scripts/ci/check_mutation_kill_ratchet.py",
-      "sha256": "0b13ab5990dc74733ace828079a623078801c24e6262a513b2ec2bca27b9f7e3"
+      "sha256": "638d4747c69865d8e59a6fc8d01e637f22add3173f1ca1d860c20a5dcf47c0c4"
     },
     {
       "path": "scripts/ci/check_n7x_value_functions.py",
@@ -367,7 +367,7 @@
     },
     {
       "path": "scripts/ci/check_ten_axes.py",
-      "sha256": "bd71c2975fb872edb9ca61f5eebb0aae24355686bbcd6dfccc088b9904a0d1fa"
+      "sha256": "664fac65b18860cbd4803b12f0a39cb39f062d5e775911d9bad20666b48affe8"
     },
     {
       "path": "scripts/ci/check_terminology.py",

@@ -96,24 +96,26 @@ constant would otherwise be a one-line way to switch the historical arm off.
 
 ## Declared boundary — what this gate cannot verify
 
-**No static check can prove that a mutation run actually happened.**
-`docs/MUTATION_KILL_BASELINE.json` states `killed`/`total` per module, and
-`scripts/ci/check_mutation_kill_ratchet.py` re-probes a module only when that module or its
-tests *change* — so an entry added for an untouched module is never probed. This gate verifies
-the *shape* of an enrolment (the named tests exist, hold test functions, and directly import the
-module) but not that anyone measured anything.
+**Narrowed 2026-07-22 (first real paydown).** The original boundary read: no static check can
+prove a mutation run happened, because `scripts/ci/check_mutation_kill_ratchet.py` re-probes a
+module only when that module or its tests *change*, so an entry added for an untouched module
+was never probed. Adversarial review of the first enrolment batch confirmed it in the worst
+place — four of six new entries were accepted by the gate without ever being probed.
 
-The control is therefore **visibility, not proof**: the enrolment *set* is frozen in the
-baseline, so fabricating 426 enrolments surfaces as `ENROLMENT ADDED (426)` and 426 lines of
-diff, and requires a deliberate re-freeze. Read `mutation_calibration` as measuring **enrolment
-in an enforced ratchet**, not measured test strength. Closing this properly would mean running
-mutation testing inside the composition gate, which is out of scope for a check that must finish
-in seconds — and per `docs/audit/MUTATION_METRIC_VALIDITY_2026-07-22.md`, a kill-rate is a
-question rather than a verdict in the first place.
+That specific hole is now closed at the source. The ratchet re-probes every **newly enrolled**
+module (`set(ledger) - set(base)` is unioned into the probe set), and it cross-checks the
+recorded `killed`/`total` against what the probe just measured, not merely the rate against the
+floor. Enrolment is therefore verified at the one moment its numbers are first asserted: on the
+MR that asserts them. Fabricating `99/99` for an untouched module now fails that MR.
 
-This section exists because five adversarial reviews each found the previous draft's confident
-claim of closure to be false. Stating the boundary is the only version of this paragraph that
-survives contact with a sixth.
+**What remains open**, stated plainly: a module enrolled honestly today is not re-probed again
+until it or its tests next change. Drift between changes is invisible to both gates. The
+compensating control is the same one as before — the enrolment SET is frozen in
+`docs/TEN_AXES_BASELINE.json`, so any growth surfaces as `ENROLMENT ADDED (n)` and requires a
+deliberate re-freeze. Read `mutation_calibration` as **verified enrolment in an enforced
+ratchet**, not as continuously-measured test strength, and see
+`docs/audit/MUTATION_METRIC_VALIDITY_2026-07-22.md` for why a kill-rate is a question rather
+than a verdict in the first place.
 
 ## First measurement
 
@@ -129,7 +131,7 @@ Measured on the tree of this change. Eighteen probes, all `MEASURED` — no axis
 | adaptability | 0.8838 | `import_architecture` | 74 / 637 files with `src` imports or path hacks |
 | resistance | 0.7975 | `broad_except_density` | 129 / 637 files with a broad `except` |
 | coherence | 0.7154 | `golden_path_integrity` | 37 / 130 (document × target) make citations are dangling |
-| **completeness** | **0.0078** | `mutation_calibration` | **632 / 637 runtime modules are not enrolled in the enforced mutation ratchet** |
+| **completeness** | **0.0283** | `mutation_calibration` | **619 / 637 runtime modules are not enrolled in the enforced mutation ratchet** |
 | reproducibility | 0.7268 | `ambient_determinism` | 174 / 637 files with ambient nondeterminism |
 
 Non-binding probes: `file_size_budget` 0.9592, `silent_procedure_density` 0.9975,
@@ -139,10 +141,19 @@ Non-binding probes: `file_size_budget` 0.9592, `silent_procedure_density` 0.9975
 
 ## What the profile says
 
-**Repository verdict: completeness = 0.0078.** The binding fact is not a code-quality problem —
-it is a *measurement coverage* problem. 5 of 637 runtime modules are enrolled in the enforced
-mutation-kill ratchet. For the other 99.2% the test suite passes but nothing holds the tests to
+**Repository verdict: completeness = 0.0283.** The binding fact is not a code-quality problem —
+it is a *measurement coverage* problem. 18 of 637 runtime modules are enrolled in the enforced
+mutation-kill ratchet. For the other 97.2% the test suite passes but nothing holds the tests to
 being able to fail.
+
+The first measurement read 0.0078 (5 of 637). The first paydown — 13 modules probed serially,
+three blind guards found and closed — moved it to 0.0283. Seven further modules were probed and
+**deliberately not enrolled** — `application/security/tls.py`, `core/compliance/models.py`,
+`core/indicators/novelty.py`, `core/indicators/timeframe.py`, `core/io/parquet_compat.py`,
+`core/utils/clock.py`, `core/utils/memory.py` — each probed **0/0 logic sites**, which the probe
+reports as kill-rate 1.0. Enrolling them would have bought nine modules
+of coverage for zero evidence. That trap is now refused by the gate rather than by discipline:
+`check_mutation_kill_ratchet.py` rejects any enrolment whose measured `total` is zero.
 
 This one number took four corrections, each found by adversarial review rather than by the gate
 passing, and the sequence is the honest history of the probe:
