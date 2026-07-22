@@ -5,8 +5,14 @@
     "core/cross_asset_kuramoto/invariants.py",
     "core/indicators/gauss_bonnet.py",
     "core/kuramoto/second_order.py",
+    "core/metrics/direction_index.py",
+    "core/metrics/ism.py",
     "core/physics/cognitive_core.py",
     "core/physics/stuart_landau_es.py",
+    "core/strategies/objectives.py",
+    "core/strategies/signals.py",
+    "execution/amm_runner.py",
+    "runtime/riee/sdk.py",
     "scripts/ci/check_mutation_kill_ratchet.py"
   ],
   "ledger_classification": {
@@ -62,7 +68,7 @@
   },
   "axes_unmeasured": [],
   "weakest_axis": "completeness",
-  "weakest_score": 0.007849,
+  "weakest_score": 0.017268,
   "axes": {
     "elegance": {
       "state": "MEASURED",
@@ -132,9 +138,9 @@
       "state": "MEASURED",
       "probes": 4,
       "measured": 4,
-      "score": 0.007849,
+      "score": 0.017268,
       "binding_probe": "mutation_calibration",
-      "mean_informational": 0.599153
+      "mean_informational": 0.601509
     },
     "reproducibility": {
       "state": "MEASURED",
@@ -268,9 +274,9 @@
       "axis": "completeness",
       "procedure": "1 - (runtime-root modules whose mutation-ratchet enrolment in docs/MUTATION_KILL_BASELINE.json does not verify here) / (all runtime .py files)",
       "state": "MEASURED",
-      "debt": 632,
+      "debt": 626,
       "population": 637,
-      "score": 0.007849
+      "score": 0.017268
     },
     {
       "id": "assertion_bearing_tests",
@@ -278,8 +284,8 @@
       "procedure": "1 - (assertion-free test functions) / (all test functions under tests/)",
       "state": "MEASURED",
       "debt": 125,
-      "population": 18666,
-      "score": 0.993303
+      "population": 18667,
+      "score": 0.993304
     },
     {
       "id": "skip_free_tests",
@@ -287,8 +293,8 @@
       "procedure": "1 - (skip/skipif/xfail markers) / (all test functions under tests/) -- markers are a LOWER bound on disabled tests",
       "state": "MEASURED",
       "debt": 113,
-      "population": 18666,
-      "score": 0.993946
+      "population": 18667,
+      "score": 0.993947
     },
     {
       "id": "ambient_determinism",
