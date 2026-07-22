@@ -109,7 +109,15 @@ claim-promotion:
   script:
     - python -m geosync.proof.audit
     - python scripts/ci/check_claim_promotion.py
+    # falsification-power weighting: fail-closed iff the audit would REJECT; publishes the
+    # epistemic-integrity measure (SUPPORTED calibrated by recorded logic-mutation kill-rate).
+    - python -m geosync.proof.weighting
   allow_failure: false
+  artifacts:
+    when: always
+    paths:
+      - artifacts/geosync_proof/integrity.json
+    expire_in: 30 days
 
 # Whole-tree gate meta-ratchet. THE fix for the health-map's root-cause-above-the-
 # root-causes ("gates exist but do not run": CI was the only runner, `make verify` is
