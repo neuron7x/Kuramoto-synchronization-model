@@ -172,6 +172,34 @@ def test_checkpoint_from_calibrated_is_invalid() -> None:
         s.transition(CHECKPOINT)
 
 
+def test_inadmissible_action_error_names_exactly_the_admissible_actions() -> None:
+    """TEETH: the error's ``allowed:`` hint must name the actions genuinely admissible
+    FROM THE CURRENT STATE — never the complement.
+
+    Measured gap this closes: ``tools/mutation_probe.py --only-logic`` showed
+    ``session_fsm.py:145`` (``[a for (s, a) in TRANSITIONS if s == self.state]``)
+    mutating ``Eq -> NotEq`` and SURVIVING — the whole falsifier killed 0/1 mutants,
+    because every existing test asserts only the exception TYPE, never the message.
+    Under the mutant the hint lists the actions admissible from every OTHER state, i.e.
+    it actively misleads the operator. The expectation below is derived independently in
+    test code, so a flipped comparison in the source can no longer agree with it.
+    """
+    s = SessionLifecycle().transition(FIT)  # state = FITTED
+    expected = sorted(a for (st, a) in TRANSITIONS if st == s.state)
+    with pytest.raises(InvalidTransitionError) as excinfo:
+        s.transition(RUN)  # inadmissible from FITTED
+    message = str(excinfo.value)
+    assert f"allowed: {expected}" in message, (
+        f"InvalidTransitionError must list exactly the actions admissible from "
+        f"{s.state.value!r}: expected {expected}; message was: {message}"
+    )
+    hint = message.split("allowed:", 1)[1]
+    assert f"'{RUN}'" not in hint, (
+        f"the hint must not advertise {RUN!r}, which is inadmissible from "
+        f"{s.state.value!r}; message was: {message}"
+    )
+
+
 def test_resume_without_restore_is_invalid() -> None:
     s = (
         SessionLifecycle()
