@@ -2940,6 +2940,7 @@
 68209a918aac15d81b075db0ba519a05724f59d2b9980ffb4dba15cd29223b58  ./tests/physics/test_governance.py
 68325f589fd488ed8d40d4a2c545cf7489008a7f603fb29aeb4075d397c79872  ./.claude/commit_acceptors/945-remove-redundant-path-hacks.yaml
 683b437006aafcebeaa1206a5fd01acec1611ab9b0b5f87b9f7dccb4837f6133  ./.claude/commit_acceptors/physics-reliability-contract.yaml
+683c30d97fcd98d152c57d129b3eb2b92abe8b9480a03329b8db6ce6fd1f1dfc  ./docs/audit/CLAIM_CALIBRATION_BATCH3_2026-07-22.md
 6840071840b75af0061acd4975cefcbbc142e96532d1fa382bb36e2d35507486  ./docs/indicators/amm.md
 684dd309e644d39f7397f8150b4656e6b7159ee9e47a8391bffe4d56eb99bfab  ./docs/reliability.md
 6865625efd56a007168b54f390e2b071ae612ab59856b72ab497d7402460619b  ./docs/operations/active_geosync_closure_protocol_20260617.md
@@ -3681,7 +3682,6 @@
 83447ffcd68c09eac4a48db01fd8330afe14ec391bf527cc940bfa8163cd908a  ./apps/web/app/(public)/signin/page.tsx
 83473a28d6e014bb6c27d350e778e7146f49bb9ab3abc335d38c27ce3ec8982f  ./tests/integration/test_physics_integration.py
 834b9f56db77cce91a858d439e151b1a8a486495bb30c053b3ea4d16ea7dbe3f  ./tests/unit/governance/test_evidence_graph.py
-8377d7d48a4fd4212af8eef3dd510d031caef4b98084999e1522be0c0e161d58  ./docs/audit/CLAIM_CALIBRATION_BATCH3_2026-07-22.md
 8381a97c0ae4644bc7cb76050830937e1d237f067095df757413a1336bcbfdf0  ./tests/unit/execution/test_shadow_router_workflows.py
 83946e4ae7cd32a4002469127dfe8441f3feca09018f71494149f9666641b51c  ./tests/coverage_batch_f/test_performance_monitor.py
 839587a63371d5ad47c1d9c3e44b77eb4dd7602f40a1579e18427a48aa2d332b  ./newsfragments/law-T3-lyapunov-calibration.feature.md

@@ -50,3 +50,38 @@ subset. That drop is the instrument working: coverage bought truth, not score.
 Each closes by the proven cycle: a test that can actually fail → re-probe → the kill-rate must move
 by measurement. Where a survivor turns out to be an equivalent mutant or out-of-claim-scope, that is
 recorded as a limit (see REMAINING_TEETH_AND_ATTRIBUTION_2026-07-22.md), never padded.
+
+---
+
+## CORRECTION (same day): one of the three zeros was MY measurement error
+
+`core/neuro/sizing.py` does **not** measure 0%. It measures **88.5% (23/26)**.
+
+The claim `kelly-sizing-cap-enforced` lists **three** evidence modules
+(`core/neuro/sizing.py`, `core/neuro/kuramoto_kelly.py`,
+`analytics/math_trading/kelly_criterion.py`) but a **single** falsifier
+(`tests/analytics/test_kelly_criterion.py::test_single_asset_kelly_closed_form`) which exercises
+only the third. My pairing heuristic — *claim's first evidence module × claim's falsifier* — put
+`sizing.py` against a test that never imports it, so the probe correctly reported that those
+mutants were not detected. The number was right; **the pairing was wrong**, and the conclusion
+drawn from it ("the Kelly capital-safety cap has zero teeth") was false.
+
+Re-measured against the module's **own** tests (`tests/unit/neuro/test_sizing.py`,
+`tests/unit/neuro/test_kelly_and_risk_parity.py`, `tests/neuro/test_sizing.py`): **23/26 = 88.5%**.
+
+The other two zeros were checked the same way and are **genuine**: both
+`tests/geosync_hpc/test_backtest_runtime_reset.py` and
+`tests/governance/test_ierd_phase0_yana_response_coverage.py` do import the modules they are paired
+with, and are the only test files that do. So `backtest.py` 0/13 and `lint_forbidden_terms.py` 0/4
+stand.
+
+### Fourth measured limit: the pairing heuristic
+When a claim declares several evidence modules but one falsifier, pairing *any* module with *that*
+falsifier can produce a spurious zero. **A zero must be checked for pairing before it is reported
+as a teeth gap** — confirm the falsifier actually imports the module, and if it does not, measure
+the module against the tests that do.
+
+The systemic finding of this batch survives the correction, with one fewer instance: **six** claim
+modules (not seven) measure at or near zero — `session_fsm`, `serotonin_ode`,
+`dopamine_execution_adapter`, `signal_bus`, `backtest`, `lint_forbidden_terms`. The Kelly cap is
+**not** among them.

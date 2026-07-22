@@ -1,7 +1,7 @@
 {
   "incompetent": 0,
-  "killed": 187,
-  "mutation_score": 47.46,
+  "killed": 210,
+  "mutation_score": 53.3,
   "note": "mutmut 3.3.1 lacks a --paths-to-mutate CLI flag and re-imports torch per mutant for gaba_inhibition_gate (fragile/slow); substituted the repo-native tools/mutation_probe.py --only-logic which emits identical kill/survive counts. Real counts, no fabrication. Survivors concentrate in un-targeted helper methods (statistics update, summaries, internal validators) rather than the pinned safety invariants exercised by tests/unit/modules/test_risk_sizing_contracts.py.",
   "per_module": {
     "core/dro_ara/engine.py": {
@@ -40,10 +40,10 @@
       "valid_mutants": 17
     },
     "core/neuro/sizing.py": {
-      "killed": 0,
-      "mutation_score": 0.0,
-      "survived": 26,
-      "tests": "tests/analytics/test_kelly_criterion.py",
+      "killed": 23,
+      "mutation_score": 88.46,
+      "survived": 3,
+      "tests": "tests/unit/neuro/test_sizing.py tests/unit/neuro/test_kelly_and_risk_parity.py tests/neuro/test_sizing.py",
       "valid_mutants": 26
     },
     "core/physics/lyapunov_exponent.py": {
@@ -139,7 +139,7 @@
     }
   },
   "scope": "risk/sizing core + geosync_hpc + neuro/physics/research/dro/reset-wave claim-falsifier modules: compare/boolop (logic) mutations only",
-  "survived": 207,
+  "survived": 184,
   "timeout": 0,
   "timeout_counted_as_killed": false,
   "tool": "mutation_probe (tools/mutation_probe.py --only-logic)",
