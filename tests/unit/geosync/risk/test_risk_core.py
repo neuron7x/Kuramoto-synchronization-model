@@ -55,6 +55,45 @@ class TestVarES:
         # The fail-closed sentinel must be treated as a breach downstream.
         assert check_risk_breach(es, es_limit=0.03) == "BREACH"
 
+    def test_expected_shortfall_is_the_tail_mean_not_the_quantile(self):
+        """`if len(tail_losses) > 0` decides whether ES is the TAIL MEAN or just VaR again.
+
+        Every existing case asserts only `es >= var`, which the degenerate answer `es = var`
+        satisfies — so a mutation probe left `Gt -> LtE` alive. Under that mutant ES collapses
+        onto VaR for every input, systematically understating tail risk on exactly the
+        fat-tailed distributions ES exists to measure. What actually kills the mutant is the
+        algorithm-free `es > var` below; the re-derivation that follows re-implements the same
+        quantile-and-tail-mean recipe, so it pins the arithmetic without being an independent
+        oracle. Both are stated for what they are.
+        """
+        # 99 small losses and one catastrophic one: at alpha=0.95 the tail holds the extreme.
+        returns = np.concatenate([np.full(99, -0.01), np.array([-1.0])])
+
+        var, es = var_es(returns, alpha=0.95)
+
+        losses = -returns
+        expected_var = float(np.quantile(losses, 0.95))
+        expected_es = float(np.mean(losses[losses >= expected_var]))
+
+        assert es == pytest.approx(expected_es)
+        assert es > var, (
+            f"ES ({es}) collapsed onto VaR ({var}) — the tail mean was not taken, so a "
+            "catastrophic tail is priced as an ordinary one"
+        )
+
+    def test_expected_shortfall_equals_var_when_the_tail_is_degenerate(self):
+        """Matched control: identical losses give ES == VaR legitimately.
+
+        This case kills no mutant and is not meant to — it exists so the assertion above
+        cannot be satisfied by a rule as crude as "ES must always exceed VaR".
+        """
+        returns = np.full(64, -0.02)
+
+        var, es = var_es(returns, alpha=0.95)
+
+        assert var == pytest.approx(0.02)
+        assert es == pytest.approx(var)
+
 
 class TestKellyShrink:
     """Test Kelly fraction with shrinkage."""
