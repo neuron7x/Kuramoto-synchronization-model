@@ -366,6 +366,10 @@
       "sha256": "d4542743a41e22606d7611d955f4b274c6cca4e5c4f42d53c3de270896b26398"
     },
     {
+      "path": "scripts/ci/check_ten_axes.py",
+      "sha256": "bd71c2975fb872edb9ca61f5eebb0aae24355686bbcd6dfccc088b9904a0d1fa"
+    },
+    {
       "path": "scripts/ci/check_terminology.py",
       "sha256": "aac190f5d9ef3ded3df220b442c4d0bbeb1950790aea70165d5295edde4b3a80"
     },
