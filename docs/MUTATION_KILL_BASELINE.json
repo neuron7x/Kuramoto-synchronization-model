@@ -38,6 +38,12 @@
       "total": 10,
       "tests": "tests/core/cross_asset_kuramoto/test_invariants.py"
     },
+    "core/data/leakage.py": {
+      "floor": 0.85,
+      "killed": 6,
+      "total": 7,
+      "tests": "tests/data/test_leakage.py"
+    },
     "core/indicators/gauss_bonnet.py": {
       "floor": 1.0,
       "killed": 3,
@@ -98,11 +104,41 @@
       "total": 4,
       "tests": "tests/unit/strategies/test_signals.py"
     },
+    "execution/algorithms.py": {
+      "floor": 1.0,
+      "killed": 8,
+      "total": 8,
+      "tests": "tests/unit/test_execution_system.py"
+    },
     "execution/amm_runner.py": {
       "floor": 1.0,
       "killed": 1,
       "total": 1,
       "tests": "tests/unit/execution/test_amm_runner.py"
+    },
+    "execution/arbitrage/capital.py": {
+      "floor": 1.0,
+      "killed": 4,
+      "total": 4,
+      "tests": "tests/execution/test_arbitrage.py"
+    },
+    "execution/workflows.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/unit/execution/test_shadow_router_workflows.py"
+    },
+    "geosync/risk/risk_core.py": {
+      "floor": 1.0,
+      "killed": 5,
+      "total": 5,
+      "tests": "tests/unit/geosync/risk/test_risk_core.py"
+    },
+    "runtime/inference_promotion_brake.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/unit/runtime/test_inference_promotion_brake.py"
     },
     "runtime/riee/sdk.py": {
       "floor": 1.0,

@@ -72,6 +72,25 @@ def test_non_finite_score_fails_closed(bad: float) -> None:
         brake.assess(InferenceClaim(hypothesis_score=0.5, null_scores=[bad]))
 
 
+@pytest.mark.parametrize("truthy", [True, False])
+def test_boolean_score_fails_closed(truthy: bool) -> None:
+    """`isinstance(value, bool) or not isinstance(value, Real)` — the bool clause is the whole
+    point of the guard, and nothing exercised it.
+
+    A mutation probe left `Or -> And` alive on this line. Under that mutant the guard never
+    fires for a bool, because `bool` IS a `numbers.Real` subclass — so `not isinstance(True,
+    Real)` is False and the conjunction is always False. The effect is that `True` would be
+    accepted as an evidence score worth 1.0 and `False` as 0.0, silently, on the brake that
+    decides whether an inference may be promoted. A P0 fail-closed guard that no test can
+    make fire is not a guard.
+    """
+    brake = InferencePromotionBrake()
+    with pytest.raises(HyperdirectVetoError):
+        brake.assess(InferenceClaim(hypothesis_score=truthy, null_scores=[0.1]))
+    with pytest.raises(HyperdirectVetoError):
+        brake.assess(InferenceClaim(hypothesis_score=0.5, null_scores=[truthy]))
+
+
 def test_out_of_range_residual_channel_fails_closed() -> None:
     brake = InferencePromotionBrake()
     with pytest.raises(HyperdirectVetoError):

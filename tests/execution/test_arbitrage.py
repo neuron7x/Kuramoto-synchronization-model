@@ -113,6 +113,41 @@ async def test_atomic_capital_mover_success_and_failure() -> None:
 
 
 @pytest.mark.asyncio
+async def test_partial_flag_distinguishes_a_settled_leg_from_a_clean_no_op() -> None:
+    """`partial=committed_count > 0` is the difference between "nothing happened, retry" and
+    "money moved on one venue, reconcile by hand".
+
+    A mutation probe left `Gt -> LtE` alive: no test read the flag at all, so an inverted
+    `partial` would report a non-atomic failure as a clean no-op and a clean no-op as needing
+    reconciliation. Both directions are pinned here — the first-leg failure must NOT be
+    partial, the second-leg failure MUST be.
+    """
+    plan_legs = {("EX1", "USDT"): Decimal("1000"), ("EX2", "BTC"): Decimal("1")}
+
+    # Second leg fails after the first has settled -> a genuine partial commit.
+    mover = AtomicCapitalMover({"EX1": InMemoryGateway(), "EX2": FailingCommitGateway()})
+    partial = await mover.execute(
+        CapitalTransferPlan(
+            transfer_id="partial", legs=plan_legs, initiated_at=datetime.now(timezone.utc)
+        )
+    )
+    assert partial.committed is False
+    assert partial.committed_legs == 1
+    assert partial.partial is True, "a settled leg was reported as a clean no-op"
+
+    # First leg fails -> nothing settled, so this is NOT partial.
+    mover = AtomicCapitalMover({"EX1": FailingCommitGateway(), "EX2": InMemoryGateway()})
+    clean = await mover.execute(
+        CapitalTransferPlan(
+            transfer_id="clean", legs=plan_legs, initiated_at=datetime.now(timezone.utc)
+        )
+    )
+    assert clean.committed is False
+    assert clean.committed_legs == 0
+    assert clean.partial is False, "a clean no-op was flagged as needing reconciliation"
+
+
+@pytest.mark.asyncio
 async def test_arbitrage_engine_detects_opportunity_and_executes() -> None:
     now = datetime.now(timezone.utc)
     quotes_a = [
