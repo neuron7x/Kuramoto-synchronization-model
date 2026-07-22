@@ -22,6 +22,7 @@
     "execution/algorithms.py",
     "execution/amm_runner.py",
     "execution/arbitrage/capital.py",
+    "execution/arbitrage/liquidity.py",
     "execution/workflows.py",
     "geosync/risk/risk_core.py",
     "runtime/inference_promotion_brake.py",
@@ -81,7 +82,7 @@
   },
   "axes_unmeasured": [],
   "weakest_axis": "completeness",
-  "weakest_score": 0.037677,
+  "weakest_score": 0.039246,
   "axes": {
     "elegance": {
       "state": "MEASURED",
@@ -151,9 +152,9 @@
       "state": "MEASURED",
       "probes": 4,
       "measured": 4,
-      "score": 0.037677,
+      "score": 0.039246,
       "binding_probe": "mutation_calibration",
-      "mean_informational": 0.606612
+      "mean_informational": 0.607006
     },
     "reproducibility": {
       "state": "MEASURED",
@@ -287,9 +288,9 @@
       "axis": "completeness",
       "procedure": "1 - (runtime-root modules whose mutation-ratchet enrolment in docs/MUTATION_KILL_BASELINE.json does not verify here) / (all runtime .py files)",
       "state": "MEASURED",
-      "debt": 613,
+      "debt": 612,
       "population": 637,
-      "score": 0.037677
+      "score": 0.039246
     },
     {
       "id": "assertion_bearing_tests",
@@ -297,8 +298,8 @@
       "procedure": "1 - (assertion-free test functions) / (all test functions under tests/)",
       "state": "MEASURED",
       "debt": 125,
-      "population": 18677,
-      "score": 0.993307
+      "population": 18685,
+      "score": 0.99331
     },
     {
       "id": "skip_free_tests",
@@ -306,8 +307,8 @@
       "procedure": "1 - (skip/skipif/xfail markers) / (all test functions under tests/) -- markers are a LOWER bound on disabled tests",
       "state": "MEASURED",
       "debt": 113,
-      "population": 18677,
-      "score": 0.99395
+      "population": 18685,
+      "score": 0.993952
     },
     {
       "id": "ambient_determinism",

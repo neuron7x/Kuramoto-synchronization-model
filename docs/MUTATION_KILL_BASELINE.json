@@ -122,6 +122,12 @@
       "total": 4,
       "tests": "tests/execution/test_arbitrage.py"
     },
+    "execution/arbitrage/liquidity.py": {
+      "floor": 1.0,
+      "killed": 20,
+      "total": 20,
+      "tests": "tests/execution/test_inventory_manager.py"
+    },
     "execution/workflows.py": {
       "floor": 1.0,
       "killed": 1,
