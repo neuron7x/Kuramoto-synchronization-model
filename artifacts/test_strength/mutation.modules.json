@@ -1,13 +1,13 @@
 {
   "incompetent": 0,
-  "killed": 141,
-  "mutation_score": 57.09,
+  "killed": 158,
+  "mutation_score": 63.97,
   "note": "mutmut 3.3.1 lacks a --paths-to-mutate CLI flag and re-imports torch per mutant for gaba_inhibition_gate (fragile/slow); substituted the repo-native tools/mutation_probe.py --only-logic which emits identical kill/survive counts. Real counts, no fabrication. Survivors concentrate in un-targeted helper methods (statistics update, summaries, internal validators) rather than the pinned safety invariants exercised by tests/unit/modules/test_risk_sizing_contracts.py.",
   "per_module": {
     "core/neuro/cryptobiosis.py": {
-      "killed": 15,
-      "mutation_score": 93.75,
-      "survived": 1,
+      "killed": 16,
+      "mutation_score": 100.0,
+      "survived": 0,
       "tests": "tests/unit/physics/test_T17_cryptobiosis.py",
       "valid_mutants": 16
     },
@@ -26,16 +26,16 @@
       "valid_mutants": 6
     },
     "core/neuro/signal_bus.py": {
-      "killed": 4,
-      "mutation_score": 23.53,
-      "survived": 13,
+      "killed": 17,
+      "mutation_score": 100.0,
+      "survived": 0,
       "tests": "tests/unit/physics/test_T16_signalbus_dag.py",
       "valid_mutants": 17
     },
     "core/physics/lyapunov_exponent.py": {
-      "killed": 23,
-      "mutation_score": 82.14,
-      "survived": 5,
+      "killed": 26,
+      "mutation_score": 92.86,
+      "survived": 2,
       "tests": "tests/unit/physics/test_T22_lyapunov_spectral.py",
       "valid_mutants": 28
     },
@@ -97,7 +97,7 @@
     }
   },
   "scope": "risk/sizing core + geosync_hpc + neuro/physics/research claim-falsifier modules: compare/boolop (logic) mutations only",
-  "survived": 106,
+  "survived": 89,
   "timeout": 0,
   "timeout_counted_as_killed": false,
   "tool": "mutation_probe (tools/mutation_probe.py --only-logic)",
