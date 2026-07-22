@@ -26,6 +26,8 @@ would surface as a test failure.
 
 from __future__ import annotations
 
+import pytest
+
 from core.neuro.signal_bus import NeuroSignalBus, NeuroSignals
 
 
@@ -175,3 +177,102 @@ def test_should_hold_protector_veto_zeroes_the_position() -> None:
     bus.publish_serotonin(level=bus._config.serotonin_hold_threshold + 0.1)
     assert bus.should_hold() is True
     assert bus.compute_position_multiplier(kelly_base=1.0) == 0.0
+
+
+# ---------------------------------------------------------------------------
+# TEETH — _update_regime is a four-branch classifier whose every comparison and
+# boolean join survived mutation (:345 Lt->GtE/And->Or, :346 Gt->LtE,
+# :351 Eq->NotEq/Lt->GtE/And->Or, :355 Gt->LtE/Lt->GtE/Or->And, :360 NotEq->Eq).
+# Nothing asserted which regime a given signal vector produces. The truth table below
+# pins each branch and each conjunct, so no single flip can reproduce it.
+# ---------------------------------------------------------------------------
+def _bus_with(rpe: float, serotonin: float) -> NeuroSignalBus:
+    bus = NeuroSignalBus()
+    bus.publish_dopamine(rpe=rpe)
+    bus.publish_serotonin(level=serotonin)
+    return bus
+
+
+def test_regime_normal_when_nothing_is_elevated() -> None:
+    """Positive RPE and low serotonin -> NORMAL (the else branch)."""
+    from core.neuro.signal_bus import StressRegime
+
+    bus = _bus_with(rpe=0.1, serotonin=0.1)
+    assert bus.snapshot().stress_regime is StressRegime.NORMAL
+
+
+def test_regime_elevated_on_negative_rpe_alone() -> None:
+    """The ELEVATED branch is an OR: negative RPE alone suffices (kills Or->And)."""
+    from core.neuro.signal_bus import StressRegime
+
+    bus = _bus_with(rpe=-0.1, serotonin=0.1)
+    assert bus.snapshot().stress_regime is StressRegime.ELEVATED
+
+
+def test_regime_elevated_on_moderate_serotonin_alone() -> None:
+    """The other OR arm: serotonin above the elevated threshold alone suffices."""
+    from core.neuro.signal_bus import StressRegime
+
+    bus = _bus_with(rpe=0.1, serotonin=0.6)
+    assert bus.snapshot().stress_regime is StressRegime.ELEVATED
+
+
+def test_regime_crisis_requires_both_conjuncts() -> None:
+    """CRISIS is an AND: deeply negative RPE *and* high serotonin (kills And->Or)."""
+    from core.neuro.signal_bus import StressRegime
+
+    both = _bus_with(rpe=-0.5, serotonin=0.9)
+    assert both.snapshot().stress_regime is StressRegime.CRISIS
+    # each conjunct alone must NOT reach CRISIS
+    rpe_only = _bus_with(rpe=-0.5, serotonin=0.1)
+    assert rpe_only.snapshot().stress_regime is not StressRegime.CRISIS
+    sero_only = _bus_with(rpe=0.1, serotonin=0.9)
+    assert sero_only.snapshot().stress_regime is not StressRegime.CRISIS
+
+
+def test_regime_recovery_only_from_crisis_with_falling_free_energy() -> None:
+    """RECOVERY requires the previous regime to BE crisis and free energy below threshold."""
+    from core.neuro.signal_bus import StressRegime
+
+    bus = _bus_with(rpe=-0.5, serotonin=0.9)
+    assert bus.snapshot().stress_regime is StressRegime.CRISIS
+    # leave the crisis trigger, publish low free energy -> RECOVERY
+    bus.publish_dopamine(rpe=0.1)
+    bus.publish_ecs(free_energy=0.1)
+    assert bus.snapshot().stress_regime is StressRegime.RECOVERY
+
+
+def test_coherence_scaling_pins_the_piecewise_bounds() -> None:
+    """The Kelly coherence map is piecewise: R<=floor -> min fraction, R>=ceil -> max.
+
+    Pins :281/:283. With NORMAL regime (scale 1.0) and zero GABA the multiplier is exactly
+    kelly_base * coherence_scale, so an inverted bound cannot reproduce both endpoints.
+    """
+    cfg_bus = NeuroSignalBus()
+    cfg = cfg_bus._config
+
+    low = NeuroSignalBus()
+    low.publish_gaba(inhibition=0.0)
+    low.publish_kuramoto(R=cfg.kelly_coherence_floor - 0.1)
+    assert low.compute_position_multiplier(kelly_base=1.0) == pytest.approx(
+        cfg.kelly_min_fraction, abs=1e-12
+    ), "R below the floor must clamp to the MINIMUM Kelly fraction"
+
+    high = NeuroSignalBus()
+    high.publish_gaba(inhibition=0.0)
+    high.publish_kuramoto(R=cfg.kelly_coherence_ceil + 0.1)
+    assert high.compute_position_multiplier(kelly_base=1.0) == pytest.approx(
+        cfg.kelly_max_fraction, abs=1e-12
+    ), "R above the ceiling must reach the MAXIMUM Kelly fraction"
+
+
+def test_history_is_capped_at_max_history() -> None:
+    """Pins :382: the ring buffer trims only when it exceeds the cap, and it does trim."""
+    bus = NeuroSignalBus()
+    bus._max_history = 3
+    for i in range(6):
+        bus.publish_dopamine(rpe=0.01 * i)
+    assert len(bus._history) == 3, (
+        f"history must be capped at 3, got {len(bus._history)} — an inverted bound either "
+        f"never trims or trims while under the cap"
+    )

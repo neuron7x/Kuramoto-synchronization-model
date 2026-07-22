@@ -233,3 +233,48 @@ def test_hac_psr_is_exported_from_package() -> None:
 
     assert robustness.probabilistic_sharpe_ratio_hac is probabilistic_sharpe_ratio_hac
     assert "probabilistic_sharpe_ratio_hac" in robustness.__all__
+
+
+# ---------------------------------------------------------------------------
+# TEETH — measured gap: mutation_probe --only-logic left three IN-SCOPE guards alive in
+# the HAC/PSR path (:204, :292, :317 — all Or->And). Each is a fail-closed OR: under the
+# mutant BOTH conditions would have to hold before the function refuses, so a single
+# degenerate input (lag 0, a NaN sample, a collapsed effective size) would be computed on
+# instead of rejected. The surviving mutants OUTSIDE this claim's scope (cpcv_splits,
+# estimate_pbo) are deliberately NOT padded with tests here — this claim asserts the
+# Newey-West HAC variant, not the CPCV splitter, and inflating a module-level number with
+# unrelated tests would be metric gaming.
+# ---------------------------------------------------------------------------
+def test_newey_west_effective_size_is_n_when_lag_is_zero() -> None:
+    """lag 0 means no autocorrelation adjustment — the effective size IS n.
+
+    Kills :204 Or->And, under which a well-sized sample with lag 0 would fall through to
+    the Bartlett accumulation instead of returning n.
+    """
+    from research.robustness.cpcv import _newey_west_effective_size
+
+    r = np.array([0.01, -0.02, 0.03, 0.00, 0.015, -0.005], dtype=np.float64)
+    assert _newey_west_effective_size(r, 0) == pytest.approx(float(r.size), abs=1e-12)
+
+
+def test_hac_psr_refuses_a_non_finite_sample() -> None:
+    """A NaN anywhere in a well-sized sample must yield NaN, not a computed number.
+
+    Kills :292 Or->And, under which only a sample that is BOTH too short AND non-finite
+    would be refused, so a long series containing a NaN would be computed on.
+    """
+    from research.robustness.cpcv import probabilistic_sharpe_ratio_hac
+
+    r = np.array([0.01, -0.02, np.nan, 0.03, 0.005, 0.02], dtype=np.float64)
+    assert math.isnan(probabilistic_sharpe_ratio_hac(r))
+
+
+def test_hac_psr_refuses_a_degenerate_effective_size() -> None:
+    """A constant series has zero dispersion — the HAC path must refuse, not divide by it.
+
+    Exercises the :317 guard (n_eff < 2 or non-finite) on the shortest admissible sample.
+    """
+    from research.robustness.cpcv import probabilistic_sharpe_ratio_hac
+
+    constant = np.zeros(8, dtype=np.float64)
+    assert math.isnan(probabilistic_sharpe_ratio_hac(constant))

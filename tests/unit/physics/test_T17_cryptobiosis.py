@@ -286,3 +286,34 @@ def test_full_lifecycle_active_dormant_rehydrate_active() -> None:
         f"should complete recovery."
     )
     assert ctrl.multiplier == 1.0
+
+
+# ---------------------------------------------------------------------------
+# TEETH — measured gap: mutation_probe --only-logic left :220 GtE->Lt alive in
+# _advance_rehydration. Under that mutant rehydration completes on the FIRST advance
+# instead of after n_rehydration_stages, i.e. the staged ramp collapses and the system
+# resumes full metabolism immediately after a threat. Nothing asserted the stage count.
+# ---------------------------------------------------------------------------
+def test_rehydration_takes_exactly_the_configured_number_of_stages() -> None:
+    """INV-CB4: the ramp is STAGED — ACTIVE is reached only after n stages, not before."""
+    cfg = CryptobiosisConfig(n_rehydration_stages=4)
+    ctrl = CryptobiosisController(config=cfg)
+    ctrl.update(T=0.95)  # ACTIVE → VITRIFYING
+    ctrl.update(T=0.95)  # VITRIFYING → DORMANT
+    assert ctrl.state.value == CryptobiosisState.DORMANT.value
+
+    ctrl.update(T=0.10)  # DORMANT → REHYDRATING (threat cleared)
+    assert ctrl.state.value == CryptobiosisState.REHYDRATING.value, (
+        "a cleared threat must enter the staged ramp, not jump straight to ACTIVE"
+    )
+    # Every advance before the last must still be REHYDRATING.
+    for stage in range(cfg.n_rehydration_stages - 1):
+        ctrl.update(T=0.10)
+        assert ctrl.state.value == CryptobiosisState.REHYDRATING.value, (
+            f"ramp collapsed at stage {stage + 1}/{cfg.n_rehydration_stages}: "
+            f"state={ctrl.state}. The staged ramp must not complete early."
+        )
+    ctrl.update(T=0.10)  # final stage completes the ramp
+    assert ctrl.state.value == CryptobiosisState.ACTIVE.value, (
+        f"ramp did not complete after {cfg.n_rehydration_stages} stages: state={ctrl.state}"
+    )

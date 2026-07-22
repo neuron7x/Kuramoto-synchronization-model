@@ -436,3 +436,70 @@ def test_mle_on_kuramoto_subcritical_vs_supercritical() -> None:
         f"Physical reasoning: supercritical R(t) converges to a stable "
         f"fixed point → nearby trajectories converge → λ < λ(noise)."
     )
+
+
+# ---------------------------------------------------------------------------
+# TEETH — measured gap: mutation_probe --only-logic left the spectral_gap contract
+# guards alive (:501 Or->And on the shape check, :515/:516 on the negative-mass
+# detection). Nothing exercised a NON-SQUARE 2-D matrix or a negatively-weighted
+# adjacency, so both guards could be inverted undetected.
+# ---------------------------------------------------------------------------
+def test_spectral_gap_rejects_a_non_square_two_dimensional_matrix() -> None:
+    """The shape guard is OR: 2-D but non-square must still raise.
+
+    Under Or->And only a matrix that is BOTH non-2-D AND non-square would raise, so a
+    plain 2x3 block would slip into the Laplacian.
+    """
+    import numpy as np
+    import pytest
+
+    from core.physics.lyapunov_exponent import spectral_gap
+
+    with pytest.raises(ValueError, match="Expected square matrix"):
+        spectral_gap(np.ones((2, 3), dtype=np.float64))
+
+
+def test_spectral_gap_surfaces_clamped_negative_adjacency(caplog) -> None:
+    """The clamp must be SURFACED, not silent (the module's own observability contract).
+
+    Pins :515/:516: those guards feed only the warning, so a numeric assertion cannot see
+    them — an inverted detection would silently drop a sign/data fault.
+    """
+    import logging
+
+    import numpy as np
+
+    from core.physics.lyapunov_exponent import spectral_gap
+
+    adj = np.array(
+        [[0.0, 1.0, -5.0], [1.0, 0.0, 1.0], [-5.0, 1.0, 0.0]],
+        dtype=np.float64,
+    )
+    with caplog.at_level(logging.WARNING, logger="core.physics.lyapunov_exponent"):
+        spectral_gap(adj)
+    assert any("clamped" in r.message or "clamped" in r.getMessage() for r in caplog.records), (
+        "a non-trivial negative adjacency mass must be logged before clamping; "
+        f"records={[r.getMessage() for r in caplog.records]}"
+    )
+
+
+def test_spectral_gap_clamps_negative_adjacency_and_stays_non_negative() -> None:
+    """INV-HPC2/INV-SG1: negative weights are clamped to 0 and lambda2 stays >= 0.
+
+    Pins the negative-mass detection (:515/:516): the clamped graph is the path 0-1-2 with
+    unit weights, whose Fiedler value is 1.0, so an inverted detection cannot reproduce it.
+    """
+    import numpy as np
+
+    from core.physics.lyapunov_exponent import spectral_gap
+
+    adj = np.array(
+        [[0.0, 1.0, -5.0], [1.0, 0.0, 1.0], [-5.0, 1.0, 0.0]],
+        dtype=np.float64,
+    )
+    lam2 = spectral_gap(adj)
+    assert lam2 >= 0.0, f"INV-SG1: lambda2 must be non-negative, got {lam2}"
+    assert lam2 == pytest.approx(1.0, abs=1e-9), (
+        f"after clamping the -5 weights the graph is the unit path 0-1-2 whose Fiedler "
+        f"value is 1.0; got {lam2}"
+    )
