@@ -1737,7 +1737,6 @@
 3c905518fd5d5a930255c2b4db7770a2f3e71612412a5384a9b3235f10d2627a  ./src/geosync/features/ricci.py
 3c99f749f595ef788b827297c0cf4120ec077fc577060549eb5bb83ee2becd31  ./tests/unit/application/test_trading_utils.py
 3ca6bd4f979e4dec24e3fc55a76f8e262e754e49027bd1549e0dfdd0fc640151  ./tests/unit/physics/test_falsifier_resolution.py
-3caf9165b3340d3eb050d61d67450e3972eccc70106dc9124df4aeb46e4d333d  ./pyproject.toml
 3cbd259ae7e8d09734df98db93616dc3bb0b5be8cb60e8df29cb64d6bd1fadc2  ./docs/architecture/import_contracts.md
 3ccda02529f3a0f3a5ad64158d309bab5cad6d1a050b54f1fda72e5fed7270c2  ./scripts/tests/test_benchmark_bonds.py
 3cd9daf4d92e2473d5ee5b512c6bbc105cf0ebd8554aca7b995459cf0088bd2a  ./src/geosync/core/neuro/dopamine/dopamine_controller.py
@@ -2709,6 +2708,7 @@
 5f584a124ab56425ff44dee3706d2e0239f5b5171bec59a3dcb546906ab0ce2e  ./src/ebsvap/__init__.py
 5f589b8e90c6eb50dbaeeb49986f26c2b55cdd1f14f8108ad5ade1485565ab08  ./tests/core/agent/test_prompt_sanitizer_security.py
 5f5ec9e4934c5177ca2a640f7a0afe47b92cbbe46b21fa97dc304bc68d9b84c2  ./docs/validation/evidence/gaussian_null_sufficiency.json
+5f65043cc0c08c50a07bb52f86336b49b8bb6b20f9aef4f82e880e177a1405d0  ./pyproject.toml
 5f73c0ba7d4ee2611bd4213a190b6d31b51a60cb1ada59a0ba5078b0f86b5ef5  ./.github/workflows/dependency-operational-determinism.yml
 5f7b48f26aa814db51ef96383659755a0d7d99db14fd344b57b3e64814fe107c  ./ui/dashboard/src/i18n/index.js
 5f8b8463c6e547a070f8cf47dd5b911758444f49c3de50e5e27ddbe66a513ae8  ./scripts/run_l2_diurnal_profile.py
