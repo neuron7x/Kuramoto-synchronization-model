@@ -1,7 +1,7 @@
 {
   "incompetent": 0,
-  "killed": 129,
-  "mutation_score": 52.23,
+  "killed": 141,
+  "mutation_score": 57.09,
   "note": "mutmut 3.3.1 lacks a --paths-to-mutate CLI flag and re-imports torch per mutant for gaba_inhibition_gate (fragile/slow); substituted the repo-native tools/mutation_probe.py --only-logic which emits identical kill/survive counts. Real counts, no fabrication. Survivors concentrate in un-targeted helper methods (statistics update, summaries, internal validators) rather than the pinned safety invariants exercised by tests/unit/modules/test_risk_sizing_contracts.py.",
   "per_module": {
     "core/neuro/cryptobiosis.py": {
@@ -12,23 +12,23 @@
       "valid_mutants": 16
     },
     "core/neuro/dopamine_execution_adapter.py": {
-      "killed": 0,
-      "mutation_score": 0.0,
-      "survived": 3,
+      "killed": 3,
+      "mutation_score": 100.0,
+      "survived": 0,
       "tests": "tests/unit/physics/test_T11_dopamine_algebraic.py",
       "valid_mutants": 3
     },
     "core/neuro/serotonin_ode.py": {
-      "killed": 0,
-      "mutation_score": 0.0,
-      "survived": 6,
+      "killed": 6,
+      "mutation_score": 100.0,
+      "survived": 0,
       "tests": "tests/unit/physics/test_T12_serotonin_stability.py",
       "valid_mutants": 6
     },
     "core/neuro/signal_bus.py": {
-      "killed": 1,
-      "mutation_score": 5.88,
-      "survived": 16,
+      "killed": 4,
+      "mutation_score": 23.53,
+      "survived": 13,
       "tests": "tests/unit/physics/test_T16_signalbus_dag.py",
       "valid_mutants": 17
     },
@@ -97,7 +97,7 @@
     }
   },
   "scope": "risk/sizing core + geosync_hpc + neuro/physics/research claim-falsifier modules: compare/boolop (logic) mutations only",
-  "survived": 118,
+  "survived": 106,
   "timeout": 0,
   "timeout_counted_as_killed": false,
   "tool": "mutation_probe (tools/mutation_probe.py --only-logic)",

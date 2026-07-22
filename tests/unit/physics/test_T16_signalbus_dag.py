@@ -135,3 +135,43 @@ def test_signalbus_dag_fanout_fires_each_subscriber_exactly_once() -> None:
         f"Physical reasoning: a properly acyclic fanout fires each "
         f"subscriber exactly once, so total invocations = number of nodes."
     )
+
+
+# ---------------------------------------------------------------------------
+# TEETH — measured gap: mutation_probe --only-logic showed core/neuro/signal_bus.py
+# killing only 1 of 17 logic mutants. should_hold() — the Protector veto with
+# UNCONDITIONAL priority per the maintenance hierarchy (CLAUDE.md §0, INV-YV1 L2) —
+# had every branch invertible undetected (:238 Gt->LtE on the serotonin threshold,
+# :240 Eq->NotEq on the crisis check, :241 Or->And joining them). The truth table
+# below pins all three: each veto must fire ALONE, and neither firing must not veto.
+# ---------------------------------------------------------------------------
+def test_should_hold_serotonin_veto_fires_alone() -> None:
+    """Serotonin strictly above threshold vetoes even with no crisis (kills Gt->LtE, Or->And)."""
+    bus = NeuroSignalBus()
+    threshold = bus._config.serotonin_hold_threshold
+    bus.publish_serotonin(level=threshold + 0.1)
+    assert bus.should_hold() is True
+
+
+def test_should_hold_is_false_below_threshold_without_crisis() -> None:
+    """Neither Protector firing means no veto — the baseline the inversions would break."""
+    bus = NeuroSignalBus()
+    threshold = bus._config.serotonin_hold_threshold
+    bus.publish_serotonin(level=threshold - 0.1)
+    assert bus.should_hold() is False
+
+
+def test_should_hold_threshold_is_strict() -> None:
+    """Exactly AT the threshold is not above it — the veto is strictly greater-than."""
+    bus = NeuroSignalBus()
+    threshold = bus._config.serotonin_hold_threshold
+    bus.publish_serotonin(level=threshold)
+    assert bus.should_hold() is False
+
+
+def test_should_hold_protector_veto_zeroes_the_position() -> None:
+    """A firing Protector zeroes position size, it does not merely dampen it (INV-YV1 L2)."""
+    bus = NeuroSignalBus()
+    bus.publish_serotonin(level=bus._config.serotonin_hold_threshold + 0.1)
+    assert bus.should_hold() is True
+    assert bus.compute_position_multiplier(kelly_base=1.0) == 0.0

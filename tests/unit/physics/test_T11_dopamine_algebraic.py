@@ -172,3 +172,51 @@ def test_td_error_is_linear_in_reward(controller: DopamineController) -> None:
                 f"slope +1 exactly; any deviation means the controller "
                 f"added non-linear reward processing."
             )
+
+
+# ---------------------------------------------------------------------------
+# TEETH — measured gap: mutation_probe --only-logic showed
+# core/neuro/dopamine_execution_adapter.py killing 0 of 3 logic mutants
+# (:130 Lt->GtE insufficient-data guard, :135 Eq->NotEq empty-segment guard,
+# :139 Gt->LtE zero-variance guard). Nothing asserted compute_sharpe_delta's value,
+# so every guard could be inverted undetected.
+# ---------------------------------------------------------------------------
+def test_sharpe_delta_is_exactly_zero_when_data_is_insufficient() -> None:
+    """Fewer than 2*window returns yields no delta (the insufficient-data guard)."""
+    from core.neuro.dopamine_execution_adapter import DopamineExecutionAdapter
+
+    assert DopamineExecutionAdapter.compute_sharpe_delta([0.01, 0.02, 0.03], window=2) == 0.0
+
+
+def test_sharpe_delta_equals_independently_computed_window_difference() -> None:
+    """With sufficient data the delta is Sharpe(recent) - Sharpe(previous), computed here
+    independently.
+
+    Kills all three guards: under Lt->GtE sufficient data would return 0.0; under
+    Eq->NotEq every non-empty segment would score 0.0; under Gt->LtE a positive-variance
+    segment would divide by 1e-12 and explode instead of by its standard deviation.
+    """
+    import math
+
+    from core.neuro.dopamine_execution_adapter import DopamineExecutionAdapter
+
+    window = 2
+    previous = [0.01, 0.03]
+    recent = [0.02, 0.08]
+    returns = previous + recent
+
+    def sharpe(segment: list[float]) -> float:
+        n = len(segment)
+        mean = sum(segment) / n
+        var = sum((x - mean) ** 2 for x in segment) / n
+        return mean / math.sqrt(var)
+
+    expected = sharpe(recent) - sharpe(previous)
+    actual = DopamineExecutionAdapter.compute_sharpe_delta(returns, window=window)
+    assert actual == pytest.approx(expected, rel=1e-12), (
+        f"sharpe delta must equal Sharpe(recent) - Sharpe(previous) = {expected}; got {actual}"
+    )
+    assert actual != 0.0, "a genuine window difference must not read as zero"
+    assert math.isfinite(actual) and abs(actual) < 1e3, (
+        "a positive-variance segment must be divided by its std, not by the 1e-12 floor"
+    )
