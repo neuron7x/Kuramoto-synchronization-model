@@ -1,20 +1,20 @@
 {
   "incompetent": 0,
-  "killed": 70,
-  "mutation_score": 50.0,
+  "killed": 73,
+  "mutation_score": 52.14,
   "note": "mutmut 3.3.1 lacks a --paths-to-mutate CLI flag and re-imports torch per mutant for gaba_inhibition_gate (fragile/slow); substituted the repo-native tools/mutation_probe.py --only-logic which emits identical kill/survive counts. Real counts, no fabrication. Survivors concentrate in un-targeted helper methods (statistics update, summaries, internal validators) rather than the pinned safety invariants exercised by tests/unit/modules/test_risk_sizing_contracts.py.",
   "per_module": {
     "geosync_hpc/indexed_rng.py": {
-      "killed": 8,
-      "mutation_score": 88.89,
-      "survived": 1,
+      "killed": 9,
+      "mutation_score": 100.0,
+      "survived": 0,
       "tests": "tests/geosync_hpc/test_indexed_rng.py",
       "valid_mutants": 9
     },
     "geosync_hpc/ledger.py": {
-      "killed": 10,
-      "mutation_score": 90.91,
-      "survived": 1,
+      "killed": 11,
+      "mutation_score": 100.0,
+      "survived": 0,
       "tests": "tests/geosync_hpc/test_ledger.py",
       "valid_mutants": 11
     },
@@ -26,9 +26,9 @@
       "valid_mutants": 5
     },
     "geosync_hpc/session_fsm.py": {
-      "killed": 0,
-      "mutation_score": 0.0,
-      "survived": 1,
+      "killed": 1,
+      "mutation_score": 100.0,
+      "survived": 0,
       "tests": "tests/geosync_hpc/test_session_fsm.py",
       "valid_mutants": 1
     },
@@ -55,7 +55,7 @@
     }
   },
   "scope": "modules risk/sizing core + geosync_hpc claim-falsifier modules: compare/boolop (logic) mutations only",
-  "survived": 70,
+  "survived": 67,
   "timeout": 0,
   "timeout_counted_as_killed": false,
   "tool": "mutation_probe (tools/mutation_probe.py --only-logic)",

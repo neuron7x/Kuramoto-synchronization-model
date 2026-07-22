@@ -39,6 +39,25 @@ SEED = 42
 # ---------------------------------------------------------------------------
 
 
+def test_bernoulli_boundary_probabilities_are_degenerate() -> None:
+    """TEETH: ``bernoulli`` is ``uniform(...) < p`` — the STRICT-LESS-THAN direction.
+
+    Measured gap this closes: ``tools/mutation_probe.py --only-logic`` showed
+    ``indexed_rng.py:152`` mutating ``Lt -> GtE`` and SURVIVING — no test pinned the
+    comparison's direction, so an inverted coin (True exactly when it should be False)
+    was undetectable. p=0.0 must NEVER fire and p=1.0 must ALWAYS fire, since
+    ``uniform`` is drawn from [0, 1): under the mutant both flip.
+    """
+    rng = IndexedRNG(seed=SEED, stream_id="execution")
+    for idx in range(64):
+        assert rng.bernoulli("queue_fill", idx, p=0.0) is False, (
+            f"p=0.0 must never fire (uniform < 0 is impossible); fired at index {idx}"
+        )
+        assert rng.bernoulli("queue_fill", idx, p=1.0) is True, (
+            f"p=1.0 must always fire (uniform < 1 for a [0,1) draw); did not fire at index {idx}"
+        )
+
+
 def test_indexed_rng_is_frozen() -> None:
     rng = IndexedRNG(seed=SEED, stream_id="execution")
     with pytest.raises(Exception):  # FrozenInstanceError

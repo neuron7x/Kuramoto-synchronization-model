@@ -304,6 +304,33 @@ def test_conservation_holds_under_random_fills(
     )
 
 
+def test_conservation_guard_rejects_a_single_nonpositive_price() -> None:
+    """TEETH: the price guard is OR, not AND — ONE non-positive price must fail closed.
+
+    Measured gap this closes: ``tools/mutation_probe.py --only-logic`` showed
+    ``ledger.py:295`` (``if fill_price_scaled <= 0 or mark_price_scaled <= 0``) mutating
+    ``Or -> And`` and SURVIVING: no test exercised the ONE-sided case, so under the mutant a
+    single invalid price slips past the guard and the function computes on garbage instead of
+    returning False. Both one-sided cases are asserted below; a no-op state pair would
+    otherwise report conservation as holding.
+    """
+    s = initial_state()
+    assert (
+        conservation_holds(
+            s, s, mark_price_scaled=100_000, fill_price_scaled=0,
+            qty_delta_scaled=0, fee_bps_scaled=0,
+        )
+        is False
+    ), "a non-positive FILL price must fail closed even when the mark price is valid"
+    assert (
+        conservation_holds(
+            s, s, mark_price_scaled=0, fill_price_scaled=100_000,
+            qty_delta_scaled=0, fee_bps_scaled=0,
+        )
+        is False
+    ), "a non-positive MARK price must fail closed even when the fill price is valid"
+
+
 def test_conservation_holds_after_round_trip_buy_sell() -> None:
     fill_buy = scale_price(100.0)
     fill_sell = scale_price(102.0)
