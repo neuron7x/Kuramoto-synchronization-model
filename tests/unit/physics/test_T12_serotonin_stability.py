@@ -161,3 +161,70 @@ def test_serotonin_controller_sensitivity_and_tonic_bounds() -> None:
         f"Physical reasoning: the witness must exercise every step to be a "
         f"universal-property check."
     )
+
+
+# ---------------------------------------------------------------------------
+# TEETH — measured gap: mutation_probe --only-logic showed core/neuro/serotonin_ode.py
+# killing 0 of 6 logic mutants (:64 Or->And, :176 NotEq->Eq, :179 LtE->Gt,
+# :181 Gt->LtE, :209 Lt->GtE, :216 Gt->LtE). Every comparison in the Lyapunov
+# certificate and the trajectory check could be inverted undetected. These tests pin
+# each branch's semantics, so a flipped operator can no longer agree with them.
+# ---------------------------------------------------------------------------
+def test_lyapunov_certificate_holds_for_default_parameters() -> None:
+    """Defaults satisfy a*(2*lambda*mu) > (delta/2)^2 — the certificate must say True.
+
+    Kills the guard inversions: under NotEq->Eq the equal target/baseline defaults would
+    bail False; under LtE->Gt the positive a would bail False; under Gt->LtE the satisfied
+    criterion would read False.
+    """
+    ode = SerotoninODE()
+    p = ode.p
+    a = p.alpha + p.gamma
+    assert a > 0.0 and p.target == p.baseline, "default parameter precondition changed"
+    assert a * (2.0 * p.lambda_ * p.mu) > (p.delta / 2.0) ** 2, "default criterion changed"
+    assert ode.lyapunov_parameter_certificate() is True
+
+
+def test_lyapunov_certificate_refuses_when_target_differs_from_baseline() -> None:
+    """V is not centred on the equilibrium when target != baseline -> no certificate."""
+    ode = SerotoninODE(params=SerotoninODEParams(target=0.4, baseline=0.3))
+    assert ode.lyapunov_parameter_certificate() is False
+
+
+def test_lyapunov_certificate_refuses_non_positive_decay_sum() -> None:
+    """alpha + gamma <= 0 leaves no contraction -> no certificate."""
+    ode = SerotoninODE(params=SerotoninODEParams(alpha=-0.05, gamma=0.05))
+    assert ode.lyapunov_parameter_certificate() is False
+
+
+def test_lyapunov_certificate_refuses_when_criterion_is_violated() -> None:
+    """Raising delta past the criterion boundary must flip the certificate to False."""
+    ode = SerotoninODE(params=SerotoninODEParams(delta=1.0))
+    p = ode.p
+    a = p.alpha + p.gamma
+    assert a * (2.0 * p.lambda_ * p.mu) <= (p.delta / 2.0) ** 2, "fixture no longer violates"
+    assert ode.lyapunov_parameter_certificate() is False
+
+
+def test_verify_lyapunov_rejects_an_increasing_trajectory() -> None:
+    """V must be non-increasing; a trajectory that climbs away from target is rejected.
+
+    Kills Lt->GtE (which would short-circuit every multi-point trajectory to True) and
+    Gt->LtE (which would invert the non-increase test).
+    """
+    ode = SerotoninODE()
+    at_target = (ode.p.target, 0.0)
+    far_away = (ode.p.target + 0.6, 0.5)
+    assert ode._lyapunov(*far_away) > ode._lyapunov(*at_target), "fixture is not increasing"
+    assert ode.verify_lyapunov([at_target, far_away]) is False
+
+
+def test_serotonin_ode_uses_the_parameters_it_is_given() -> None:
+    """Explicit params must be honoured, not silently replaced by defaults.
+
+    Kills :64 Or->And, under which a truthy params argument yields a fresh default set.
+    """
+    custom = SerotoninODEParams(baseline=0.42, threshold=0.77)
+    ode = SerotoninODE(params=custom)
+    assert ode.p is custom
+    assert ode.p.baseline == 0.42 and ode.p.threshold == 0.77
