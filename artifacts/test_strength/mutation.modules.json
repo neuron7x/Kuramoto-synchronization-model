@@ -1,9 +1,44 @@
 {
   "incompetent": 0,
-  "killed": 73,
-  "mutation_score": 52.14,
+  "killed": 129,
+  "mutation_score": 52.23,
   "note": "mutmut 3.3.1 lacks a --paths-to-mutate CLI flag and re-imports torch per mutant for gaba_inhibition_gate (fragile/slow); substituted the repo-native tools/mutation_probe.py --only-logic which emits identical kill/survive counts. Real counts, no fabrication. Survivors concentrate in un-targeted helper methods (statistics update, summaries, internal validators) rather than the pinned safety invariants exercised by tests/unit/modules/test_risk_sizing_contracts.py.",
   "per_module": {
+    "core/neuro/cryptobiosis.py": {
+      "killed": 15,
+      "mutation_score": 93.75,
+      "survived": 1,
+      "tests": "tests/unit/physics/test_T17_cryptobiosis.py",
+      "valid_mutants": 16
+    },
+    "core/neuro/dopamine_execution_adapter.py": {
+      "killed": 0,
+      "mutation_score": 0.0,
+      "survived": 3,
+      "tests": "tests/unit/physics/test_T11_dopamine_algebraic.py",
+      "valid_mutants": 3
+    },
+    "core/neuro/serotonin_ode.py": {
+      "killed": 0,
+      "mutation_score": 0.0,
+      "survived": 6,
+      "tests": "tests/unit/physics/test_T12_serotonin_stability.py",
+      "valid_mutants": 6
+    },
+    "core/neuro/signal_bus.py": {
+      "killed": 1,
+      "mutation_score": 5.88,
+      "survived": 16,
+      "tests": "tests/unit/physics/test_T16_signalbus_dag.py",
+      "valid_mutants": 17
+    },
+    "core/physics/lyapunov_exponent.py": {
+      "killed": 23,
+      "mutation_score": 82.14,
+      "survived": 5,
+      "tests": "tests/unit/physics/test_T22_lyapunov_spectral.py",
+      "valid_mutants": 28
+    },
     "geosync_hpc/indexed_rng.py": {
       "killed": 9,
       "mutation_score": 100.0,
@@ -52,12 +87,19 @@
       "survived": 31,
       "tests": "tests/unit/modules/test_risk_sizing_contracts.py",
       "valid_mutants": 39
+    },
+    "research/robustness/cpcv.py": {
+      "killed": 17,
+      "mutation_score": 45.95,
+      "survived": 20,
+      "tests": "tests/research/robustness/test_hac_psr.py",
+      "valid_mutants": 37
     }
   },
-  "scope": "modules risk/sizing core + geosync_hpc claim-falsifier modules: compare/boolop (logic) mutations only",
-  "survived": 67,
+  "scope": "risk/sizing core + geosync_hpc + neuro/physics/research claim-falsifier modules: compare/boolop (logic) mutations only",
+  "survived": 118,
   "timeout": 0,
   "timeout_counted_as_killed": false,
   "tool": "mutation_probe (tools/mutation_probe.py --only-logic)",
-  "valid_mutants": 140
+  "valid_mutants": 247
 }
