@@ -380,6 +380,12 @@
       "total": 7,
       "tests": "tests/test_neuroeconomics_loop.py"
     },
+    "geosync/pipeline_status_check.py": {
+      "floor": 0.87,
+      "killed": 7,
+      "total": 8,
+      "tests": "tests/scripts/test_pipeline_status_check.py"
+    },
     "geosync/risk/environment.py": {
       "floor": 1.0,
       "killed": 6,

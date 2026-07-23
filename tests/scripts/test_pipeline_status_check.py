@@ -142,3 +142,54 @@ def test_missing_paper_state_raises(tmp_path: Path) -> None:
             daily_root=tmp_path / "daily",
             equity_path=tmp_path / "nonexistent.csv",
         )
+
+
+def test_business_days_between_counts_only_weekdays() -> None:
+    """`if cur.weekday() < 5: n += 1` -- business-day age skips weekends.
+
+    Under `Lt -> GtE` the counter tallies WEEKENDS instead of weekdays: a Mon->Fri span
+    collapses to 0 and a span over a weekend miscounts. The staleness age (DP3) depends on
+    this, so it must count exactly the weekdays.
+    """
+    from datetime import date
+
+    from geosync.pipeline_status_check import _business_days_between
+
+    mon = date(2026, 7, 20)  # Monday
+    fri = date(2026, 7, 24)  # Friday, same week
+    assert _business_days_between(mon, fri) == 4  # Tue..Fri
+
+    next_mon = date(2026, 7, 27)  # Monday after the weekend
+    assert _business_days_between(fri, next_mon) == 1  # Sat/Sun skipped, only Mon counts
+
+
+def test_resolve_run_date_today_sentinel() -> None:
+    """`if arg == "today"` maps the sentinel to now; anything else is an ISO date.
+
+    Under `Eq -> NotEq` the sentinel falls through to `date.fromisoformat("today")`, which
+    raises. The sentinel must resolve to today's date, and a real ISO string to that date.
+    """
+    from datetime import datetime, timezone
+
+    from geosync.pipeline_status_check import _resolve_run_date
+
+    assert _resolve_run_date("today") == datetime.now(timezone.utc).date()
+    assert _resolve_run_date("2026-07-20").isoformat() == "2026-07-20"
+
+
+def test_staleness_boundary_is_strictly_greater_than_five_bd(fake_paper_equity: Path) -> None:
+    """`op_unsafe = bd_age > STALENESS_LIMIT_BD` -- unsafe strictly ABOVE 5 business days (DP3).
+
+    Under `Gt -> LtE` the safety verdict inverts: a fresh feed is flagged unsafe and a genuinely
+    stale one is passed. Pinned at the boundary -- exactly 5 bd is safe, 6 bd is unsafe.
+    """
+    from datetime import date
+
+    from geosync.pipeline_status_check import _evaluate
+
+    at_limit = _evaluate(date(2026, 5, 12), fake_paper_equity)  # 5 business days
+    assert at_limit.operationally_unsafe is False
+
+    over_limit = _evaluate(date(2026, 5, 13), fake_paper_equity)  # 6 business days
+    assert over_limit.operationally_unsafe is True
+    assert over_limit.stale_assets_over_5bdays  # non-empty stale set
