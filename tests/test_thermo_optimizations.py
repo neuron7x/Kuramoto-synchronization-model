@@ -15,6 +15,8 @@ from runtime.thermo_cache import ThermoCache, VectorizedOperations
 from runtime.thermo_memory_manager import OptimizedTelemetryManager, TelemetryWindow
 from runtime.thermo_performance import (
     Benchmark,
+    PerformanceMetrics,
+    PerformanceProfiler,
     PerformanceMonitor,
     get_performance_monitor,
     reset_performance_metrics,
@@ -535,3 +537,66 @@ class TestBenchmark:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+class TestPerformanceMetricsGuards:
+    """Ring-buffer cap, std/min guards, profiler stop, and benchmark speedup."""
+
+    def test_times_buffer_capped_above_1000(self):
+        """`if len(self.times) > 1000` caps the ring buffer.
+
+        Under Gt->LtE the cap never fires and the buffer grows unbounded (a
+        memory leak); a sub-1000 buffer would instead be truncated.
+        """
+        metrics = PerformanceMetrics("op")
+        for i in range(1001):
+            metrics.record(float(i))
+        assert len(metrics.times) == 1000
+
+    def test_std_time_needs_two_samples(self):
+        """`if len(self.times) < 2: return 0.0` -- a single sample has no spread.
+
+        Under Lt->GtE two distinct samples would report 0.0 std.
+        """
+        one = PerformanceMetrics("op")
+        one.record(0.005)
+        assert one.std_time == 0.0
+        two = PerformanceMetrics("op")
+        two.record(0.005)
+        two.record(0.003)
+        assert two.std_time > 0.0
+
+    def test_to_dict_reports_recorded_min_not_infinity(self):
+        """`min_time if min_time != inf else 0.0` -- a real min is reported.
+
+        Under NotEq->Eq a finite recorded min reads as inf and is zeroed.
+        """
+        metrics = PerformanceMetrics("op")
+        metrics.record(0.004)
+        assert metrics.to_dict()["min_time_ms"] == 4.0
+        # Empty metrics: min stays inf -> reported as 0.0.
+        assert PerformanceMetrics("op").to_dict()["min_time_ms"] == 0.0
+
+    def test_profiler_stop_returns_when_either_condition_holds(self):
+        """`if not is_active or profiler is None: return` -- EITHER guard exits.
+
+        The revealing state is active-but-no-profiler: `not is_active` is False,
+        so only the `profiler is None` disjunct fires. Under Or->And the guard
+        becomes False and stop() dereferences the missing profiler (AttributeError).
+        """
+        profiler = PerformanceProfiler()
+        profiler.is_active = True
+        profiler.profiler = None
+        profiler.stop()  # must not raise: the `profiler is None` disjunct returns
+
+    def test_compare_marks_speedup_only_off_the_fastest(self):
+        """`if name != fastest_name` -- non-fastest implementations get a >1 speedup.
+
+        Under NotEq->Eq the non-fastest ones are left at the fastest's 1.0 and the
+        comparison loses its meaning.
+        """
+        results = Benchmark().compare_implementations(
+            {"fast": lambda: 1, "slow": lambda: sum(range(2000))}, iterations=50
+        )
+        assert results["fastest"] == "fast"
+        assert results["results"]["slow"]["speedup_vs_fastest"] > 1.0
