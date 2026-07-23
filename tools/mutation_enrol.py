@@ -173,33 +173,43 @@ class ProbeResult:
         }
 
 
-def _tree_dirty(module: str) -> bool:
+def _tree_dirty(module: str, cwd: Path) -> bool:
     out = subprocess.run(
         ["git", "status", "--porcelain", "--", module],
-        cwd=ROOT,
+        cwd=cwd,
         capture_output=True,
         text=True,
     )
     return bool(out.stdout.strip())
 
 
-def _restore(module: str) -> None:
+def _restore(module: str, cwd: Path) -> None:
     # The probe rewrites the source in place; restore it before the next pair so a crash mid-run
     # can never leave a mutated module staged into a later measurement.
-    subprocess.run(["git", "checkout", "--", module], cwd=ROOT, capture_output=True, text=True)
+    subprocess.run(["git", "checkout", "--", module], cwd=cwd, capture_output=True, text=True)
 
 
-def probe_one(module: str, test: str, timeout: int, out_dir: Path) -> ProbeResult:
+def probe_one(
+    module: str, test: str, timeout: int, out_dir: Path, worktree: Path = ROOT
+) -> ProbeResult:
+    """Probe one pair inside ``worktree`` (defaults to the main checkout).
+
+    Isolation: mutation_probe.py resolves its ROOT from its own __file__, so invoking the
+    worktree's OWN copy operates on the worktree's files -- N worktrees each mutate a private
+    checkout, which is what lets probes run in parallel without corrupting each other (the
+    in-place rewrite that forbids concurrency on a single tree).
+    """
     result = ProbeResult(module=module, test=test)
-    if not (ROOT / module).exists():
+    if not (worktree / module).exists():
         result.detail = "module missing"
         return result
     json_out = out_dir / (module.replace("/", "_") + ".json")
+    probe_script = worktree / "tools" / "mutation_probe.py"
     try:
         run = subprocess.run(
             [
                 sys.executable,
-                str(PROBE),
+                str(probe_script),
                 module,
                 "--tests",
                 test,
@@ -207,20 +217,20 @@ def probe_one(module: str, test: str, timeout: int, out_dir: Path) -> ProbeResul
                 "--json",
                 str(json_out),
             ],
-            cwd=ROOT,
+            cwd=worktree,
             capture_output=True,
             text=True,
             timeout=timeout,
         )
     except subprocess.TimeoutExpired:
-        if _tree_dirty(module):
-            _restore(module)
+        if _tree_dirty(module, worktree):
+            _restore(module, worktree)
         result.classification = "TIMEOUT"
         result.detail = f"probe exceeded {timeout}s"
         return result
     finally:
-        if _tree_dirty(module):
-            _restore(module)
+        if _tree_dirty(module, worktree):
+            _restore(module, worktree)
 
     if not json_out.exists():
         result.classification = "ERROR"
@@ -245,21 +255,83 @@ def probe_one(module: str, test: str, timeout: int, out_dir: Path) -> ProbeResul
     return result
 
 
-def probe(pairs: list[dict], timeout: int, out_dir: Path) -> dict:
-    if _dirty_worktree():
-        raise SystemExit(
-            "REFUSED: working tree is dirty; probe requires a clean tree to restore to"
-        )
-    out_dir.mkdir(parents=True, exist_ok=True)
-    results = [probe_one(p["module"], p["test"], timeout, out_dir) for p in pairs]
+def _report(results: list[ProbeResult]) -> dict:
     by_class: dict[str, int] = {}
     for r in results:
         by_class[r.classification] = by_class.get(r.classification, 0) + 1
     return {
         "schema": "mutation-enrol-trace/1",
         "summary": by_class,
-        "results": [r.as_dict() for r in results],
+        "results": [r.as_dict() for r in sorted(results, key=lambda x: x.module)],
     }
+
+
+def _add_worktree(base: Path, index: int) -> Path:
+    """A detached worktree at HEAD; probes there mutate a private checkout."""
+    path = base / f"wt{index}"
+    subprocess.run(
+        ["git", "worktree", "add", "--detach", "--quiet", str(path), "HEAD"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return path
+
+
+def _remove_worktree(path: Path) -> None:
+    subprocess.run(
+        ["git", "worktree", "remove", "--force", str(path)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+
+
+def probe(pairs: list[dict], timeout: int, out_dir: Path, jobs: int = 1) -> dict:
+    if _dirty_worktree():
+        raise SystemExit(
+            "REFUSED: working tree is dirty; probe requires a clean tree to restore to"
+        )
+    out_dir.mkdir(parents=True, exist_ok=True)
+    if jobs <= 1 or len(pairs) <= 1:
+        results = [probe_one(p["module"], p["test"], timeout, out_dir) for p in pairs]
+        return _report(results)
+    return _probe_parallel(pairs, timeout, out_dir, jobs)
+
+
+def _probe_parallel(pairs: list[dict], timeout: int, out_dir: Path, jobs: int) -> dict:
+    """Fan the pairs across ``jobs`` git worktrees -- each is an isolated checkout, so probes
+    mutate private files and never corrupt one another. Worktrees are always torn down."""
+    import concurrent.futures
+    import tempfile
+
+    jobs = min(jobs, len(pairs))
+    base = Path(tempfile.mkdtemp(prefix="mut-enrol-wt-", dir=out_dir))
+    worktrees: list[Path] = []
+    results: list[ProbeResult] = []
+    try:
+        worktrees = [_add_worktree(base, i) for i in range(jobs)]
+
+        def _run_lane(lane: int) -> list[ProbeResult]:
+            wt = worktrees[lane]
+            out: list[ProbeResult] = []
+            for pair in pairs[lane::jobs]:  # round-robin -> even lane lengths
+                out.append(probe_one(pair["module"], pair["test"], timeout, out_dir, worktree=wt))
+            return out
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
+            for lane_results in pool.map(_run_lane, range(jobs)):
+                results.extend(lane_results)
+    finally:
+        for wt in worktrees:
+            _remove_worktree(wt)
+        subprocess.run(["git", "worktree", "prune"], cwd=ROOT, capture_output=True, text=True)
+        try:
+            base.rmdir()
+        except OSError:
+            pass
+    return _report(results)
 
 
 def _dirty_worktree() -> bool:
@@ -316,11 +388,17 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--max-sites", type=int, default=16)
     d.add_argument("--roots", default="")
 
-    p = sub.add_parser("probe", help="probe each pair serially, emit a classified trace")
+    p = sub.add_parser("probe", help="probe each pair (serial, or --jobs N via worktrees)")
     p.add_argument("--pairs", required=True)
     p.add_argument("--timeout", type=int, default=480)
     p.add_argument("--out-dir", default=None)
     p.add_argument("--json", dest="json_out", default=None)
+    p.add_argument(
+        "--jobs",
+        type=int,
+        default=1,
+        help="parallel probes across N isolated git worktrees (1 = serial on the main tree)",
+    )
 
     e = sub.add_parser("enrol", help="add CLEAN results to the ledger (--apply to write)")
     e.add_argument("--report", required=True)
@@ -337,7 +415,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "probe":
         pairs = json.loads(Path(args.pairs).read_text(encoding="utf-8"))
         out_dir = Path(args.out_dir) if args.out_dir else ROOT / "artifacts" / "mutation_enrol"
-        report = probe(pairs, args.timeout, out_dir)
+        report = probe(pairs, args.timeout, out_dir, jobs=args.jobs)
         text = json.dumps(report, indent=2) + "\n"
         if args.json_out:
             Path(args.json_out).write_text(text, encoding="utf-8")
