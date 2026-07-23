@@ -116,6 +116,12 @@
       "total": 16,
       "tests": "tests/unit/data/test_unified_adapters.py"
     },
+    "core/data/asset_catalog.py": {
+      "floor": 0.92,
+      "killed": 12,
+      "total": 13,
+      "tests": "tests/unit/data/test_asset_catalog.py"
+    },
     "core/data/feature_catalog.py": {
       "floor": 1.0,
       "killed": 4,
