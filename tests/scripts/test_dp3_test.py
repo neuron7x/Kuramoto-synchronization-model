@@ -16,7 +16,19 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from geosync.dp3_test import evaluate
+from geosync.dp3_test import _sharpe_annualised, evaluate
+
+
+def test_sharpe_is_nan_on_zero_volatility() -> None:
+    """`sd <= 0.0 or not isfinite(sd)` — either condition alone forces NaN.
+
+    A constant return series has zero std, so the annualised Sharpe is undefined
+    and must be NaN, not mu/0 -> ±inf. Under `Or->And` the `sd <= 0` branch no
+    longer fires on its own (a finite zero is finite), leaking an infinite Sharpe
+    into the permutation null.
+    """
+    constant_positive = np.full(8, 0.01, dtype=np.float64)
+    assert np.isnan(_sharpe_annualised(constant_positive)), "zero-vol Sharpe must be NaN, not ±inf"
 
 
 def _equity_csv_from_returns(target: Path, log_rets: np.ndarray) -> Path:
