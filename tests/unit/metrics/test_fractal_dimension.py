@@ -48,3 +48,21 @@ def test_honours_custom_eps_list() -> None:
     # Both are finite; a different resolution grid yields a distinct estimate.
     assert np.isfinite(custom)
     assert custom != default
+
+
+def test_densely_filled_interval_has_dimension_near_one() -> None:
+    """`(hist > 0).sum()` counts OCCUPIED boxes — the whole of box-counting.
+
+    A densely-sampled ramp fills its amplitude interval, so at every resolution nearly every
+    box is occupied and the box-counting dimension of a filled 1-D interval is ~1. Under
+    `Gt -> LtE` the code counts EMPTY boxes instead: for a filled interval that count is ~0 at
+    all resolutions, the log-log slope collapses to ~0, and the reported "dimension" is wrong.
+    The existing finiteness/ordering tests all pass under that mutant; a value assertion tied
+    to the known dimension does not.
+    """
+    dimension = box_counting_dim(np.linspace(0.0, 1.0, 2000))
+    assert dimension > 0.9, (
+        f"a filled 1-D interval must have box-counting dimension ~1, got {dimension:.4f} "
+        "(empty-box counting collapses this to ~0)"
+    )
+    assert dimension < 1.1
