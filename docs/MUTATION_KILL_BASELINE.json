@@ -128,11 +128,23 @@
       "total": 5,
       "tests": "tests/unit/core/test_energy_model.py"
     },
+    "core/indicators/flow_metrics.py": {
+      "floor": 1.0,
+      "killed": 14,
+      "total": 14,
+      "tests": "tests/core/indicators/test_flow_metrics.py"
+    },
     "core/indicators/gauss_bonnet.py": {
       "floor": 1.0,
       "killed": 3,
       "total": 3,
       "tests": "tests/physics/test_gauss_bonnet.py"
+    },
+    "core/indicators/value_inference_pipeline.py": {
+      "floor": 1.0,
+      "killed": 14,
+      "total": 14,
+      "tests": "tests/unit/indicators/test_value_inference_pipeline.py"
     },
     "core/indicators/value_target_contract.py": {
       "floor": 1.0,
@@ -152,6 +164,12 @@
       "total": 1,
       "tests": "tests/unit/core/test_interfaces.py"
     },
+    "core/kuramoto/cli.py": {
+      "floor": 1.0,
+      "killed": 3,
+      "total": 3,
+      "tests": "tests/unit/core/test_kuramoto_cli.py"
+    },
     "core/kuramoto/dynamic_graph.py": {
       "floor": 1.0,
       "killed": 8,
@@ -169,6 +187,12 @@
       "killed": 9,
       "total": 9,
       "tests": "tests/unit/core/test_kuramoto_identification.py"
+    },
+    "core/kuramoto/phase_correction.py": {
+      "floor": 1.0,
+      "killed": 13,
+      "total": 13,
+      "tests": "tests/unit/physics/test_kuramoto_phase_correction.py"
     },
     "core/kuramoto/second_order.py": {
       "floor": 0.76,
@@ -278,6 +302,12 @@
       "total": 8,
       "tests": "tests/unit/physics/test_T4_thermodynamic_risk.py"
     },
+    "core/physics/uncertainty.py": {
+      "floor": 1.0,
+      "killed": 11,
+      "total": 11,
+      "tests": "tests/unit/physics/test_uncertainty.py"
+    },
     "core/strategies/dro_ara_filter.py": {
       "floor": 1.0,
       "killed": 4,
@@ -295,6 +325,12 @@
       "killed": 4,
       "total": 4,
       "tests": "tests/unit/strategies/test_signals.py"
+    },
+    "core/strategies/trading.py": {
+      "floor": 1.0,
+      "killed": 10,
+      "total": 10,
+      "tests": "tests/unit/strategies/test_trading_strategies.py"
     },
     "core/utils/numeric_constants.py": {
       "floor": 1.0,
@@ -403,6 +439,12 @@
       "killed": 7,
       "total": 7,
       "tests": "tests/test_neuroeconomics_loop.py"
+    },
+    "geosync/neuroeconomics/reset_wave_distributed.py": {
+      "floor": 1.0,
+      "killed": 10,
+      "total": 10,
+      "tests": "tests/test_reset_wave_distributed_resilience.py"
     },
     "geosync/pipeline_status_check.py": {
       "floor": 0.87,

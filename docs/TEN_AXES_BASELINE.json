@@ -23,13 +23,17 @@
     "core/data/gap_validator.py",
     "core/data/leakage.py",
     "core/engine/energy.py",
+    "core/indicators/flow_metrics.py",
     "core/indicators/gauss_bonnet.py",
+    "core/indicators/value_inference_pipeline.py",
     "core/indicators/value_target_contract.py",
     "core/integration/adapters.py",
     "core/interfaces.py",
+    "core/kuramoto/cli.py",
     "core/kuramoto/dynamic_graph.py",
     "core/kuramoto/early_stopping.py",
     "core/kuramoto/natural_frequency.py",
+    "core/kuramoto/phase_correction.py",
     "core/kuramoto/second_order.py",
     "core/metrics/direction_index.py",
     "core/metrics/fractal_dimension.py",
@@ -48,9 +52,11 @@
     "core/physics/relativity.py",
     "core/physics/stuart_landau_es.py",
     "core/physics/thermodynamic_risk.py",
+    "core/physics/uncertainty.py",
     "core/strategies/dro_ara_filter.py",
     "core/strategies/objectives.py",
     "core/strategies/signals.py",
+    "core/strategies/trading.py",
     "core/utils/numeric_constants.py",
     "core/utils/path_validation.py",
     "core/utils/secure_errors.py",
@@ -69,6 +75,7 @@
     "geosync/neuroeconomics/ergodicity_correction.py",
     "geosync/neuroeconomics/pnl_attribution.py",
     "geosync/neuroeconomics/prior_integration.py",
+    "geosync/neuroeconomics/reset_wave_distributed.py",
     "geosync/pipeline_status_check.py",
     "geosync/risk/environment.py",
     "geosync/risk/risk_core.py",
@@ -135,7 +142,7 @@
   },
   "axes_unmeasured": [],
   "weakest_axis": "completeness",
-  "weakest_score": 0.122066,
+  "weakest_score": 0.13302,
   "axes": {
     "elegance": {
       "state": "MEASURED",
@@ -205,9 +212,9 @@
       "state": "MEASURED",
       "probes": 4,
       "measured": 4,
-      "score": 0.122066,
+      "score": 0.13302,
       "binding_probe": "mutation_calibration",
-      "mean_informational": 0.627723
+      "mean_informational": 0.630461
     },
     "reproducibility": {
       "state": "MEASURED",
@@ -341,9 +348,9 @@
       "axis": "completeness",
       "procedure": "1 - (runtime-root modules whose mutation-ratchet enrolment in docs/MUTATION_KILL_BASELINE.json does not verify here) / (all runtime .py files)",
       "state": "MEASURED",
-      "debt": 561,
+      "debt": 554,
       "population": 639,
-      "score": 0.122066
+      "score": 0.13302
     },
     {
       "id": "assertion_bearing_tests",
