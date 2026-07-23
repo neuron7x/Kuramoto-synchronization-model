@@ -20,6 +20,12 @@
       "total": 1,
       "tests": "tests/governance/test_typed_models.py"
     },
+    "application/risk/risk_manager.py": {
+      "floor": 1.0,
+      "killed": 3,
+      "total": 3,
+      "tests": "tests/unit/test_risk_manager_facade.py"
+    },
     "application/secrets/rotation.py": {
       "floor": 1.0,
       "killed": 5,

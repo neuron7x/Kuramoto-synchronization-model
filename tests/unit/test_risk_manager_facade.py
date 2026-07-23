@@ -8,7 +8,7 @@ import pytest
 import yaml
 
 from execution.risk import RiskLimits, RiskManager
-from src.risk.risk_manager import KillSwitchState, RiskManagerFacade
+from application.risk.risk_manager import KillSwitchState, RiskManagerFacade
 from src.security import AccessController, AccessDeniedError, AccessPolicy
 
 

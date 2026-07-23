@@ -76,6 +76,7 @@ from application.api.security import (
     verify_optional_request_identity,
     verify_request_identity,
 )
+from application.risk.risk_manager import RiskManagerFacade
 from application.settings import (
     AdminApiSettings,
     ApiRateLimitSettings,
@@ -96,7 +97,6 @@ from src.admin.remote_control import (
     create_remote_control_router,
 )
 from src.audit.audit_logger import AuditLogger, HttpAuditSink
-from src.risk.risk_manager import RiskManagerFacade
 
 ResponseModelT = TypeVar("ResponseModelT", bound=BaseModel)
 
