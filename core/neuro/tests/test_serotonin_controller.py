@@ -15,8 +15,6 @@ import numpy as np
 import pytest
 import yaml
 
-# Add project root to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 # Direct import to avoid dependency issues in tests
 spec = importlib.util.spec_from_file_location(
