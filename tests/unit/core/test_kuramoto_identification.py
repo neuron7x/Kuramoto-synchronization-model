@@ -459,3 +459,31 @@ class TestFrustrationEstimator:
         assert alpha.alpha.flags.writeable is False
         assert np.all(np.abs(alpha.alpha) <= np.pi + 1e-9)
         assert alpha.method == "profile_likelihood"
+
+
+class TestNaturalFrequencyMethodDispatch:
+    """`if method == "median"` selects the robust estimator; the branch must be the one taken."""
+
+    def test_median_and_mean_diverge_on_a_skewed_sample(self) -> None:
+        """Under `Eq -> NotEq` a `method="median"` request silently runs a different branch.
+
+        Clean data hides it (median ~= mean), so the estimators must be probed on a sample
+        with an OUTLIER, where the median rejects it and the mean is dragged toward it. Each
+        method must return its own estimator's value.
+        """
+        import numpy as np
+
+        from core.kuramoto.natural_frequency import estimate_natural_frequencies_from_theta
+
+        rng = np.random.default_rng(0)
+        dt = 0.01
+        steps = 400
+        # A steady 1.0 rad/step drift with one large late jump -> skewed instantaneous freq.
+        theta = np.cumsum(np.full((steps, 1), 1.0 * dt), axis=0) + rng.normal(0, 1e-4, (steps, 1))
+        theta[-1, 0] += 5.0  # outlier spike in the last instantaneous frequency
+
+        median = estimate_natural_frequencies_from_theta(theta, dt=dt, method="median")
+        mean = estimate_natural_frequencies_from_theta(theta, dt=dt, method="mean")
+        assert not np.allclose(median, mean), "median and mean must differ on skewed data"
+        # The median holds the true drift (1.0); the mean is dragged off by the spike.
+        assert median[0] > mean[0]

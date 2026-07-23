@@ -193,3 +193,16 @@ class TestInputValidation:
     def test_T_base_must_be_positive(self):
         with pytest.raises(ValueError):
             ThermodynamicRiskGate(T_base=0)
+
+
+def test_free_energy_admissibility_boundary(gate) -> None:
+    """`return dF <= 0.0` -- the gate admits a position update iff free energy does not rise.
+
+    Under `LtE -> Gt` the admissibility inverts: an energy-INCREASING update (dF > 0) is
+    admitted and an energy-lowering one is blocked -- the opposite of the control objective
+    (INV-FE: F non-increasing under admissible updates). Pinned on both sides of zero.
+    """
+    # dS = 0 so dF = dU exactly; sign of dU is the sign of dF.
+    assert gate.gate(dU=-1.0, dS=0.0, kappa_min=0.0) is True  # dF = -1 <= 0 -> admit
+    assert gate.gate(dU=1.0, dS=0.0, kappa_min=0.0) is False  # dF = +1  > 0 -> block
+    assert gate.gate_with_details(dU=1.0, dS=0.0, kappa_min=0.0)["allowed"] is False
