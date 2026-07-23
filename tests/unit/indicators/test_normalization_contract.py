@@ -187,6 +187,28 @@ def test_missing_transform_config_hash_fails_closed() -> None:
     assert any(f.code == "MISSING_TRANSFORM_CONFIG_HASH" for f in report.findings)
 
 
+@pytest.mark.parametrize(
+    ("field", "code"),
+    [
+        ("transform", "MISSING_TRANSFORM"),
+        ("raw_hash", "MISSING_RAW_HASH"),
+        ("normalized_hash", "MISSING_OUTPUT_HASH"),
+        ("transform_config_hash", "MISSING_TRANSFORM_CONFIG_HASH"),
+    ],
+)
+def test_whitespace_only_provenance_field_fails_closed(field: str, code: str) -> None:
+    """A blank-but-non-empty value is still missing.
+
+    Each guard is `not X or not X.strip()`; whitespace ("   " is truthy) fires
+    only the second disjunct, so under Or->And the finding vanishes and a
+    provenance-less spec leaks through. The sibling empty-string tests cannot
+    catch this — there both disjuncts are True, so And and Or agree.
+    """
+    report = validate_normalization([_clean_spec(**{field: "   "})])
+    assert not report.ok
+    assert any(f.code == code for f in report.findings)
+
+
 def test_missing_output_schema_fails_closed() -> None:
     report = validate_normalization([_clean_spec(output_schema=())])
     assert not report.ok

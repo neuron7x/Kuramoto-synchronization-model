@@ -61,6 +61,37 @@ def _drive_to_audit(cycle: Cycle, *, components: ValueComponents) -> None:
         cycle.advance(stage, summary=f"stage {stage.value}", components=components)
 
 
+def test_cross_domain_hits_recorded_only_on_the_cross_domain_stage() -> None:
+    """`next_stage is CROSS_DOMAIN and hits` — the stage guard is conjunctive.
+
+    Drives to CROSS_DOMAIN with no hits, then advances CROSS_DOMAIN -> MEANING_FACT
+    carrying hits. Those hits must NOT be recorded: they belong to a different
+    stage. Under `And->Or` the non-empty hits alone would satisfy the guard and
+    leak into a non-cross-domain transition.
+    """
+    components = _components()
+    cycle = Cycle(seed_summary="cross-domain leakage guard")
+    for stage in _PROGRESSION:
+        if stage is Stage.STABILITY:
+            cycle.set_falsification_contract("break rule for stability precondition")
+        cycle.advance(stage, summary=f"stage {stage.value}", components=components)
+        if stage is Stage.CROSS_DOMAIN:
+            break
+    assert cycle.stage is Stage.CROSS_DOMAIN
+    assert list(cycle._state.cross_domain_hits) == []
+
+    cycle.advance(
+        Stage.MEANING_FACT,
+        summary="stage meaning_fact",
+        components=components,
+        cross_domain_hits=("must_not_be_recorded",),
+    )
+    assert list(cycle._state.cross_domain_hits) == [], (
+        "hits passed on a MEANING_FACT transition must be ignored; the guard "
+        "requires next_stage IS cross_domain AND hits"
+    )
+
+
 def test_legal_transitions_only_allow_canonical_path() -> None:
     assert is_legal(Stage.RAW_SIGNAL, Stage.CLAIM)
     assert not is_legal(Stage.RAW_SIGNAL, Stage.AUDIT)
