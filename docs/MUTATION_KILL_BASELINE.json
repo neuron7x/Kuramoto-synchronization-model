@@ -284,6 +284,12 @@
       "total": 15,
       "tests": "tests/unit/neuro/test_fractal_metrics.py"
     },
+    "core/physics/causality.py": {
+      "floor": 1.0,
+      "killed": 10,
+      "total": 10,
+      "tests": "tests/physics/test_causality.py"
+    },
     "core/physics/cognitive_core.py": {
       "floor": 1.0,
       "killed": 12,
@@ -295,6 +301,12 @@
       "killed": 7,
       "total": 7,
       "tests": "tests/unit/physics/test_T5_coulomb.py"
+    },
+    "core/physics/forman_ricci.py": {
+      "floor": 1.0,
+      "killed": 12,
+      "total": 12,
+      "tests": "tests/unit/physics/test_T3_forman_ricci.py"
     },
     "core/physics/free_energy_variational.py": {
       "floor": 1.0,
@@ -319,6 +331,12 @@
       "killed": 6,
       "total": 6,
       "tests": "tests/unit/physics/test_maxwell.py"
+    },
+    "core/physics/metric_consistency.py": {
+      "floor": 1.0,
+      "killed": 15,
+      "total": 15,
+      "tests": "tests/physics/test_metric_consistency.py"
     },
     "core/physics/newton.py": {
       "floor": 1.0,
