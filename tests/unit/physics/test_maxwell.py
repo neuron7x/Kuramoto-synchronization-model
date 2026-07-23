@@ -61,3 +61,38 @@ class TestMaxwellEquations:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+def test_divergence_finite_difference_boundaries() -> None:
+    """`n < 2 -> zeros` and `n > 2 -> central differences` are the FD stencil boundaries.
+
+    Under `Lt -> GtE` a real field returns all-zero divergence; under `Gt -> LtE` the interior
+    points skip the central difference and stay zero. A linear ramp has constant slope
+    everywhere, so its divergence must equal that slope at every point including the interior.
+    """
+    assert np.all(compute_market_field_divergence(np.array([42.0])) == 0.0)  # n < 2
+
+    ramp = np.arange(5.0)  # slope 1 -> divergence 1.0 everywhere (central diff on interior)
+    div = compute_market_field_divergence(ramp, dx=1.0)
+    assert np.allclose(div, 1.0), f"interior central-difference divergence wrong: {div}"
+
+    two = compute_market_field_divergence(np.array([100.0, 200.0]), dx=1.0)
+    assert np.allclose(two, [100.0, 100.0])  # n == 2 forward/backward, non-zero
+
+
+def test_curl_finite_difference_boundaries() -> None:
+    """The curl stencil mirrors divergence: `n < 2 -> zeros`, interior uses central differences.
+
+    A field rotating with x (Fy = x, Fx = 0) has constant curl 1.0 everywhere; under the
+    mutated size guards the interior would stay 0 (Gt->LtE) or the whole field zero (Lt->GtE).
+    """
+    with pytest.raises(ValueError, match="same length"):
+        compute_market_field_curl(np.zeros(3), np.zeros(4))
+
+    assert np.all(compute_market_field_curl(np.array([1.0]), np.array([1.0])) == 0.0)  # n < 2
+
+    x = np.arange(5.0)
+    fx = 2.0 * x  # dFx/dy = 2 (varies -> pins the dFx/dy central-difference branch too)
+    fy = x.copy()  # dFy/dx = 1  ->  curl = 1 - 2 = -1 everywhere
+    curl = compute_market_field_curl(fx, fy, dx=1.0, dy=1.0)
+    assert np.allclose(curl, -1.0), f"interior central-difference curl wrong: {curl}"
