@@ -122,6 +122,12 @@
       "total": 3,
       "tests": "tests/physics/test_gauss_bonnet.py"
     },
+    "core/indicators/value_target_contract.py": {
+      "floor": 1.0,
+      "killed": 5,
+      "total": 5,
+      "tests": "tests/unit/indicators/test_value_target_contract.py"
+    },
     "core/integration/adapters.py": {
       "floor": 1.0,
       "killed": 3,
