@@ -232,6 +232,37 @@ class TestSystemIntegrator:
         assert health["components"]["total"] == 1
         assert "test_component" in health["component_health"]
 
+    def test_unified_health_counts_degraded_and_failed_by_exact_status(self) -> None:
+        """degraded/failed tallies key off the EXACT status, never its negation.
+
+        Registers one RUNNING, one DEGRADED and one FAILED component and pins the
+        per-status counts. Under `status == DEGRADED` -> `!= DEGRADED` (or the
+        FAILED equivalent) the tally would invert to count the other two, so the
+        exact-count assertions catch both comparison mutants; the derived
+        overall_status confirms the failed branch drives 'critical'.
+        """
+        config = IntegrationConfig(auto_start_services=False)
+        integrator = SystemIntegrator(config)
+        for name, status, ok in (
+            ("running_one", ComponentStatus.RUNNING, True),
+            ("degraded_one", ComponentStatus.DEGRADED, False),
+            ("failed_one", ComponentStatus.FAILED, False),
+        ):
+            integrator.register_custom_component(
+                name=name,
+                instance=MagicMock(),
+                health_hook=lambda s=status, h=ok: ComponentHealth(status=s, healthy=h),
+            )
+        integrator.bootstrap()
+        integrator.start_all()
+
+        health = integrator.get_unified_health()
+
+        assert health["components"]["total"] == 3
+        assert health["components"]["degraded"] == 1
+        assert health["components"]["failed"] == 1
+        assert health["overall_status"] == "critical"
+
     def test_is_system_healthy(self) -> None:
         """Test checking if system is healthy."""
         config = IntegrationConfig(auto_start_services=False)

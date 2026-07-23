@@ -152,6 +152,12 @@
       "total": 3,
       "tests": "tests/physics/test_gauss_bonnet.py"
     },
+    "core/indicators/normalization_contract.py": {
+      "floor": 1.0,
+      "killed": 10,
+      "total": 10,
+      "tests": "tests/unit/indicators/test_normalization_contract.py"
+    },
     "core/indicators/value_inference_pipeline.py": {
       "floor": 1.0,
       "killed": 14,
@@ -169,6 +175,12 @@
       "killed": 3,
       "total": 3,
       "tests": "tests/unit/integration/test_adapters.py"
+    },
+    "core/integration/system_integrator.py": {
+      "floor": 1.0,
+      "killed": 8,
+      "total": 8,
+      "tests": "tests/unit/integration/test_system_integrator.py"
     },
     "core/interfaces.py": {
       "floor": 1.0,
@@ -499,6 +511,12 @@
       "killed": 6,
       "total": 6,
       "tests": "tests/physics_contracts/test_physics_negative_controls.py"
+    },
+    "runtime/cognitive_bridge/cycle.py": {
+      "floor": 1.0,
+      "killed": 4,
+      "total": 4,
+      "tests": "tests/runtime/cognitive_bridge/test_cycle.py"
     },
     "runtime/filters/vlpo_core_filter/data/sensory_calibrator.py": {
       "floor": 1.0,
