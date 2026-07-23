@@ -80,6 +80,12 @@
       "total": 4,
       "tests": "tests/unit/architecture_integrator/test_integrator.py"
     },
+    "core/architecture_integrator/validator.py": {
+      "floor": 1.0,
+      "killed": 6,
+      "total": 6,
+      "tests": "tests/unit/architecture_integrator/test_validator.py"
+    },
     "core/config/hydra_profiles.py": {
       "floor": 1.0,
       "killed": 4,
