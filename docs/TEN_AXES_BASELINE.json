@@ -106,6 +106,7 @@
     "physics_contracts/manifold/evidence_binding.py",
     "physics_contracts/manifold/fixtures.py",
     "physics_contracts/manifold/negative_controls.py",
+    "physics_contracts/manifold/ricci_trace.py",
     "runtime/cognitive_bridge/cycle.py",
     "runtime/filters/vlpo_core_filter/data/sensory_calibrator.py",
     "runtime/inference_promotion_brake.py",
@@ -169,7 +170,7 @@
   },
   "axes_unmeasured": [],
   "weakest_axis": "completeness",
-  "weakest_score": 0.173709,
+  "weakest_score": 0.175274,
   "axes": {
     "elegance": {
       "state": "MEASURED",
@@ -239,9 +240,9 @@
       "state": "MEASURED",
       "probes": 4,
       "measured": 4,
-      "score": 0.173709,
+      "score": 0.175274,
       "binding_probe": "mutation_calibration",
-      "mean_informational": 0.640647
+      "mean_informational": 0.641039
     },
     "reproducibility": {
       "state": "MEASURED",
@@ -375,9 +376,9 @@
       "axis": "completeness",
       "procedure": "1 - (runtime-root modules whose mutation-ratchet enrolment in docs/MUTATION_KILL_BASELINE.json does not verify here) / (all runtime .py files)",
       "state": "MEASURED",
-      "debt": 528,
+      "debt": 527,
       "population": 639,
-      "score": 0.173709
+      "score": 0.175274
     },
     {
       "id": "assertion_bearing_tests",
@@ -385,8 +386,8 @@
       "procedure": "1 - (assertion-free test functions) / (all test functions under tests/)",
       "state": "MEASURED",
       "debt": 125,
-      "population": 18838,
-      "score": 0.993364
+      "population": 18841,
+      "score": 0.993366
     },
     {
       "id": "skip_free_tests",
@@ -394,8 +395,8 @@
       "procedure": "1 - (skip/skipif/xfail markers) / (all test functions under tests/) -- markers are a LOWER bound on disabled tests",
       "state": "MEASURED",
       "debt": 113,
-      "population": 18838,
-      "score": 0.994001
+      "population": 18841,
+      "score": 0.994002
     },
     {
       "id": "ambient_determinism",

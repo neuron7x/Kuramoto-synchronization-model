@@ -626,6 +626,12 @@
       "total": 6,
       "tests": "tests/physics_contracts/test_physics_negative_controls.py"
     },
+    "physics_contracts/manifold/ricci_trace.py": {
+      "floor": 1.0,
+      "killed": 13,
+      "total": 13,
+      "tests": "tests/physics_contracts/test_ricci_flow_trace.py"
+    },
     "runtime/cognitive_bridge/cycle.py": {
       "floor": 1.0,
       "killed": 4,

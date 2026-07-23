@@ -18,6 +18,7 @@ import networkx as nx
 import pytest
 
 from physics_contracts.manifold.ricci_trace import (
+    _is_finite,
     PRICE_GRAPH_DOMAIN,
     RicciFlowTrace,
     build_ricci_flow_trace,
@@ -115,3 +116,40 @@ def test_build_ricci_flow_trace_rejects_tampered_curvature_field() -> None:
             validity_domain="general_topology",
             curvature_field=tampered,
         )
+
+
+def test_is_finite_rejects_inf_and_nan() -> None:
+    """`x == x and x not in (inf, -inf)` -- both halves required.
+
+    NaN fails the first half, ±inf the second; under And->Or either would read
+    as finite and leak a non-finite energy/curvature into the trace.
+    """
+    assert _is_finite(1.0) is True
+    assert _is_finite(float("inf")) is False
+    assert _is_finite(float("-inf")) is False
+    assert _is_finite(float("nan")) is False
+
+
+def test_negative_flow_energy_is_rejected() -> None:
+    """`not _is_finite(energy) or energy < 0.0` -- a finite negative energy fails.
+
+    Rule-Zero note: F = Σ κ_e² ≥ 0 is a definitional non-negativity contract on
+    the flow energy, not a tunable law. Under Or->And a finite but negative
+    energy slips past the guard.
+    """
+    with pytest.raises(ValueError, match="non-negative"):
+        _trace(flow_energy_before=-1.0)
+
+
+def test_classify_monotonicity_rejects_non_finite_energy() -> None:
+    """`not _is_finite(before) or not _is_finite(after)` -- EITHER NaN fails.
+
+    Under Or->And one finite energy masks a NaN partner and the classification
+    proceeds on a non-finite comparison.
+    """
+    import math
+
+    with pytest.raises(ValueError, match="finite"):
+        classify_monotonicity(math.nan, 0.0)
+    with pytest.raises(ValueError, match="finite"):
+        classify_monotonicity(0.0, math.nan)
