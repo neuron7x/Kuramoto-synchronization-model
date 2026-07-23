@@ -269,3 +269,31 @@ def test_free_energy_property_finite_under_finite_inputs(
         f"q=({mu_q}, {log_var_q}), p=({mu_p}, {log_var_p}), s={s}, "
         f"obs_log_var={obs_log_var}."
     )
+
+
+def test_diagonal_belief_rejects_any_nonfinite_component() -> None:
+    """`not (isfinite(mean).all() and isfinite(log_var).all())` -- ALL components must be finite.
+
+    Under `And -> Or` the guard fires only when BOTH arrays are entirely non-finite, so a
+    belief with a single NaN mean (or log-variance) is silently admitted into the free-energy
+    computation. One NaN in either field must fail closed.
+    """
+    from core.physics.free_energy_variational import DiagonalGaussianBelief
+
+    with pytest.raises(ValueError, match="all-finite"):
+        DiagonalGaussianBelief(mean=np.array([1.0, np.nan]), log_variance=np.array([0.0, 0.0]))
+    with pytest.raises(ValueError, match="all-finite"):
+        DiagonalGaussianBelief(mean=np.array([1.0, 2.0]), log_variance=np.array([0.0, np.inf]))
+    # A fully finite belief is admitted.
+    DiagonalGaussianBelief(mean=np.array([1.0, 2.0]), log_variance=np.array([0.0, -1.0]))
+
+
+def test_expected_log_likelihood_rejects_nonfinite_observation() -> None:
+    """`not (isfinite(observation) and isfinite(observation_log_variance))` fail-closes."""
+    from core.physics.free_energy_variational import GaussianBelief, expected_log_likelihood
+
+    q = GaussianBelief(mean=0.0, log_variance=0.0)
+    with pytest.raises(ValueError):
+        expected_log_likelihood(q, observation=float("nan"), observation_log_variance=0.0)
+    with pytest.raises(ValueError):
+        expected_log_likelihood(q, observation=0.0, observation_log_variance=float("inf"))
