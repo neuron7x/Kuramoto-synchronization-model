@@ -188,6 +188,12 @@
       "total": 7,
       "tests": "tests/unit/physics/test_T5_coulomb.py"
     },
+    "core/physics/gravity.py": {
+      "floor": 1.0,
+      "killed": 5,
+      "total": 5,
+      "tests": "tests/unit/physics/test_gravity.py"
+    },
     "core/physics/newton.py": {
       "floor": 1.0,
       "killed": 4,
@@ -247,6 +253,12 @@
       "killed": 3,
       "total": 3,
       "tests": "tests/unit/utils/test_path_validation.py"
+    },
+    "core/utils/secure_errors.py": {
+      "floor": 0.71,
+      "killed": 5,
+      "total": 7,
+      "tests": "tests/coverage_batch_a/test_secure_errors.py"
     },
     "core/versioning.py": {
       "floor": 1.0,

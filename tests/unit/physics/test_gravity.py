@@ -63,3 +63,44 @@ class TestGravitation:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+def test_compute_market_gravity_guards_and_self_exclusion() -> None:
+    """The N-body sum guards: empty -> empty, length mismatch -> raise, and i != j (no self-pull).
+
+    Under the mutated comparisons an empty input proceeds into an error, a length mismatch is
+    accepted, and (critically) `i != j -> i == j` sums each body's pull on ITSELF at zero
+    distance -> a non-finite gravity. A two-body field must be finite and non-zero.
+    """
+    import numpy as np
+
+    from core.physics.gravity import compute_market_gravity
+
+    assert compute_market_gravity(np.array([]), np.array([])).size == 0  # n == 0 branch
+
+    with pytest.raises(ValueError, match="same length"):
+        compute_market_gravity(np.array([100.0, 101.0]), np.array([1.0]))  # size != n
+
+    gravity = compute_market_gravity(np.array([100.0, 105.0]), np.array([10.0, 10.0]))
+    assert gravity.shape == (2,)
+    assert np.all(np.isfinite(gravity)), "self-pull (i == j) at zero distance made gravity non-finite"
+    assert np.any(gravity != 0.0)
+
+
+def test_gravity_center_volume_weighted_unless_volumeless() -> None:
+    """`if total_volume == 0: return mean(prices)` -- fall back to unweighted only with no volume.
+
+    Under `Eq -> NotEq` a real volume profile is discarded for the plain mean, and a
+    volumeless series divides by zero. The volume-weighted centre must differ from the mean
+    when the volume is lopsided.
+    """
+    import numpy as np
+
+    from core.physics.gravity import market_gravity_center
+
+    prices = np.array([100.0, 200.0])
+    weighted = market_gravity_center(prices, np.array([9.0, 1.0]))  # mass at 100
+    assert weighted == pytest.approx(110.0), "volume weighting was discarded for the plain mean"
+
+    volumeless = market_gravity_center(prices, np.array([0.0, 0.0]))
+    assert volumeless == pytest.approx(150.0)  # falls back to unweighted mean
