@@ -140,6 +140,12 @@
       "total": 1,
       "tests": "tests/unit/core/test_interfaces.py"
     },
+    "core/kuramoto/dynamic_graph.py": {
+      "floor": 1.0,
+      "killed": 8,
+      "total": 8,
+      "tests": "tests/unit/core/test_kuramoto_network_engine.py"
+    },
     "core/kuramoto/natural_frequency.py": {
       "floor": 1.0,
       "killed": 9,
@@ -205,6 +211,12 @@
       "killed": 5,
       "total": 5,
       "tests": "tests/unit/physics/test_gravity.py"
+    },
+    "core/physics/maxwell.py": {
+      "floor": 1.0,
+      "killed": 6,
+      "total": 6,
+      "tests": "tests/unit/physics/test_maxwell.py"
     },
     "core/physics/newton.py": {
       "floor": 1.0,

@@ -787,3 +787,26 @@ class TestNetworkKuramotoFeature:
             features = feat.update(row, timestamp=float(500 + k) * 0.05)
             for v in features.values():
                 assert np.isfinite(v), "feature output contains NaN/Inf"
+
+
+def test_detect_breakpoints_uses_real_mad_not_the_degenerate_floor() -> None:
+    """`mad = float(np.median(...)) or 1e-12` -- the 1e-12 is ONLY a zero-MAD fallback.
+
+    Under `Or -> And` a real (non-zero) MAD collapses to 1e-12, so the robust sigma vanishes,
+    every z-score explodes, and EVERY snapshot is flagged as a breakpoint. A series that is
+    stable with small jitter and then makes one large jump must yield exactly that one
+    breakpoint, not the whole timeline.
+    """
+    import numpy as np
+
+    from core.kuramoto.dynamic_graph import detect_breakpoints
+
+    rng = np.random.default_rng(0)
+    n = 3
+    stable = np.tile(np.eye(n), (12, 1, 1)) + rng.normal(0, 1e-3, (12, n, n))
+    jumped = stable.copy()
+    jumped[6:] += 5.0  # one large regime shift at index 6 (breakpoint at diff 5 -> snapshot 6)
+
+    idx = detect_breakpoints(jumped, z_threshold=2.5)
+    assert idx.size == 1, f"expected exactly one breakpoint, got {idx.size}: {idx}"
+    assert idx[0] == 6
