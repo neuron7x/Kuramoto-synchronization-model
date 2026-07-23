@@ -244,3 +244,18 @@ class TestSafeStr:
 
         out = safe_str(Bad())
         assert out == "<Bad object>"
+
+
+def test_error_context_is_preserved_not_dropped() -> None:
+    """`self.context or {}` / `context or {}` must KEEP supplied context, defaulting only when empty.
+
+    Under `Or -> And` a non-empty context collapses to `{}`, so the diagnostic context is
+    silently dropped from exactly the errors that carried it -- the log loses the very fields
+    that make an error triageable.
+    """
+    err = SecureError("public", detail_message="internal", request_id="abc-123", attempt=2)
+    assert err.context.get("request_id") == "abc-123"
+    assert err.context.get("attempt") == 2
+
+    empty = SecureError("public")
+    assert empty.context == {}
