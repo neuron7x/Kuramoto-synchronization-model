@@ -158,6 +158,12 @@
       "total": 8,
       "tests": "tests/unit/core/test_kuramoto_network_engine.py"
     },
+    "core/kuramoto/early_stopping.py": {
+      "floor": 1.0,
+      "killed": 5,
+      "total": 5,
+      "tests": "tests/unit/kuramoto/test_early_stopping.py"
+    },
     "core/kuramoto/natural_frequency.py": {
       "floor": 1.0,
       "killed": 9,
