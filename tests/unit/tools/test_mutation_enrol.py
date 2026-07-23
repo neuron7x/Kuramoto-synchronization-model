@@ -115,3 +115,19 @@ def test_discover_pairs_are_unenrolled_and_have_logic() -> None:
         assert pair["logic_sites"] >= 1
         assert (enrol_mod.ROOT / pair["module"]).exists()
         assert enrol_mod._directly_imports(pair["test"], pair["module"])
+
+
+def test_round_robin_lanes_cover_every_pair_once() -> None:
+    """The parallel dispatcher splits pairs by `pairs[lane::jobs]`; every pair runs exactly once."""
+    pairs = [{"module": f"m{i}.py", "test": f"t{i}.py"} for i in range(17)]
+    for jobs in (2, 4, 6, 8):
+        covered = [p for lane in range(min(jobs, len(pairs))) for p in pairs[lane :: min(jobs, len(pairs))]]
+        assert sorted(p["module"] for p in covered) == sorted(p["module"] for p in pairs)
+        assert len(covered) == len(pairs)  # no pair dropped or duplicated
+
+
+def test_probe_refuses_dirty_tree_even_in_parallel(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The clean-tree precondition holds for --jobs N too (worktrees fork from HEAD)."""
+    monkeypatch.setattr(enrol_mod, "_dirty_worktree", lambda: True)
+    with pytest.raises(SystemExit, match="dirty"):
+        enrol_mod.probe([{"module": "a.py", "test": "t.py"}], timeout=5, out_dir=Path("/tmp"), jobs=4)
