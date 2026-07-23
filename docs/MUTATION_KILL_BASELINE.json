@@ -362,6 +362,12 @@
       "total": 10,
       "tests": "tests/unit/strategies/test_trading_strategies.py"
     },
+    "core/utils/logging.py": {
+      "floor": 1.0,
+      "killed": 5,
+      "total": 5,
+      "tests": "tests/unit/test_utils_logging.py"
+    },
     "core/utils/numeric_constants.py": {
       "floor": 1.0,
       "killed": 2,

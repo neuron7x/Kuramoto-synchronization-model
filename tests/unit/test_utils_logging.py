@@ -10,6 +10,7 @@ import logging
 
 import pytest
 
+import core.utils.logging as log_mod
 from core.utils.logging import JSONFormatter, StructuredLogger, configure_logging
 
 
@@ -26,6 +27,62 @@ def _make_record(**extra: object) -> logging.LogRecord:
     for key, value in extra.items():
         setattr(record, key, value)
     return record
+
+
+def test_trace_fields_require_correlation_flag_and_span(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`_TRACE_LOG_CORRELATION and get_current_span is not None` is conjunctive.
+
+    With correlation DISABLED, no trace_id/span_id may appear even when a live
+    span is importable. Under `And->Or` the mere presence of get_current_span
+    would satisfy the guard and leak trace fields the operator switched off.
+    """
+
+    class _Ctx:
+        is_valid = True
+        trace_id = 0x1234
+        span_id = 0xABCD
+
+    class _Span:
+        def get_span_context(self) -> _Ctx:
+            return _Ctx()
+
+    monkeypatch.setattr(log_mod, "_TRACE_LOG_CORRELATION", False)
+    monkeypatch.setattr(log_mod, "get_current_span", lambda: _Span(), raising=False)
+
+    payload = json.loads(JSONFormatter().format(_make_record()))
+    assert "trace_id" not in payload
+    assert "span_id" not in payload
+
+    # Positive control: with the flag ON the same span DOES inject trace fields,
+    # proving the omission above is the flag's doing, not a dead span.
+    monkeypatch.setattr(log_mod, "_TRACE_LOG_CORRELATION", True)
+    payload_on = json.loads(JSONFormatter().format(_make_record()))
+    assert payload_on["trace_id"] == f"{0x1234:032x}"
+
+
+def test_operation_start_log_requires_emit_start_even_when_level_enabled(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """`emit_start and isEnabledFor(level)` is conjunctive.
+
+    The prior suppression test runs at DEBUG under an INFO capture, so
+    isEnabledFor is False and both And/Or agree. Here the level IS enabled, so
+    only `emit_start` can gate the start line; under `And->Or` an enabled level
+    alone would emit 'Starting operation' despite emit_start=False.
+    """
+    caplog.set_level(logging.INFO)
+    logger = StructuredLogger("geosync.ops.l232", correlation_id="cid")
+
+    with logger.operation("quiet_op", level=logging.INFO, emit_start=False, emit_success=False):
+        pass
+    assert not any("Starting operation" in r.message for r in caplog.records)
+
+    # Positive control: emit_start=True at the same enabled level DOES log it.
+    with logger.operation("loud_op", level=logging.INFO, emit_start=True, emit_success=False):
+        pass
+    assert any("Starting operation: loud_op" in r.message for r in caplog.records)
 
 
 def test_json_formatter_includes_extras_and_exception() -> None:
