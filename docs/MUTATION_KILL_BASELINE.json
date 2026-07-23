@@ -224,6 +224,12 @@
       "total": 21,
       "tests": "tests/unit/physics/test_T18b_second_order_stability_guard.py tests/unit/physics/test_second_order_stability_audit.py"
     },
+    "core/maintenance/backups.py": {
+      "floor": 1.0,
+      "killed": 12,
+      "total": 12,
+      "tests": "tests/unit/core/test_maintenance_backups.py"
+    },
     "core/metrics/direction_index.py": {
       "floor": 1.0,
       "killed": 3,
@@ -410,6 +416,12 @@
       "total": 1,
       "tests": "tests/unit/execution/test_shadow_router_workflows.py"
     },
+    "geosync/cli/amm_cli.py": {
+      "floor": 1.0,
+      "killed": 8,
+      "total": 8,
+      "tests": "tests/unit/cli/test_amm_cli.py"
+    },
     "geosync/estimators/augmented_ricci.py": {
       "floor": 1.0,
       "killed": 14,
@@ -487,6 +499,12 @@
       "killed": 5,
       "total": 5,
       "tests": "tests/unit/geosync/risk/test_risk_core.py"
+    },
+    "geosync/verdict.py": {
+      "floor": 1.0,
+      "killed": 13,
+      "total": 13,
+      "tests": "tests/scripts/test_verdict.py"
     },
     "physics_contracts/manifold/builders.py": {
       "floor": 1.0,

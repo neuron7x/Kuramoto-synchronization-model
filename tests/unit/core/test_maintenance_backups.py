@@ -130,6 +130,20 @@ class TestBackupConfig:
 
         assert config.archive_dir == archive_dir
 
+    def test_custom_pg_dump_binary_is_preserved(self, tmp_path: Path) -> None:
+        """`self.pg_dump_binary or "pg_dump"` keeps a caller-supplied binary.
+
+        The `or` is a fallback for an empty value only. Under `Or->And` a
+        truthy custom path collapses to the literal "pg_dump" (``x and "pg_dump"``
+        returns the last operand), silently discarding the operator's choice.
+        """
+        config = BackupConfig(
+            database_url="postgres://localhost:5432/test",
+            backup_dir=tmp_path / "backups",
+            pg_dump_binary="/opt/pg16/bin/pg_dump",
+        )
+        assert config.pg_dump_binary == "/opt/pg16/bin/pg_dump"
+
 
 class TestBackupResult:
     """Tests for BackupResult dataclass."""
@@ -189,6 +203,26 @@ class TestDatabaseBackupManager:
 
         assert backup_dir.exists()
         assert (backup_dir / "archive").exists()
+
+    def test_manager_honours_custom_archive_dir(self, tmp_path: Path) -> None:
+        """`config.archive_dir or (backup_dir / "archive")` uses the configured dir.
+
+        The config always resolves archive_dir to a truthy Path, so the `or`
+        must pass it straight through. Under `Or->And` the expression collapses
+        to the default ``backup_dir/"archive"`` (``truthy and default``), routing
+        archives to the wrong tree whenever a custom archive_dir was set.
+        """
+        backup_dir = tmp_path / "backups"
+        archive_dir = tmp_path / "custom_archive"
+        config = BackupConfig(
+            database_url="postgres://localhost:5432/test",
+            backup_dir=backup_dir,
+            archive_dir=archive_dir,
+        )
+        manager = DatabaseBackupManager(config=config, dry_run=True)
+
+        assert manager._archive_dir == archive_dir
+        assert manager._archive_dir != backup_dir / "archive"
 
     def test_create_backup_dry_run(self, manager: DatabaseBackupManager) -> None:
         manager.dry_run = True
