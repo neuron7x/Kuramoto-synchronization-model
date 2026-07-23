@@ -104,6 +104,12 @@
       "total": 10,
       "tests": "tests/core/cross_asset_kuramoto/test_invariants.py"
     },
+    "core/data/adapters/unified.py": {
+      "floor": 1.0,
+      "killed": 16,
+      "total": 16,
+      "tests": "tests/unit/data/test_unified_adapters.py"
+    },
     "core/data/feature_catalog.py": {
       "floor": 1.0,
       "killed": 4,
