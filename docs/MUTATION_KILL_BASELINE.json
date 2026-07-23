@@ -134,6 +134,12 @@
       "total": 1,
       "tests": "tests/unit/core/test_interfaces.py"
     },
+    "core/kuramoto/natural_frequency.py": {
+      "floor": 1.0,
+      "killed": 9,
+      "total": 9,
+      "tests": "tests/unit/core/test_kuramoto_identification.py"
+    },
     "core/kuramoto/second_order.py": {
       "floor": 0.76,
       "killed": 16,
@@ -176,6 +182,12 @@
       "total": 12,
       "tests": "tests/physics/test_cognitive_core_admissibility.py tests/physics/test_cognitive_core_runtime_gate.py"
     },
+    "core/physics/coulomb.py": {
+      "floor": 1.0,
+      "killed": 7,
+      "total": 7,
+      "tests": "tests/unit/physics/test_T5_coulomb.py"
+    },
     "core/physics/newton.py": {
       "floor": 1.0,
       "killed": 4,
@@ -199,6 +211,12 @@
       "killed": 26,
       "total": 26,
       "tests": "tests/unit/physics/test_T2b_stuart_landau_es.py"
+    },
+    "core/physics/thermodynamic_risk.py": {
+      "floor": 1.0,
+      "killed": 8,
+      "total": 8,
+      "tests": "tests/unit/physics/test_T4_thermodynamic_risk.py"
     },
     "core/strategies/dro_ara_filter.py": {
       "floor": 1.0,
@@ -349,6 +367,12 @@
       "killed": 1,
       "total": 1,
       "tests": "tests/physics_contracts/test_physics_v2_manifold_contracts.py"
+    },
+    "physics_contracts/manifold/negative_controls.py": {
+      "floor": 1.0,
+      "killed": 6,
+      "total": 6,
+      "tests": "tests/physics_contracts/test_physics_negative_controls.py"
     },
     "runtime/filters/vlpo_core_filter/data/sensory_calibrator.py": {
       "floor": 1.0,
