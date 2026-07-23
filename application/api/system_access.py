@@ -28,6 +28,7 @@ from application.api.rate_limit import (
     build_rate_limiter,
 )
 from application.api.security import get_api_security_settings, verify_request_identity
+from application.security.access_control import AccessDeniedError
 from application.security.rbac import AuthorizationGateway
 from application.settings import (
     ApiRateLimitSettings,
@@ -52,7 +53,6 @@ from observability.notifications import (
     SlackNotifier,
 )
 from src.admin.remote_control import AdminIdentity
-from src.security import AccessDeniedError
 
 
 def _read_version() -> str:

@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Dict, Iterator, Mapping
 
 if TYPE_CHECKING:
-    from src.security import AccessController
+    from application.security.access_control import AccessController
 
     from .vault import SecretVault
 

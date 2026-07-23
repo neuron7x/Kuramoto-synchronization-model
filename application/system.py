@@ -23,6 +23,7 @@ import numpy as np
 import pandas as pd
 
 from analytics.signals.pipeline import FeaturePipelineConfig, SignalFeaturePipeline
+from application.security.access_control import AccessController, AccessDeniedError
 from application.trading import signal_to_dto
 from core.data.async_ingestion import AsyncDataIngestor
 from core.data.connectors.market import BaseMarketDataConnector
@@ -30,7 +31,6 @@ from core.data.ingestion import DataIngestor
 from core.data.models import InstrumentType, PriceTick
 from core.utils.metrics import get_metrics_collector
 from domain import Order, OrderSide, OrderType, Signal, SignalAction
-from src.security import AccessController, AccessDeniedError
 
 # Late binding to keep `execution.*` out of this module's static import
 # graph (commit-acceptor forbidden_import_patterns gate enforced by

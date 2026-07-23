@@ -15,10 +15,10 @@ if TYPE_CHECKING:
     from application.configuration import CentralConfigurationStore
     from application.secrets.manager import SecretManager
     from application.secrets.rotation import SecretRotator
+    from application.security.access_control import AccessController
     from core.config.template_manager import ConfigTemplateManager
     from core.utils.security import SecretDetector
     from src.audit.audit_logger import AuditLogger
-    from src.security import AccessController
 
 from pydantic import (
     AnyUrl,
@@ -525,7 +525,7 @@ class AdminApiSettings(BaseSettings):
     def build_access_controller(self) -> "AccessController":
         """Instantiate the access controller defined by the configured policy."""
 
-        from src.security import AccessController, AccessPolicy
+        from application.security.access_control import AccessController, AccessPolicy
 
         policy = AccessPolicy.load(self.access_policy_path)
         return AccessController(policy)

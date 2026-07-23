@@ -31,6 +31,7 @@ class Permission:
     resources: frozenset[str]
 
     def allows(self, action: str, resource: str | None) -> bool:
+        """True iff this permission grants ``action`` on ``resource`` (``*`` matches any)."""
         if self.action != action:
             return False
         if not self.resources or "*" in self.resources:
@@ -134,6 +135,8 @@ class AccessController:
         roles: Iterable[str] = (),
         resource: str | None = None,
     ) -> bool:
+        """Return whether ``actor`` (or a matching role, else the fallback subject) may perform
+        ``action`` on ``resource``. Blank actions are rejected; unknown identifiers deny."""
         if not action or not action.strip():
             raise ValueError("action must be a non-empty string")
         normalised_action = action.strip().lower()
@@ -162,6 +165,7 @@ class AccessController:
         roles: Iterable[str] = (),
         resource: str | None = None,
     ) -> None:
+        """Raise :class:`AccessDeniedError` unless :meth:`is_allowed` grants the action."""
         if self.is_allowed(action, actor=actor, roles=roles, resource=resource):
             return
         subject = actor or self._fallback or "unknown"
