@@ -132,6 +132,14 @@ mutation-ratchet:
 	python scripts/ci/check_mutation_kill_ratchet.py --base-ref origin/main
 	@echo "✅ Mutation-kill ratchet held"
 
+.PHONY: mutation-enrol-discover mutation-enrol-probe
+mutation-enrol-discover:
+	@echo "🔎 Discovering unenrolled 1:1 module<->test pairs (trace: where coverage is thin)..."
+	python tools/mutation_enrol.py discover --limit $(or $(LIMIT),10) --max-sites $(or $(MAX_SITES),16)
+mutation-enrol-probe:
+	@echo "🧬 Probing PAIRS serially (tree-restoring); enrol CLEAN with: python tools/mutation_enrol.py enrol --report <json> --apply"
+	python tools/mutation_enrol.py probe --pairs $(PAIRS) --json $(or $(OUT),artifacts/mutation_enrol/trace.json)
+
 .PHONY: lint
 lint: lint-python lint-go lint-shell
 	@echo "✅ All linters passed"

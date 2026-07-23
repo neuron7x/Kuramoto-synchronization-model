@@ -158,6 +158,12 @@
       "total": 12,
       "tests": "tests/physics/test_cognitive_core_admissibility.py tests/physics/test_cognitive_core_runtime_gate.py"
     },
+    "core/physics/newtonian_dynamics.py": {
+      "floor": 1.0,
+      "killed": 6,
+      "total": 6,
+      "tests": "tests/unit/physics/test_T2_newtonian_dynamics.py"
+    },
     "core/physics/relativity.py": {
       "floor": 1.0,
       "killed": 1,
