@@ -164,6 +164,12 @@
       "total": 10,
       "tests": "tests/unit/indicators/test_normalization_contract.py"
     },
+    "core/indicators/phase_entry_gate.py": {
+      "floor": 1.0,
+      "killed": 16,
+      "total": 16,
+      "tests": "tests/unit/indicators/test_phase_entry_gate.py"
+    },
     "core/indicators/value_inference_pipeline.py": {
       "floor": 1.0,
       "killed": 14,
@@ -211,6 +217,12 @@
       "killed": 5,
       "total": 5,
       "tests": "tests/unit/kuramoto/test_early_stopping.py"
+    },
+    "core/kuramoto/io.py": {
+      "floor": 1.0,
+      "killed": 14,
+      "total": 14,
+      "tests": "tests/unit/core/test_kuramoto_cli.py"
     },
     "core/kuramoto/natural_frequency.py": {
       "floor": 1.0,

@@ -29,6 +29,7 @@
     "core/indicators/flow_metrics.py",
     "core/indicators/gauss_bonnet.py",
     "core/indicators/normalization_contract.py",
+    "core/indicators/phase_entry_gate.py",
     "core/indicators/value_inference_pipeline.py",
     "core/indicators/value_target_contract.py",
     "core/integration/adapters.py",
@@ -37,6 +38,7 @@
     "core/kuramoto/cli.py",
     "core/kuramoto/dynamic_graph.py",
     "core/kuramoto/early_stopping.py",
+    "core/kuramoto/io.py",
     "core/kuramoto/natural_frequency.py",
     "core/kuramoto/phase_correction.py",
     "core/kuramoto/second_order.py",
@@ -155,7 +157,7 @@
   },
   "axes_unmeasured": [],
   "weakest_axis": "completeness",
-  "weakest_score": 0.1518,
+  "weakest_score": 0.15493,
   "axes": {
     "elegance": {
       "state": "MEASURED",
@@ -225,9 +227,9 @@
       "state": "MEASURED",
       "probes": 4,
       "measured": 4,
-      "score": 0.1518,
+      "score": 0.15493,
       "binding_probe": "mutation_calibration",
-      "mean_informational": 0.635161
+      "mean_informational": 0.635946
     },
     "reproducibility": {
       "state": "MEASURED",
@@ -361,9 +363,9 @@
       "axis": "completeness",
       "procedure": "1 - (runtime-root modules whose mutation-ratchet enrolment in docs/MUTATION_KILL_BASELINE.json does not verify here) / (all runtime .py files)",
       "state": "MEASURED",
-      "debt": 542,
+      "debt": 540,
       "population": 639,
-      "score": 0.1518
+      "score": 0.15493
     },
     {
       "id": "assertion_bearing_tests",
@@ -371,8 +373,8 @@
       "procedure": "1 - (assertion-free test functions) / (all test functions under tests/)",
       "state": "MEASURED",
       "debt": 125,
-      "population": 18785,
-      "score": 0.993346
+      "population": 18799,
+      "score": 0.993351
     },
     {
       "id": "skip_free_tests",
@@ -380,8 +382,8 @@
       "procedure": "1 - (skip/skipif/xfail markers) / (all test functions under tests/) -- markers are a LOWER bound on disabled tests",
       "state": "MEASURED",
       "debt": 113,
-      "population": 18785,
-      "score": 0.993985
+      "population": 18799,
+      "score": 0.993989
     },
     {
       "id": "ambient_determinism",
