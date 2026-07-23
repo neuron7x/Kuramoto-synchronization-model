@@ -8,6 +8,12 @@
       "total": 2,
       "tests": "tests/unit/application/api/middleware/test_prometheus_middleware.py"
     },
+    "coherence_bridge/live_feed.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/test_live_feed.py"
+    },
     "coherence_bridge/metrics.py": {
       "floor": 1.0,
       "killed": 3,
@@ -19,6 +25,12 @@
       "killed": 2,
       "total": 2,
       "tests": "tests/test_questdb_writer.py"
+    },
+    "core/architecture_integrator/adapters.py": {
+      "floor": 0.5,
+      "killed": 1,
+      "total": 2,
+      "tests": "tests/unit/architecture_integrator/test_adapters.py"
     },
     "core/config/hydra_profiles.py": {
       "floor": 1.0,
@@ -56,6 +68,12 @@
       "total": 3,
       "tests": "tests/physics/test_gauss_bonnet.py"
     },
+    "core/interfaces.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/unit/core/test_interfaces.py"
+    },
     "core/kuramoto/second_order.py": {
       "floor": 0.76,
       "killed": 16,
@@ -67,6 +85,12 @@
       "killed": 3,
       "total": 3,
       "tests": "tests/unit/test_metrics.py"
+    },
+    "core/metrics/fractal_dimension.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/unit/metrics/test_fractal_dimension.py"
     },
     "core/metrics/ism.py": {
       "floor": 1.0,
@@ -85,6 +109,12 @@
       "killed": 12,
       "total": 12,
       "tests": "tests/physics/test_cognitive_core_admissibility.py tests/physics/test_cognitive_core_runtime_gate.py"
+    },
+    "core/physics/relativity.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/unit/physics/test_relativity.py"
     },
     "core/physics/stuart_landau_es.py": {
       "floor": 1.0,
@@ -109,6 +139,12 @@
       "killed": 4,
       "total": 4,
       "tests": "tests/unit/strategies/test_signals.py"
+    },
+    "core/utils/numeric_constants.py": {
+      "floor": 1.0,
+      "killed": 2,
+      "total": 2,
+      "tests": "tests/unit/utils/test_numeric_constants.py"
     },
     "execution/algorithms.py": {
       "floor": 1.0,
@@ -140,11 +176,23 @@
       "total": 1,
       "tests": "tests/unit/execution/test_shadow_router_workflows.py"
     },
+    "geosync/neuroeconomics/control_value.py": {
+      "floor": 1.0,
+      "killed": 2,
+      "total": 2,
+      "tests": "tests/test_neuroeconomics_loop.py"
+    },
     "geosync/risk/risk_core.py": {
       "floor": 1.0,
       "killed": 5,
       "total": 5,
       "tests": "tests/unit/geosync/risk/test_risk_core.py"
+    },
+    "physics_contracts/manifold/fixtures.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/physics_contracts/test_physics_v2_manifold_contracts.py"
     },
     "runtime/filters/vlpo_core_filter/data/sensory_calibrator.py": {
       "floor": 1.0,
@@ -157,6 +205,12 @@
       "killed": 1,
       "total": 1,
       "tests": "tests/unit/runtime/test_inference_promotion_brake.py"
+    },
+    "runtime/link_activator.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/test_link_activator.py"
     },
     "runtime/riee/sdk.py": {
       "floor": 1.0,

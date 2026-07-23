@@ -296,3 +296,43 @@ class TestFactoryFunctions:
 
         assert isinstance(adapter, GeoSyncOrchestratorAdapter)
         assert adapter.orchestrator == mock_orchestrator
+
+
+class TestOrchestratorServicesHealthGuard:
+    """The `hasattr(services, "_started") and not services._started` guard at adapters.py:155.
+
+    A started orchestrator whose ServiceRegistry is NOT started is DEGRADED; if the registry IS
+    started it must report RUNNING. Under `And -> Or` the guard fires whenever `services` merely
+    HAS a `_started` attribute, so a fully-started system is misreported as DEGRADED. Nothing
+    exercised the started-registry arm, so the mutant survived. Both arms are pinned here with a
+    controlled fake (not MagicMock, whose auto-attributes make `_started` unconditionally truthy
+    and hide the distinction).
+    """
+
+    class _Registry:
+        def __init__(self, started: bool) -> None:
+            self._started = started
+
+    class _Orchestrator:
+        def __init__(self, *, services_started: bool) -> None:
+            self.services = TestOrchestratorServicesHealthGuard._Registry(services_started)
+            self.fractal_regulator = None  # skip the crisis branch, reach the RUNNING return
+
+    def _started_adapter(self, *, services_started: bool) -> GeoSyncOrchestratorAdapter:
+        adapter = GeoSyncOrchestratorAdapter(self._Orchestrator(services_started=services_started))
+        adapter._initialized = True
+        adapter._started = True
+        return adapter
+
+    def test_running_registry_is_healthy(self) -> None:
+        health = self._started_adapter(services_started=True).health_check()
+        assert health.status == ComponentStatus.RUNNING, (
+            "a started ServiceRegistry was misreported as DEGRADED"
+        )
+        assert health.healthy is True
+
+    def test_unstarted_registry_is_degraded(self) -> None:
+        health = self._started_adapter(services_started=False).health_check()
+        assert health.status == ComponentStatus.DEGRADED
+        assert health.healthy is False
+        assert "not started" in health.message.lower()
