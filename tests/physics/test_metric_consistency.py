@@ -93,3 +93,26 @@ def test_condition_number_of_singular_matrix_is_huge() -> None:
     singular = np.array([[1.0, 2.0], [2.0, 4.0]])
     assert condition_number(singular) > 1e15
     assert condition_number(np.eye(3)) == 1.0
+
+
+def test_non_square_metric_is_rejected() -> None:
+    """`ndim != 2 or shape[0] != shape[1]` -- a 2D non-square matrix fails.
+
+    Rule-Zero note: this guards the METRIC CONTRACT (a distance matrix is square);
+    it redefines no physical quantity. Under Or->And a valid ndim cancels the
+    non-square fault and a malformed metric would be measured.
+    """
+    square = np.array([[0.0, 1.0], [1.0, 0.0]])
+    non_square = np.array([[0.0, 1.0, 2.0], [1.0, 0.0, 3.0]])
+    with pytest.raises(ValueError, match="square"):
+        distortion(non_square, square)
+
+
+def test_negative_epsilon_perturbation_is_rejected() -> None:
+    """`not isfinite(epsilon) or epsilon < 0.0` -- a finite negative fails.
+
+    Under Or->And a finite but negative noise scale slips past the guard.
+    """
+    pts = np.array([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]])
+    with pytest.raises(ValueError, match="epsilon"):
+        perturb_embedding(pts, epsilon=-1.0, seed=0)

@@ -472,3 +472,59 @@ class TestIssue1101DescriptorContract:
         assert "not_validated" in boundary
         # Readable statically without instantiating, for consumers at the boundary.
         assert DualTrackRicciMonitor.descriptor_consumer_boundary == boundary
+
+
+def _result(kappa_min: float) -> FormanRicciResult:
+    """A minimal result carrying only the kappa_min the trend fit reads."""
+    return FormanRicciResult(
+        edge_curvatures={},
+        kappa_min=kappa_min,
+        kappa_mean=kappa_min,
+        kappa_max=kappa_min,
+        herding_index=0.0,
+    )
+
+
+class TestFragilityTrendGuards:
+    """The κ_min slope needs at least two points; below that it must abstain."""
+
+    def test_rising_kappa_min_gives_positive_trend(self) -> None:
+        """>= 2 history points with rising κ_min yield a positive slope.
+
+        Pins :396 (`len(history) < 2`) and :400 (`len(kappas) < 2`): under Lt->GtE
+        either guard would abstain (return 0.0) exactly when enough points exist,
+        erasing a real fragility trend.
+        """
+        monitor = DualTrackRicciMonitor()
+        monitor._history.extend(_result(k) for k in (-0.9, -0.5, -0.1))
+        assert monitor.fragility_trend() > 0.0
+
+    def test_single_point_history_abstains(self) -> None:
+        """< 2 points: no slope is defined, so the trend is exactly 0.0."""
+        monitor = DualTrackRicciMonitor()
+        monitor._history.append(_result(-0.5))
+        assert monitor.fragility_trend() == 0.0
+
+
+def test_compute_from_prices_uses_only_the_trailing_window() -> None:
+    """`returns.shape[0] > window` selects the trailing `window` returns.
+
+    Rule-Zero note: this guards the ESTIMATION WINDOW, not the curvature law --
+    κ is still computed by the unchanged Forman routine on the selected
+    correlation. Under Gt->LtE the slice inverts to use ALL returns, so a long
+    history with a different early regime would shift κ_min. Pinned by requiring
+    the full-history result to equal the result on just the trailing window.
+    """
+    frc = FormanRicciCurvature(threshold=0.3)
+    rng = np.random.default_rng(7)
+    # Early regime: 8 steps of independent noise; late regime: 5 steps where all
+    # three assets move together (high correlation) -> different κ than the whole.
+    early = rng.normal(0.0, 1.0, size=(8, 3))
+    common = rng.normal(0.0, 1.0, size=(5, 1))
+    late = common + 0.01 * rng.normal(0.0, 1.0, size=(5, 3))
+    returns = np.vstack([early, late])
+    prices = 100.0 * np.exp(np.cumsum(returns, axis=0))  # (13, 3) positive prices
+
+    full = frc.compute_from_prices(prices, window=5)
+    trailing = frc.compute_from_prices(prices[-6:], window=5)  # exactly 5 returns
+    assert full.kappa_min == pytest.approx(trailing.kappa_min)
