@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 import pytest
 
@@ -66,3 +68,25 @@ def test_ulp_distance_zero_iff_identical() -> None:
     """ULP distance is exactly 0 for bit-identical values, positive otherwise."""
     assert ulp_distance(1.0, 1.0) == 0
     assert ulp_distance(1.0, np.nextafter(1.0, 2.0)) == 1
+
+
+def test_ulp_distance_rejects_nonfinite_and_orders_negatives() -> None:
+    """`not (isfinite(a) and isfinite(b))` fail-closes; `_ordered_int` handles negatives.
+
+    Under `And -> Or` the finite guard fires only when BOTH inputs are non-finite, so a single
+    NaN slips through into ULP arithmetic. Under `Lt -> GtE` in the ordering map, negative
+    doubles take the positive branch and adjacent negatives no longer measure 1 ULP apart.
+    """
+    with pytest.raises(ValueError, match="finite"):
+        ulp_distance(float("nan"), 1.0)
+    with pytest.raises(ValueError, match="finite"):
+        ulp_distance(1.0, float("inf"))
+
+    # Adjacent negative doubles are exactly 1 ULP apart; the ordering must be monotone.
+    assert ulp_distance(-1.0, math.nextafter(-1.0, 0.0)) == 1
+    assert ulp_distance(-2.5, -2.5) == 0
+    assert ulp_distance(-1.0, 1.0) == ulp_distance(1.0, -1.0)
+    # The ordering is monotone across zero, so ULP distance is additive along it. Under the
+    # mutated `bits >= 0`, negatives map to raw (large) bit values and additivity across zero
+    # breaks.
+    assert ulp_distance(-1.0, 1.0) == ulp_distance(-1.0, 0.0) + ulp_distance(0.0, 1.0)

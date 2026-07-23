@@ -33,9 +33,11 @@
     "core/neuro/fractal.py",
     "core/physics/cognitive_core.py",
     "core/physics/coulomb.py",
+    "core/physics/free_energy_variational.py",
     "core/physics/gravity.py",
     "core/physics/newton.py",
     "core/physics/newtonian_dynamics.py",
+    "core/physics/precision.py",
     "core/physics/relativity.py",
     "core/physics/stuart_landau_es.py",
     "core/physics/thermodynamic_risk.py",
@@ -125,7 +127,7 @@
   },
   "axes_unmeasured": [],
   "weakest_axis": "completeness",
-  "weakest_score": 0.106416,
+  "weakest_score": 0.109546,
   "axes": {
     "elegance": {
       "state": "MEASURED",
@@ -195,9 +197,9 @@
       "state": "MEASURED",
       "probes": 4,
       "measured": 4,
-      "score": 0.106416,
+      "score": 0.109546,
       "binding_probe": "mutation_calibration",
-      "mean_informational": 0.623807
+      "mean_informational": 0.624591
     },
     "reproducibility": {
       "state": "MEASURED",
@@ -331,9 +333,9 @@
       "axis": "completeness",
       "procedure": "1 - (runtime-root modules whose mutation-ratchet enrolment in docs/MUTATION_KILL_BASELINE.json does not verify here) / (all runtime .py files)",
       "state": "MEASURED",
-      "debt": 571,
+      "debt": 569,
       "population": 639,
-      "score": 0.106416
+      "score": 0.109546
     },
     {
       "id": "assertion_bearing_tests",
@@ -341,8 +343,8 @@
       "procedure": "1 - (assertion-free test functions) / (all test functions under tests/)",
       "state": "MEASURED",
       "debt": 125,
-      "population": 18739,
-      "score": 0.993329
+      "population": 18742,
+      "score": 0.99333
     },
     {
       "id": "skip_free_tests",
@@ -350,8 +352,8 @@
       "procedure": "1 - (skip/skipif/xfail markers) / (all test functions under tests/) -- markers are a LOWER bound on disabled tests",
       "state": "MEASURED",
       "debt": 113,
-      "population": 18739,
-      "score": 0.99397
+      "population": 18742,
+      "score": 0.993971
     },
     {
       "id": "ambient_determinism",
