@@ -560,6 +560,12 @@
       "total": 8,
       "tests": "tests/scripts/test_pipeline_status_check.py"
     },
+    "geosync/risk/automated_testing.py": {
+      "floor": 1.0,
+      "killed": 21,
+      "total": 21,
+      "tests": "tests/unit/geosync/risk/test_automated_testing.py"
+    },
     "geosync/risk/environment.py": {
       "floor": 1.0,
       "killed": 6,
