@@ -578,6 +578,12 @@
       "total": 21,
       "tests": "tests/unit/geosync/risk/test_automated_testing.py"
     },
+    "geosync/risk/config.py": {
+      "floor": 1.0,
+      "killed": 11,
+      "total": 11,
+      "tests": "tests/test_safety_flow.py"
+    },
     "geosync/risk/environment.py": {
       "floor": 1.0,
       "killed": 6,
@@ -654,6 +660,12 @@
       "floor": 1.0,
       "killed": 9,
       "total": 9,
+      "tests": "tests/test_thermo_optimizations.py"
+    },
+    "runtime/thermo_performance.py": {
+      "floor": 1.0,
+      "killed": 7,
+      "total": 7,
       "tests": "tests/test_thermo_optimizations.py"
     },
     "scripts/ci/check_mutation_kill_ratchet.py": {

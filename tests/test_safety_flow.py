@@ -819,3 +819,45 @@ class TestSafetyFlowIntegration:
             market,
         )
         assert decision.allowed is True
+
+
+class TestRiskConfigGuards:
+    """Clamp bounds and empty-file fallbacks in risk configuration."""
+
+    def test_safe_mode_multiplier_clamped_below_zero(self) -> None:
+        """`if multiplier < 0: multiplier = 0.0` -- a negative multiplier clamps to 0.
+
+        Under Lt->GtE the clamp inverts and a valid 0.5 would be zeroed while a
+        negative value leaks through.
+        """
+        assert RiskEngineConfig(safe_mode_position_multiplier=-0.5).safe_mode_position_multiplier == 0.0
+        assert RiskEngineConfig(safe_mode_position_multiplier=0.5).safe_mode_position_multiplier == 0.5
+
+    def test_safe_mode_multiplier_clamped_above_one(self) -> None:
+        """`if multiplier > 1.0: multiplier = 1.0` -- a multiplier above 1 clamps.
+
+        Under Gt->LtE a valid 0.5 would be forced to 1.0 while 2.0 leaks through.
+        """
+        assert RiskEngineConfig(safe_mode_position_multiplier=2.0).safe_mode_position_multiplier == 1.0
+        assert RiskEngineConfig(safe_mode_position_multiplier=0.5).safe_mode_position_multiplier == 0.5
+
+    def test_load_empty_yaml_falls_back_to_default_config(self, tmp_path: Path) -> None:
+        """`yaml.safe_load(content) or {}` -- an empty YAML yields {} (defaults).
+
+        An empty file parses to None; Or->And turns `None or {}` into `None and
+        {}` == None, which crashes from_dict. The empty file must load defaults.
+        """
+        cfg_path = tmp_path / "empty.yaml"
+        cfg_path.write_text("", encoding="utf-8")
+        config = load_risk_config(cfg_path)
+        assert isinstance(config, RiskEngineConfig)
+
+    def test_load_empty_unknown_suffix_falls_back_to_default_config(self, tmp_path: Path) -> None:
+        """The else-branch `yaml.safe_load(content) or {}` also defaults on empty.
+
+        Same Or->And guard on the try-YAML-then-JSON fallback path.
+        """
+        cfg_path = tmp_path / "empty.conf"
+        cfg_path.write_text("", encoding="utf-8")
+        config = load_risk_config(cfg_path)
+        assert isinstance(config, RiskEngineConfig)
