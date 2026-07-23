@@ -97,3 +97,25 @@ def test_alternatives_eliminated_without_surviving_nulls_is_rejected() -> None:
 def test_unknown_verdict_is_rejected() -> None:
     with pytest.raises(ValueError, match="verdict"):
         _bind(verdict="definitely")
+
+
+def test_claim_tier_vs_evidence_tier_conjunction() -> None:
+    """`rank >= ALTERNATIVES_ELIMINATED and not nulls_survived` refuses over-claiming.
+
+    A tier at/above ALTERNATIVES_ELIMINATED asserts the negative-control battery was survived,
+    so it is refused iff nulls were NOT survived -- a conjunction. Under `And -> Or` the guard
+    fires on EITHER condition: a legitimately high-tier capsule that DID survive its nulls is
+    rejected, and a low-tier capsule that did not survive nulls (a perfectly honest state) is
+    rejected too. Both admissible cases must bind.
+    """
+    # High tier + nulls survived -> admissible (the conjunction is False).
+    high_ok = _bind(claim_maturity="ALTERNATIVES_ELIMINATED", nulls_survived=True)
+    assert high_ok.claim_maturity == "ALTERNATIVES_ELIMINATED"
+
+    # Low tier + nulls NOT survived -> admissible (tier does not assert the battery).
+    low_ok = _bind(claim_maturity="REAL_DATA_SINGLE_SESSION", nulls_survived=False)
+    assert low_ok.claim_maturity == "REAL_DATA_SINGLE_SESSION"
+
+    # The genuinely inadmissible case still raises (high tier claims a battery it did not pass).
+    with pytest.raises(ValueError, match="claim tier above evidence tier"):
+        _bind(claim_maturity="ALTERNATIVES_ELIMINATED", nulls_survived=False)
