@@ -122,6 +122,12 @@
       "total": 7,
       "tests": "tests/data/test_leakage.py"
     },
+    "core/data/market_feed_storage.py": {
+      "floor": 1.0,
+      "killed": 5,
+      "total": 5,
+      "tests": "tests/unit/data/test_market_feed_storage.py"
+    },
     "core/engine/energy.py": {
       "floor": 1.0,
       "killed": 5,
