@@ -17,7 +17,30 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from geosync.verdict import THRESHOLDS, evaluate
+from geosync.verdict import THRESHOLDS, _crosses_threshold, _sharpe_annualised, evaluate
+
+
+def test_sharpe_is_nan_on_zero_volatility() -> None:
+    """`sd <= 0.0 or not isfinite(sd)` — either condition alone forces NaN.
+
+    A constant return series has zero std, so the Sharpe is undefined and must be
+    NaN, not a division by zero. Under `Or->And` the `sd <= 0` branch no longer
+    fires on its own (a finite zero is finite), so mu/0.0 returns +inf instead.
+    """
+    constant_positive = np.full(8, 0.01, dtype=np.float64)
+    assert np.isnan(_sharpe_annualised(constant_positive)), "zero-vol Sharpe must be NaN, not ±inf"
+
+
+def test_crosses_threshold_false_when_an_endpoint_is_not_finite() -> None:
+    """`isfinite(low) and isfinite(high)` — BOTH endpoints must be finite.
+
+    A non-finite band endpoint means the crossing test is undefined and must
+    return False (no crossing claimed). Under `And->Or` a single finite endpoint
+    would satisfy the guard, then `low < b < inf` could spuriously report a cross.
+    """
+    lowest_boundary = min(t for _, t in THRESHOLDS)
+    assert _crosses_threshold(lowest_boundary - 1.0, float("inf")) is False
+    assert _crosses_threshold(float("-inf"), lowest_boundary + 1.0) is False
 
 
 def _synthetic_equity_csv(

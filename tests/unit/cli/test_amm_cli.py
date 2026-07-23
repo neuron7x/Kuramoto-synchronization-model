@@ -105,6 +105,27 @@ async def test_stream_csv_rejects_invalid_numbers(tmp_path: Path) -> None:
         [row async for row in amm_cli.stream_csv(path)]
 
 
+def test_parse_required_treats_whitespace_as_empty() -> None:
+    """`raw is None or raw.strip() == ""` — whitespace counts as empty.
+
+    A blank-but-non-empty required cell must fail as *empty*, not as *non-numeric*.
+    Under `Or->And` the empty branch no longer fires for "   " (it is not None),
+    so the value falls through to float("   ") and raises the 'must be numeric'
+    error instead. Matching on 'required' pins the correct empty-cell message.
+    """
+    with pytest.raises(amm_cli.CSVValidationError, match="required"):
+        amm_cli._parse_required({"R": "   "}, "R", 7)
+
+
+def test_parse_optional_treats_whitespace_as_none() -> None:
+    """Same guard on the optional path: whitespace yields None, never a parse.
+
+    Under `Or->And` "   " skips the None-return and hits float("   "), which
+    raises an *uncaught* ValueError; the original quietly returns None.
+    """
+    assert amm_cli._parse_optional({"H": "   "}, "H") is None
+
+
 @pytest.mark.anyio
 async def test_run_publishes_metrics(monkeypatch: pytest.MonkeyPatch, sample_csv: Path) -> None:
     ports: list[int] = []
