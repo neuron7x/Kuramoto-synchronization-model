@@ -8,6 +8,7 @@ Proves: signal → uncertainty → control_value → context_memory
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 from geosync.neuroeconomics.context_memory import ContextMemory
 from geosync.neuroeconomics.control_value import ControlValueGate
@@ -298,3 +299,43 @@ def test_context_memory_sigmoid_saturation_guards() -> None:
     assert _sigmoid(0.0) == 0.5
     assert _sigmoid(100.0) == 1.0
     assert _sigmoid(-100.0) == 0.0
+
+
+def test_prior_integration_likelihood_shape_paths_agree_and_reject_wrong_shape() -> None:
+    """`isinstance(likelihood, np.ndarray) and likelihood.shape == (n_states,)` is the fast path.
+
+    Under `Eq -> NotEq` a correctly-shaped array is routed to the slow path (harmless, same
+    result) but a WRONG-shaped array is routed to the zero-alloc `np.copyto`, which raises
+    numpy's broadcast error instead of the module's contract error. Pinned by asserting the
+    module's own message on a wrong-shaped ndarray.
+    """
+    import numpy as np
+
+    pi = PriorIntegrator(n_states=3)
+    fast = pi.update(likelihood=np.array([0.2, 0.3, 0.5]), salience=0.5)
+    slow = PriorIntegrator(n_states=3).update(likelihood=[0.2, 0.3, 0.5], salience=0.5)
+    assert np.allclose(fast.posterior, slow.posterior)
+
+    with pytest.raises(ValueError, match="likelihood must have 3 elements"):
+        PriorIntegrator(n_states=3).update(likelihood=np.array([0.1, 0.2, 0.3, 0.4]), salience=0.5)
+
+
+def test_seed_prior_validates_shape_and_normalises_positive_mass() -> None:
+    """`if d.shape != (n_states,): raise` and `if total > 0: normalise else uniform`.
+
+    `NotEq -> Eq` inverts the shape guard (rejects the correct shape, accepts the wrong one);
+    `Gt -> LtE` inverts the mass guard (a real distribution is discarded for the uniform
+    fallback, and a zero distribution divides by zero). All three pinned.
+    """
+    import numpy as np
+
+    pi = PriorIntegrator(n_states=3)
+    pi.seed_prior([0.6, 0.3, 0.1])
+    assert np.allclose(pi._prior, [0.6, 0.3, 0.1])  # noqa: SLF001 -- pinning normalised prior
+    assert not np.allclose(pi._prior, [1 / 3, 1 / 3, 1 / 3])  # noqa: SLF001 -- not the fallback
+
+    pi.seed_prior([0.0, 0.0, 0.0])
+    assert np.allclose(pi._prior, [1 / 3, 1 / 3, 1 / 3])  # noqa: SLF001 -- zero mass -> uniform
+
+    with pytest.raises(ValueError, match="distribution must have 3 elements"):
+        pi.seed_prior([0.5, 0.5])

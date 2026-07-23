@@ -134,6 +134,12 @@
       "total": 1,
       "tests": "tests/neuro/advanced/test_geosync_adapter.py"
     },
+    "core/neuro/fractal.py": {
+      "floor": 1.0,
+      "killed": 15,
+      "total": 15,
+      "tests": "tests/unit/neuro/test_fractal_metrics.py"
+    },
     "core/physics/cognitive_core.py": {
       "floor": 1.0,
       "killed": 12,
@@ -206,6 +212,18 @@
       "total": 1,
       "tests": "tests/unit/execution/test_shadow_router_workflows.py"
     },
+    "geosync/estimators/augmented_ricci.py": {
+      "floor": 1.0,
+      "killed": 14,
+      "total": 14,
+      "tests": "tests/test_augmented_ricci.py"
+    },
+    "geosync/estimators/gamma_estimator.py": {
+      "floor": 0.85,
+      "killed": 13,
+      "total": 15,
+      "tests": "tests/test_gamma_estimator.py"
+    },
     "geosync/neuroeconomics/context_memory.py": {
       "floor": 1.0,
       "killed": 3,
@@ -222,6 +240,30 @@
       "floor": 1.0,
       "killed": 3,
       "total": 3,
+      "tests": "tests/test_neuroeconomics_loop.py"
+    },
+    "geosync/neuroeconomics/dislocation_detector.py": {
+      "floor": 1.0,
+      "killed": 7,
+      "total": 7,
+      "tests": "tests/test_value_functions.py"
+    },
+    "geosync/neuroeconomics/ergodicity_correction.py": {
+      "floor": 1.0,
+      "killed": 5,
+      "total": 5,
+      "tests": "tests/test_ergodicity_correction.py"
+    },
+    "geosync/neuroeconomics/pnl_attribution.py": {
+      "floor": 1.0,
+      "killed": 7,
+      "total": 7,
+      "tests": "tests/test_value_functions.py"
+    },
+    "geosync/neuroeconomics/prior_integration.py": {
+      "floor": 1.0,
+      "killed": 7,
+      "total": 7,
       "tests": "tests/test_neuroeconomics_loop.py"
     },
     "geosync/risk/environment.py": {
