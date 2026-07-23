@@ -13,6 +13,7 @@
     "coherence_bridge/live_feed.py",
     "coherence_bridge/metrics.py",
     "coherence_bridge/questdb_writer.py",
+    "core/altdata/drift.py",
     "core/architecture_integrator/adapters.py",
     "core/architecture_integrator/integrator.py",
     "core/architecture_integrator/validator.py",
@@ -166,7 +167,7 @@
   },
   "axes_unmeasured": [],
   "weakest_axis": "completeness",
-  "weakest_score": 0.169014,
+  "weakest_score": 0.170579,
   "axes": {
     "elegance": {
       "state": "MEASURED",
@@ -236,9 +237,9 @@
       "state": "MEASURED",
       "probes": 4,
       "measured": 4,
-      "score": 0.169014,
+      "score": 0.170579,
       "binding_probe": "mutation_calibration",
-      "mean_informational": 0.639471
+      "mean_informational": 0.639864
     },
     "reproducibility": {
       "state": "MEASURED",
@@ -372,9 +373,9 @@
       "axis": "completeness",
       "procedure": "1 - (runtime-root modules whose mutation-ratchet enrolment in docs/MUTATION_KILL_BASELINE.json does not verify here) / (all runtime .py files)",
       "state": "MEASURED",
-      "debt": 531,
+      "debt": 530,
       "population": 639,
-      "score": 0.169014
+      "score": 0.170579
     },
     {
       "id": "assertion_bearing_tests",
@@ -382,8 +383,8 @@
       "procedure": "1 - (assertion-free test functions) / (all test functions under tests/)",
       "state": "MEASURED",
       "debt": 125,
-      "population": 18824,
-      "score": 0.99336
+      "population": 18829,
+      "score": 0.993361
     },
     {
       "id": "skip_free_tests",
@@ -391,8 +392,8 @@
       "procedure": "1 - (skip/skipif/xfail markers) / (all test functions under tests/) -- markers are a LOWER bound on disabled tests",
       "state": "MEASURED",
       "debt": 113,
-      "population": 18824,
-      "score": 0.993997
+      "population": 18829,
+      "score": 0.993999
     },
     {
       "id": "ambient_determinism",
