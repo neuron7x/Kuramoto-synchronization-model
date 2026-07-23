@@ -81,6 +81,50 @@ class TestThermoCache:
         result = cache.get_energy(topology, latencies, coherency, resource, entropy)
         assert result is None
 
+    def test_ttl_eviction_removes_only_aged_entries(self, monkeypatch):
+        """`current_time - ts > ttl` evicts aged entries and keeps fresh ones.
+
+        Pins both eviction guards (energy + topology) against Gt->LtE, which would
+        invert the age test and evict the fresh entry while keeping the stale one.
+        A monkeypatched clock makes the boundary exact rather than sleep-timed.
+        """
+        import runtime.thermo_cache as tc_mod
+
+        clock = {"t": 1000.0}
+        monkeypatch.setattr(tc_mod.time, "time", lambda: clock["t"])
+        cache = ThermoCache(ttl_seconds=5.0, max_size=100)
+
+        coherency = {("A", "B"): 0.8}
+        cache.set_energy(["bondA"], {("A", "B"): 0.5}, coherency, 0.3, 0.5, 1.5)
+        cache.set_topology("topoX", {"k": 1})
+        assert len(cache._energy_cache) == 1
+        assert len(cache._topology_cache) == 1
+
+        # Age both entries past the TTL, then trigger _evict via a fresh set_energy.
+        clock["t"] += 6.0
+        cache.set_energy(["bondB"], {("C", "D"): 1.0}, coherency, 0.4, 0.6, 2.5)
+
+        assert cache.evictions >= 2  # aged energy A + aged topology X
+        assert len(cache._energy_cache) == 1  # only the just-set B survives
+        assert len(cache._topology_cache) == 0  # aged topology X gone
+
+    def test_get_topology_hits_within_ttl(self, monkeypatch):
+        """`time.time() - ts <= ttl` returns the cached topology while fresh.
+
+        Pins the topology freshness guard against LtE->Gt, which would treat a
+        fresh entry (age <= ttl) as expired and miss it.
+        """
+        import runtime.thermo_cache as tc_mod
+
+        clock = {"t": 2000.0}
+        monkeypatch.setattr(tc_mod.time, "time", lambda: clock["t"])
+        cache = ThermoCache(ttl_seconds=5.0)
+
+        cache.set_topology("tX", {"v": 42})
+        clock["t"] += 2.0  # age 2 <= ttl 5 -> still fresh
+        assert cache.get_topology("tX") == {"v": 42}
+        assert cache.hits >= 1
+
     def test_cache_eviction(self):
         """Test LRU eviction when cache is full."""
         cache = ThermoCache(max_size=2, ttl_seconds=10.0)

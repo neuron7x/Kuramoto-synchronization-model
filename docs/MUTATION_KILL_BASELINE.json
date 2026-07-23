@@ -422,6 +422,12 @@
       "total": 8,
       "tests": "tests/unit/cli/test_amm_cli.py"
     },
+    "geosync/dp3_test.py": {
+      "floor": 0.9,
+      "killed": 10,
+      "total": 11,
+      "tests": "tests/scripts/test_dp3_test.py"
+    },
     "geosync/estimators/augmented_ricci.py": {
       "floor": 1.0,
       "killed": 14,
@@ -559,6 +565,12 @@
       "killed": 1,
       "total": 1,
       "tests": "tests/riee/test_riee_sdk_modes.py"
+    },
+    "runtime/thermo_cache.py": {
+      "floor": 1.0,
+      "killed": 9,
+      "total": 9,
+      "tests": "tests/test_thermo_optimizations.py"
     },
     "scripts/ci/check_mutation_kill_ratchet.py": {
       "floor": 1.0,

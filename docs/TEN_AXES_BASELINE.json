@@ -72,6 +72,7 @@
     "execution/arbitrage/liquidity.py",
     "execution/workflows.py",
     "geosync/cli/amm_cli.py",
+    "geosync/dp3_test.py",
     "geosync/estimators/augmented_ricci.py",
     "geosync/estimators/gamma_estimator.py",
     "geosync/neuroeconomics/context_memory.py",
@@ -95,6 +96,7 @@
     "runtime/inference_promotion_brake.py",
     "runtime/link_activator.py",
     "runtime/riee/sdk.py",
+    "runtime/thermo_cache.py",
     "scripts/ci/check_mutation_kill_ratchet.py"
   ],
   "ledger_classification": {
@@ -150,7 +152,7 @@
   },
   "axes_unmeasured": [],
   "weakest_axis": "completeness",
-  "weakest_score": 0.14554,
+  "weakest_score": 0.14867,
   "axes": {
     "elegance": {
       "state": "MEASURED",
@@ -220,9 +222,9 @@
       "state": "MEASURED",
       "probes": 4,
       "measured": 4,
-      "score": 0.14554,
+      "score": 0.14867,
       "binding_probe": "mutation_calibration",
-      "mean_informational": 0.633593
+      "mean_informational": 0.634376
     },
     "reproducibility": {
       "state": "MEASURED",
@@ -356,9 +358,9 @@
       "axis": "completeness",
       "procedure": "1 - (runtime-root modules whose mutation-ratchet enrolment in docs/MUTATION_KILL_BASELINE.json does not verify here) / (all runtime .py files)",
       "state": "MEASURED",
-      "debt": 546,
+      "debt": 544,
       "population": 639,
-      "score": 0.14554
+      "score": 0.14867
     },
     {
       "id": "assertion_bearing_tests",
@@ -366,8 +368,8 @@
       "procedure": "1 - (assertion-free test functions) / (all test functions under tests/)",
       "state": "MEASURED",
       "debt": 125,
-      "population": 18767,
-      "score": 0.993339
+      "population": 18770,
+      "score": 0.99334
     },
     {
       "id": "skip_free_tests",
@@ -375,8 +377,8 @@
       "procedure": "1 - (skip/skipif/xfail markers) / (all test functions under tests/) -- markers are a LOWER bound on disabled tests",
       "state": "MEASURED",
       "debt": 113,
-      "population": 18767,
-      "score": 0.993979
+      "population": 18770,
+      "score": 0.99398
     },
     {
       "id": "ambient_determinism",
