@@ -165,3 +165,37 @@ async def test_require_permission_propagates_http_errors() -> None:
         await dependency(request, identity, gateway)
 
     gateway.enforce.assert_called_once()
+
+
+class TestIdentityDependencyInjection:
+    """The `identity_dependency or verify_request_identity()` fallbacks at authorization.py:56/132.
+
+    Both are RBAC dependency wiring: a caller may inject a custom identity dependency (a test
+    double, an alternate auth scheme), otherwise the production verifier is used. Under
+    `Or -> And` the injected dependency is IGNORED and the production verifier is wired in its
+    place — so a route that meant to authenticate one way silently authenticates another.
+    Nothing read which dependency was wired, so both mutants survived. Here the injected
+    callable is recovered from the returned dependency's `Depends` marker and asserted identity.
+    """
+
+    @staticmethod
+    async def _sentinel() -> object:  # pragma: no cover - identity only, never called
+        raise AssertionError("sentinel dependency should not be invoked during wiring")
+
+    def test_require_roles_wires_the_injected_identity_dependency(self) -> None:
+        import inspect
+
+        from application.api.authorization import require_roles
+
+        dependency = require_roles(["Admin"], identity_dependency=self._sentinel)
+        wired = inspect.signature(dependency).parameters["identity"].default.dependency
+        assert wired is self._sentinel, "require_roles ignored the injected identity dependency"
+
+    def test_require_permission_wires_the_injected_identity_dependency(self) -> None:
+        import inspect
+
+        from application.api.authorization import require_permission
+
+        dependency = require_permission("resource", "action", identity_dependency=self._sentinel)
+        wired = inspect.signature(dependency).parameters["identity"].default.dependency
+        assert wired is self._sentinel, "require_permission ignored the injected identity dependency"

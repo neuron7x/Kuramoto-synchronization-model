@@ -250,3 +250,22 @@ def test_load_one_acceptor_by_path() -> None:
         "documentation",
         "determinism",
     }
+
+
+def test_by_id_returns_the_matching_claim_not_the_first_nonmatch() -> None:
+    """`if claim.id == claim_id: return claim` must match by identity, not merely iterate.
+
+    Under `Eq -> NotEq` the loop returns the first claim whose id does NOT match — so every
+    lookup silently returns the wrong claim, and a lookup for a genuinely absent id returns a
+    real (unrelated) entry instead of None. Targeting a non-first claim exposes it.
+    """
+    ledger = load_claim_ledger(CLAIMS_PATH)
+    assert len(ledger.claims) >= 2, "need >=2 claims to distinguish match from first-nonmatch"
+
+    target = ledger.claims[-1]
+    found = ledger.by_id(target.id)
+    assert found is not None and found.id == target.id, "by_id returned the wrong claim"
+
+    assert ledger.by_id("NO-SUCH-CLAIM-ID-000") is None, (
+        "an absent id must return None, not the first entry"
+    )

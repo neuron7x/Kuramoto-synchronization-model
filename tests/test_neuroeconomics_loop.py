@@ -262,3 +262,39 @@ def test_v_net_bounded() -> None:
             drift_bias=float(np.random.uniform(-1, 1)),
         )
         assert -1.0 <= dec.v_net <= 1.0, f"V_net={dec.v_net} out of [-1,1]"
+
+
+def test_pavlovian_gate_direction_is_pinned_on_both_thresholds() -> None:
+    """`> pav_approach` / `< pav_avoid` are hardwired approach/avoid reflexes (C03).
+
+    Every existing case leaves the Pavlovian value unread, so the two comparisons survived
+    mutation. Under `Gt -> LtE` a strong approach signal stops producing +0.5; under
+    `Lt -> GtE` a strong avoid signal stops producing -0.5 — the protective reflex inverts.
+    Asserted at both extremes and the neutral band.
+    """
+    dc = DecisionCurrency(pav_approach_threshold=0.3, pav_avoid_threshold=-0.3)
+    common = dict(goal_value=0.0, outcome=0.0, alpha=0.1, regime="METASTABLE")
+
+    approach = dc.update(signal_strength=0.9, **common)
+    assert approach.v_pav == 0.5, "a strong approach signal must fire the +0.5 reflex"
+
+    avoid = dc.update(signal_strength=-0.9, **common)
+    assert avoid.v_pav == -0.5, "a strong avoid signal must fire the -0.5 reflex"
+
+    neutral = dc.update(signal_strength=0.0, **common)
+    assert neutral.v_pav == 0.0, "a signal inside the band must not fire either reflex"
+
+
+def test_context_memory_sigmoid_saturation_guards() -> None:
+    """`if x > 20: return 1.0` / `if x < -20: return 0.0` are overflow guards on _sigmoid.
+
+    Both survived because nothing pinned the midpoint: under `Gt -> LtE` the upper guard fires
+    for x=0 and returns 1.0 instead of 0.5, and under `Lt -> GtE` the lower guard returns 0.0.
+    `_sigmoid(0) == 0.5` distinguishes the correct function from either mutant; the extremes
+    confirm the guards still saturate.
+    """
+    from geosync.neuroeconomics.context_memory import _sigmoid
+
+    assert _sigmoid(0.0) == 0.5
+    assert _sigmoid(100.0) == 1.0
+    assert _sigmoid(-100.0) == 0.0
