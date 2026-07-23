@@ -98,6 +98,12 @@
       "total": 1,
       "tests": "tests/unit/libs/test_db_config_contracts.py"
     },
+    "core/config/registry.py": {
+      "floor": 1.0,
+      "killed": 15,
+      "total": 15,
+      "tests": "tests/unit/config/test_registry.py"
+    },
     "core/cross_asset_kuramoto/invariants.py": {
       "floor": 1.0,
       "killed": 10,
@@ -133,6 +139,12 @@
       "killed": 5,
       "total": 5,
       "tests": "tests/unit/data/test_market_feed_storage.py"
+    },
+    "core/data/normalization_pipeline.py": {
+      "floor": 0.77,
+      "killed": 7,
+      "total": 9,
+      "tests": "tests/unit/data/test_normalization_pipeline.py"
     },
     "core/engine/energy.py": {
       "floor": 1.0,
