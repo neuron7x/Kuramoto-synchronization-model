@@ -138,6 +138,19 @@ def test_missing_provenance_hash_fails_closed() -> None:
     assert any(f.code == "MISSING_PROVENANCE_HASH" for f in report.findings)
 
 
+def test_whitespace_only_provenance_hash_fails_closed() -> None:
+    """A blank-but-non-empty provenance hash is still missing.
+
+    Pins `not hash or not hash.strip()` — the second disjunct is the only one
+    that fires for whitespace ("   " is truthy, so `not hash` is False). Under
+    `Or->And` the finding would vanish because the first disjunct is False,
+    letting a provenance-less signal through. The empty-string case above cannot
+    catch this: there both disjuncts are True, so And and Or agree.
+    """
+    report = validate_aggregation([_artifact(provenance_hash="   ")], _gain())
+    assert any(f.code == "MISSING_PROVENANCE_HASH" for f in report.findings)
+
+
 def test_unknown_alignment_policy_fails_closed() -> None:
     report = validate_aggregation([_artifact(alignment_policy="telepathy")], _gain())
     assert any(f.code == "UNKNOWN_ALIGNMENT_POLICY" for f in report.findings)

@@ -205,6 +205,30 @@ def test_gain_ratio_and_flags() -> None:
     assert gain.worth_cost is True
 
 
+def test_worth_cost_requires_both_flags_not_either() -> None:
+    """`worth_cost = has_compression AND retains_fidelity` — never OR.
+
+    The derived flag is invisible to the report-status tests (status is computed
+    on a separate path), so this pins it directly. Each half-satisfied case must
+    demote: under `And->Or` either one alone would wrongly promote worth_cost.
+    """
+    # compresses hard, but retained information is below the floor
+    lossy = compute_abstraction_gain(
+        _artifact(source_dim=100, abstracted_dim=4, retained_information=0.10, fidelity_floor=0.90)
+    )
+    assert lossy.has_compression is True
+    assert lossy.retains_fidelity is False
+    assert lossy.worth_cost is False
+
+    # keeps fidelity, but does not actually compress (ratio == 1)
+    flat = compute_abstraction_gain(
+        _artifact(source_dim=8, abstracted_dim=8, retained_information=0.95, fidelity_floor=0.80)
+    )
+    assert flat.has_compression is False
+    assert flat.retains_fidelity is True
+    assert flat.worth_cost is False
+
+
 def test_gain_is_dataclass_with_roundtrip() -> None:
     gain = compute_abstraction_gain(_artifact())
     assert isinstance(gain, AbstractionGain)

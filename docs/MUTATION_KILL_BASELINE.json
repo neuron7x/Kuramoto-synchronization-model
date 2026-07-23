@@ -128,6 +128,18 @@
       "total": 5,
       "tests": "tests/unit/core/test_energy_model.py"
     },
+    "core/indicators/abstraction_contract.py": {
+      "floor": 1.0,
+      "killed": 10,
+      "total": 10,
+      "tests": "tests/unit/indicators/test_abstraction_contract.py"
+    },
+    "core/indicators/aggregation_contract.py": {
+      "floor": 1.0,
+      "killed": 9,
+      "total": 9,
+      "tests": "tests/unit/indicators/test_aggregation_contract.py"
+    },
     "core/indicators/flow_metrics.py": {
       "floor": 1.0,
       "killed": 14,
