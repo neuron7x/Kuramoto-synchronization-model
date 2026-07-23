@@ -25,6 +25,7 @@
     "core/data/feature_catalog.py",
     "core/data/gap_validator.py",
     "core/data/leakage.py",
+    "core/data/market_feed_generator.py",
     "core/data/market_feed_storage.py",
     "core/data/normalization_pipeline.py",
     "core/engine/energy.py",
@@ -165,7 +166,7 @@
   },
   "axes_unmeasured": [],
   "weakest_axis": "completeness",
-  "weakest_score": 0.167449,
+  "weakest_score": 0.169014,
   "axes": {
     "elegance": {
       "state": "MEASURED",
@@ -235,9 +236,9 @@
       "state": "MEASURED",
       "probes": 4,
       "measured": 4,
-      "score": 0.167449,
+      "score": 0.169014,
       "binding_probe": "mutation_calibration",
-      "mean_informational": 0.63908
+      "mean_informational": 0.639471
     },
     "reproducibility": {
       "state": "MEASURED",
@@ -371,9 +372,9 @@
       "axis": "completeness",
       "procedure": "1 - (runtime-root modules whose mutation-ratchet enrolment in docs/MUTATION_KILL_BASELINE.json does not verify here) / (all runtime .py files)",
       "state": "MEASURED",
-      "debt": 532,
+      "debt": 531,
       "population": 639,
-      "score": 0.167449
+      "score": 0.169014
     },
     {
       "id": "assertion_bearing_tests",
@@ -381,8 +382,8 @@
       "procedure": "1 - (assertion-free test functions) / (all test functions under tests/)",
       "state": "MEASURED",
       "debt": 125,
-      "population": 18820,
-      "score": 0.993358
+      "population": 18824,
+      "score": 0.99336
     },
     {
       "id": "skip_free_tests",
@@ -390,8 +391,8 @@
       "procedure": "1 - (skip/skipif/xfail markers) / (all test functions under tests/) -- markers are a LOWER bound on disabled tests",
       "state": "MEASURED",
       "debt": 113,
-      "population": 18820,
-      "score": 0.993996
+      "population": 18824,
+      "score": 0.993997
     },
     {
       "id": "ambient_determinism",
