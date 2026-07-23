@@ -5,11 +5,14 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
+import numpy as np
+import pytest
 from click.testing import CliRunner
 
 from core.kuramoto.cli import cli
-from core.kuramoto.io import SCHEMA_VERSION
+from core.kuramoto.io import SCHEMA_VERSION, export_payload, load_edge_list
 
 
 def test_cli_quiet_summary_mode_contract() -> None:
@@ -259,3 +262,53 @@ def test_cli_adjacency_file_malformed_json_fails() -> None:
         )
         assert result.exit_code != 0
         assert "Malformed JSON" in result.output
+
+
+def _valid_export_arrays() -> dict:
+    """Two-step trajectory that passes every export_payload contract."""
+    return {
+        "summary": {},
+        "config": {},
+        "include_trajectories": True,
+        "order_parameter": np.array([0.5, 0.6], dtype=np.float64),
+        "time": np.array([0.0, 1.0], dtype=np.float64),
+        "phases": np.zeros((2, 3), dtype=np.float64),
+    }
+
+
+def test_load_edge_list_rejects_partially_out_of_range_edge(tmp_path: Path) -> None:
+    """`0 <= source < N and 0 <= target < N` -- BOTH endpoints must be in range.
+
+    An edge with a valid source but out-of-range target must raise a clear
+    range error. Under `And->Or` the valid source alone satisfies the guard, so
+    the range check is skipped and the write later fails as an opaque IndexError.
+    """
+    path = tmp_path / "edges.json"
+    path.write_text(json.dumps({"edges": [{"source": 0, "target": 5}]}), encoding="utf-8")
+    with pytest.raises(ValueError, match="out of range"):
+        load_edge_list(path, n_oscillators=3)
+
+
+def test_export_payload_rejects_single_non_finite_channel() -> None:
+    """`not finite(R) or not finite(t) or not finite(phases)` -- ANY channel fails.
+
+    A NaN in just the order parameter (time and phases finite) must be rejected.
+    Under `Or->And` one clean channel masks the corrupt one and the payload
+    escapes with a NaN inside it.
+    """
+    arrays = _valid_export_arrays()
+    arrays["order_parameter"] = np.array([np.nan, 0.6], dtype=np.float64)
+    with pytest.raises(ValueError, match="finite trajectories"):
+        export_payload(**arrays)
+
+
+def test_export_payload_rejects_phase_shape_mismatch() -> None:
+    """`phases.ndim != 2 or phases.shape[0] != steps` -- either shape fault fails.
+
+    Correct ndim but wrong step-count must raise. Under `Or->And` a valid ndim
+    cancels the length fault and a mis-shaped phase array ships.
+    """
+    arrays = _valid_export_arrays()
+    arrays["phases"] = np.zeros((3, 3), dtype=np.float64)  # 3 rows, expected 2
+    with pytest.raises(ValueError, match="shape mismatch"):
+        export_payload(**arrays)
