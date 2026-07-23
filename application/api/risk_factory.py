@@ -21,7 +21,7 @@ governance gate.
 Caller contract
 ---------------
 ``create_app`` injects the returned facade via DI. The concrete type is
-``src.risk.risk_manager.RiskManagerFacade``, resolved dynamically through
+``application.risk.risk_manager.RiskManagerFacade``, resolved dynamically through
 ``importlib`` at runtime; the annotation is ``Any`` precisely because this
 module — by design — holds no static import of the legacy ``src.*`` /
 ``execution.*`` namespaces (see "Why importlib" above). This keeps the
@@ -43,14 +43,14 @@ def build_default_risk_manager_facade(
 ) -> Any:
     """Construct the canonical RiskManagerFacade used by the FastAPI app.
 
-    Returns ``src.risk.risk_manager.RiskManagerFacade``, resolved lazily via
+    Returns ``application.risk.risk_manager.RiskManagerFacade``, resolved lazily via
     ``importlib`` so this module holds no static import of the legacy ``src.*``
     or ``execution.*`` namespaces. Annotated ``Any`` for the same reason; the
     runtime type and behaviour are unchanged from the previous direct
     construction inside ``create_app``.
     """
     risk_mod = importlib.import_module("execution.risk")
-    facade_mod = importlib.import_module("src.risk.risk_manager")
+    facade_mod = importlib.import_module("application.risk.risk_manager")
 
     pg_settings = settings.kill_switch_postgres
     if pg_settings is not None:

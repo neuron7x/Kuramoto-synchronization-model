@@ -5,6 +5,7 @@
     "application/api/authorization.py",
     "application/api/middleware/prometheus.py",
     "application/governance/claim_ledger.py",
+    "application/risk/risk_manager.py",
     "application/secrets/rotation.py",
     "application/secrets/secure_channel.py",
     "application/security/access_control.py",
@@ -109,23 +110,23 @@
   },
   "axes_unmeasured": [],
   "weakest_axis": "completeness",
-  "weakest_score": 0.081505,
+  "weakest_score": 0.082942,
   "axes": {
     "elegance": {
       "state": "MEASURED",
       "probes": 1,
       "measured": 1,
-      "score": 0.971108,
+      "score": 0.971141,
       "binding_probe": "symbol_complexity_budget",
-      "mean_informational": 0.971108
+      "mean_informational": 0.971141
     },
     "aesthetics": {
       "state": "MEASURED",
       "probes": 1,
       "measured": 1,
-      "score": 0.729936,
+      "score": 0.730323,
       "binding_probe": "public_docstrings",
-      "mean_informational": 0.729936
+      "mean_informational": 0.730323
     },
     "beauty": {
       "state": "MEASURED",
@@ -141,31 +142,31 @@
       "measured": 2,
       "score": 0.235294,
       "binding_probe": "namespace_singularity",
-      "mean_informational": 0.597271
+      "mean_informational": 0.597303
     },
     "precision": {
       "state": "MEASURED",
       "probes": 1,
       "measured": 1,
-      "score": 0.931945,
+      "score": 0.932048,
       "binding_probe": "type_escape_density",
-      "mean_informational": 0.931945
+      "mean_informational": 0.932048
     },
     "adaptability": {
       "state": "MEASURED",
       "probes": 1,
       "measured": 1,
-      "score": 0.888715,
+      "score": 0.888889,
       "binding_probe": "import_architecture",
-      "mean_informational": 0.888715
+      "mean_informational": 0.888889
     },
     "resistance": {
       "state": "MEASURED",
       "probes": 2,
       "measured": 2,
-      "score": 0.797806,
+      "score": 0.798122,
       "binding_probe": "broad_except_density",
-      "mean_informational": 0.897639
+      "mean_informational": 0.897798
     },
     "coherence": {
       "state": "MEASURED",
@@ -179,17 +180,17 @@
       "state": "MEASURED",
       "probes": 4,
       "measured": 4,
-      "score": 0.081505,
+      "score": 0.082942,
       "binding_probe": "mutation_calibration",
-      "mean_informational": 0.617577
+      "mean_informational": 0.617936
     },
     "reproducibility": {
       "state": "MEASURED",
       "probes": 2,
       "measured": 2,
-      "score": 0.727273,
+      "score": 0.7277,
       "binding_probe": "ambient_determinism",
-      "mean_informational": 0.855016
+      "mean_informational": 0.855243
     }
   },
   "probes": [
@@ -199,8 +200,8 @@
       "procedure": "1 - |god_function u god_class u complexity| / (runtime functions+classes, AST-counted)",
       "state": "MEASURED",
       "debt": 247,
-      "population": 8549,
-      "score": 0.971108
+      "population": 8559,
+      "score": 0.971141
     },
     {
       "id": "public_docstrings",
@@ -208,8 +209,8 @@
       "procedure": "1 - (public runtime modules/classes/defs without a docstring) / (all public runtime symbols)",
       "state": "MEASURED",
       "debt": 1696,
-      "population": 6280,
-      "score": 0.729936
+      "population": 6289,
+      "score": 0.730323
     },
     {
       "id": "waiver_free_gates",
@@ -226,8 +227,8 @@
       "procedure": "1 - |god_file| / (runtime .py files)",
       "state": "MEASURED",
       "debt": 26,
-      "population": 638,
-      "score": 0.959248
+      "population": 639,
+      "score": 0.959311
     },
     {
       "id": "namespace_singularity",
@@ -244,8 +245,8 @@
       "procedure": "1 - (annotations resolving to Any + `type: ignore` lines) / (all runtime annotations + those lines)",
       "state": "MEASURED",
       "debt": 1650,
-      "population": 24245,
-      "score": 0.931945
+      "population": 24282,
+      "score": 0.932048
     },
     {
       "id": "import_architecture",
@@ -253,8 +254,8 @@
       "procedure": "1 - (src_imports + path_hacks violators) / (runtime .py files)",
       "state": "MEASURED",
       "debt": 71,
-      "population": 638,
-      "score": 0.888715
+      "population": 639,
+      "score": 0.888889
     },
     {
       "id": "broad_except_density",
@@ -262,8 +263,8 @@
       "procedure": "1 - (files with a broad except) / (runtime .py files)",
       "state": "MEASURED",
       "debt": 129,
-      "population": 638,
-      "score": 0.797806
+      "population": 639,
+      "score": 0.798122
     },
     {
       "id": "silent_procedure_density",
@@ -271,8 +272,8 @@
       "procedure": "1 - (frozen silent procedures) / (all `-> None` procedures in runtime roots, AST-counted)",
       "state": "MEASURED",
       "debt": 5,
-      "population": 1977,
-      "score": 0.997471
+      "population": 1979,
+      "score": 0.997473
     },
     {
       "id": "rtm_direct_traceability",
@@ -316,8 +317,8 @@
       "procedure": "1 - (runtime-root modules whose mutation-ratchet enrolment in docs/MUTATION_KILL_BASELINE.json does not verify here) / (all runtime .py files)",
       "state": "MEASURED",
       "debt": 586,
-      "population": 638,
-      "score": 0.081505
+      "population": 639,
+      "score": 0.082942
     },
     {
       "id": "assertion_bearing_tests",
@@ -343,8 +344,8 @@
       "procedure": "1 - (files with ambient nondeterminism) / (runtime .py files)",
       "state": "MEASURED",
       "debt": 174,
-      "population": 638,
-      "score": 0.727273
+      "population": 639,
+      "score": 0.7277
     },
     {
       "id": "runtime_print_free",
@@ -352,8 +353,8 @@
       "procedure": "1 - (files printing at runtime) / (runtime .py files)",
       "state": "MEASURED",
       "debt": 11,
-      "population": 638,
-      "score": 0.982759
+      "population": 639,
+      "score": 0.982786
     }
   ]
 }
