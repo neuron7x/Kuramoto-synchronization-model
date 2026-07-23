@@ -68,6 +68,12 @@
       "total": 2,
       "tests": "tests/test_questdb_writer.py"
     },
+    "core/altdata/drift.py": {
+      "floor": 1.0,
+      "killed": 15,
+      "total": 15,
+      "tests": "tests/unit/altdata/test_altdata_modules.py"
+    },
     "core/architecture_integrator/adapters.py": {
       "floor": 0.5,
       "killed": 1,
