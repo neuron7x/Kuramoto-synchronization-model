@@ -98,3 +98,28 @@ def test_frozen_dataclass() -> None:
 
 
 import pytest  # noqa: E402
+
+
+def test_kelly_correction_gate_requires_both_volatility_and_drift() -> None:
+    """`if sigma > 1e-12 and abs(mu) > mu_eps` gates the ergodicity-corrected Kelly fraction.
+
+    Three mutants survived because no test read `kelly_corrected` across the gate. A series with
+    genuine drift and volatility must produce a positive corrected Kelly (killing `Gt -> LtE`
+    on either operand, under which the else-branch zeroes it); a CONSTANT series has zero
+    volatility, so the gate must be False and Kelly exactly 0.0 — under `And -> Or` the single
+    satisfied drift condition would instead divide by zero variance and clip to a full 1.0
+    position on a market with no measurable volatility.
+    """
+    ec = ErgodicityCorrection()
+
+    varied = np.array([0.05, 0.06, 0.04, 0.05] * 5, dtype=float)
+    live = ec.update(varied)
+    assert live.volatility > 1e-12 and abs(live.ensemble_drift) > 1e-8
+    assert live.kelly_corrected > 0.0, "genuine drift+volatility must yield a positive Kelly"
+
+    constant = np.full(16, 0.05, dtype=float)
+    degenerate = ec.update(constant)
+    assert degenerate.volatility == 0.0
+    assert degenerate.kelly_corrected == 0.0, (
+        "zero-volatility returns must not be sized to a full Kelly position"
+    )

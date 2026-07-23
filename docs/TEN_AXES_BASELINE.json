@@ -24,6 +24,7 @@
     "core/metrics/fractal_dimension.py",
     "core/metrics/ism.py",
     "core/neuro/adapters/geosync_adapter.py",
+    "core/neuro/fractal.py",
     "core/physics/cognitive_core.py",
     "core/physics/relativity.py",
     "core/physics/stuart_landau_es.py",
@@ -36,9 +37,15 @@
     "execution/arbitrage/capital.py",
     "execution/arbitrage/liquidity.py",
     "execution/workflows.py",
+    "geosync/estimators/augmented_ricci.py",
+    "geosync/estimators/gamma_estimator.py",
     "geosync/neuroeconomics/context_memory.py",
     "geosync/neuroeconomics/control_value.py",
     "geosync/neuroeconomics/decision_currency.py",
+    "geosync/neuroeconomics/dislocation_detector.py",
+    "geosync/neuroeconomics/ergodicity_correction.py",
+    "geosync/neuroeconomics/pnl_attribution.py",
+    "geosync/neuroeconomics/prior_integration.py",
     "geosync/risk/environment.py",
     "geosync/risk/risk_core.py",
     "physics_contracts/manifold/fixtures.py",
@@ -101,7 +108,7 @@
   },
   "axes_unmeasured": [],
   "weakest_axis": "completeness",
-  "weakest_score": 0.069074,
+  "weakest_score": 0.080063,
   "axes": {
     "elegance": {
       "state": "MEASURED",
@@ -171,9 +178,9 @@
       "state": "MEASURED",
       "probes": 4,
       "measured": 4,
-      "score": 0.069074,
+      "score": 0.080063,
       "binding_probe": "mutation_calibration",
-      "mean_informational": 0.614466
+      "mean_informational": 0.617215
     },
     "reproducibility": {
       "state": "MEASURED",
@@ -307,9 +314,9 @@
       "axis": "completeness",
       "procedure": "1 - (runtime-root modules whose mutation-ratchet enrolment in docs/MUTATION_KILL_BASELINE.json does not verify here) / (all runtime .py files)",
       "state": "MEASURED",
-      "debt": 593,
+      "debt": 586,
       "population": 637,
-      "score": 0.069074
+      "score": 0.080063
     },
     {
       "id": "assertion_bearing_tests",
@@ -317,8 +324,8 @@
       "procedure": "1 - (assertion-free test functions) / (all test functions under tests/)",
       "state": "MEASURED",
       "debt": 125,
-      "population": 18703,
-      "score": 0.993317
+      "population": 18715,
+      "score": 0.993321
     },
     {
       "id": "skip_free_tests",
@@ -326,8 +333,8 @@
       "procedure": "1 - (skip/skipif/xfail markers) / (all test functions under tests/) -- markers are a LOWER bound on disabled tests",
       "state": "MEASURED",
       "debt": 113,
-      "population": 18703,
-      "score": 0.993958
+      "population": 18715,
+      "score": 0.993962
     },
     {
       "id": "ambient_determinism",

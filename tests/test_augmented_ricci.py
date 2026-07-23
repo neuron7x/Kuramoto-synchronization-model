@@ -77,3 +77,66 @@ def test_threshold_affects_graph_density() -> None:
     # (not necessarily lower — depends on which edges survive)
     assert isinstance(k_low, float)
     assert isinstance(k_high, float)
+
+
+def _dense_asymmetric_cluster() -> np.ndarray:
+    """3 tightly-coupled + 2 loosely-coupled assets: many edges of DIFFERENT curvature."""
+    rng = np.random.default_rng(11)
+    base = rng.standard_normal((80, 1))
+    cols = [base + 0.03 * rng.standard_normal((80, 1)) for _ in range(3)]
+    cols += [base * 0.4 + rng.standard_normal((80, 1)) * 0.9 for _ in range(2)]
+    return np.hstack(cols)
+
+
+def _fragile_but_not_negative_cluster() -> tuple[np.ndarray, float]:
+    """A graph that is majority-fragile yet mean-curvature >= -0.5 (the And->Or witness)."""
+    rng = np.random.default_rng(16)
+    n = int(rng.integers(3, 7))
+    k = int(rng.integers(1, n))
+    base = rng.standard_normal((80, 1))
+    cols = []
+    for asset in range(n):
+        weight = float(rng.uniform(0.0, 0.4))
+        if asset < k:
+            cols.append(base * (1.0 - weight) + rng.standard_normal((80, 1)) * weight)
+        else:
+            cols.append(rng.standard_normal((80, 1)))
+    threshold = float(rng.uniform(0.1, 0.35))
+    return np.hstack(cols), threshold
+
+
+def test_curvature_distribution_fields_are_pinned() -> None:
+    """`triu(adj) > 0`, `n_edges > 1`, and `(kappa < 0).mean()` on a dense asymmetric cluster.
+
+    The edge selector must find the real edges (killing `Gt -> LtE`, under which the empty
+    complement is selected and the result collapses to zero edges); the std must be positive
+    over several edges of different curvature (killing the `n_edges > 1` guard); and the
+    fragile fraction must count the NEGATIVE-curvature edges (killing `Lt -> GtE`). A dense
+    correlated clique's Forman curvature is dominated by the degree penalty, so every edge is
+    fragile, the mean is well below -0.5, and neckpinch is True (killing both comparisons in
+    the conjunction).
+    """
+    ricci = AugmentedFormanRicci(correlation_threshold=0.15)
+    result = ricci.compute(_dense_asymmetric_cluster(), list("ABCDE"))
+
+    assert result.n_edges > 1, "the edge selector found no real edges"
+    assert result.std_kappa > 0.0, "curvature std collapsed to zero over multiple edges"
+    assert result.fragile_fraction == 1.0, "every edge of this dense clique is negative-curvature"
+    assert result.mean_kappa < -0.5
+    assert result.neckpinch_detected is True
+
+
+def test_neckpinch_requires_both_fragility_and_negative_mean() -> None:
+    """`neckpinch = fragile_fraction > 0.5 and mean_kappa < -0.5`.
+
+    A sparser cluster is majority-fragile (fraction 2/3) while its mean curvature stays above
+    -0.5 -- the (True, False) case. Under `And -> Or` the single satisfied fragility condition
+    would raise a false neckpinch alarm; the flag must stay False.
+    """
+    returns, threshold = _fragile_but_not_negative_cluster()
+    ricci = AugmentedFormanRicci(correlation_threshold=threshold)
+    result = ricci.compute(returns, list("ABCDE"))
+
+    assert result.n_edges > 1
+    assert result.fragile_fraction > 0.5 and result.mean_kappa >= -0.5
+    assert result.neckpinch_detected is False, "a fragile-but-not-negative graph is not a neckpinch"
