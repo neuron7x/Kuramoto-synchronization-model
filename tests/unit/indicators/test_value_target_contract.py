@@ -262,3 +262,22 @@ def test_result_to_dict_roundtrips() -> None:
     assert payload["promoted"] is True
     assert isinstance(payload["ablation"], list)
     assert isinstance(result, ValueInferenceResult)
+
+
+def test_report_hash_excludes_itself_and_binds_the_body() -> None:
+    """`stable_hash({k: v for ... if k != "report_hash"})` hashes the body MINUS its own hash.
+
+    Under `NotEq -> Eq` the comprehension keeps only the `report_hash` key -- which is not yet
+    in the body -- so every report hashes the empty dict to the SAME constant, destroying the
+    integrity binding. Two materially different reports must therefore carry different hashes,
+    and each hash must be reproducible over its body with the hash field removed.
+    """
+    from core.indicators.value_target_contract import build_value_report, stable_hash
+
+    strong = build_value_report(_target(), 0.90, _roles(), 0.40)  # clear gain
+    weak = build_value_report(_target(), 0.60, _roles(), 0.40)  # no gain
+
+    assert strong["report_hash"] != weak["report_hash"], "different reports share a hash"
+
+    recomputed = stable_hash({k: v for k, v in strong.items() if k != "report_hash"})
+    assert recomputed == strong["report_hash"], "report_hash is not the hash of its own body"
