@@ -104,6 +104,12 @@
       "total": 4,
       "tests": "tests/unit/data/test_feature_catalog.py"
     },
+    "core/data/gap_validator.py": {
+      "floor": 1.0,
+      "killed": 7,
+      "total": 7,
+      "tests": "tests/unit/data/test_gap_validator.py"
+    },
     "core/data/leakage.py": {
       "floor": 0.85,
       "killed": 6,
@@ -205,6 +211,12 @@
       "killed": 6,
       "total": 6,
       "tests": "tests/unit/physics/test_free_energy_variational.py"
+    },
+    "core/physics/gravitational_coupling.py": {
+      "floor": 0.75,
+      "killed": 6,
+      "total": 8,
+      "tests": "tests/unit/physics/test_T1_gravitational_coupling.py"
     },
     "core/physics/gravity.py": {
       "floor": 1.0,

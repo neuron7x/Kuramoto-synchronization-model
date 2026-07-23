@@ -138,3 +138,28 @@ class TestInputValidation:
     def test_rejects_single_asset(self, gcm):
         with pytest.raises(ValueError, match="≥ 2"):
             gcm.compute(np.ones((10, 1)), np.ones((10, 1)))
+
+
+def test_correlation_structure_drives_coupling_strength(gcm) -> None:
+    """`if prices.shape[0] < 2` guards the correlation-distance estimator (INV-T1).
+
+    Under `Lt -> GtE` a full price history is treated as too-short and every distance collapses
+    to 1.0, so the coupling matrix depends only on mass and loses all correlation structure. Two
+    co-moving assets must couple far more strongly than either does to an independent one.
+    """
+    import numpy as np
+
+    rng = np.random.default_rng(0)
+    T = 30
+    factor = rng.standard_normal(T)
+    a = np.cumsum(factor + 0.02 * rng.standard_normal(T)) + 100.0
+    b = np.cumsum(factor + 0.02 * rng.standard_normal(T)) + 100.0  # co-moves with a
+    c = np.cumsum(rng.standard_normal(T)) + 100.0  # independent
+    prices = np.column_stack([a, b, c])
+    volumes = np.full((T, 3), 500.0)  # equal mass -> only correlation can differentiate
+
+    matrix = gcm.compute(prices, volumes)
+    assert matrix[0, 1] > 2.0 * matrix[0, 2], (
+        "co-moving assets did not couple more strongly than the independent one -- "
+        "correlation structure was lost"
+    )
