@@ -62,6 +62,7 @@
     "core/strategies/objectives.py",
     "core/strategies/signals.py",
     "core/strategies/trading.py",
+    "core/utils/logging.py",
     "core/utils/numeric_constants.py",
     "core/utils/path_validation.py",
     "core/utils/secure_errors.py",
@@ -152,7 +153,7 @@
   },
   "axes_unmeasured": [],
   "weakest_axis": "completeness",
-  "weakest_score": 0.14867,
+  "weakest_score": 0.150235,
   "axes": {
     "elegance": {
       "state": "MEASURED",
@@ -222,9 +223,9 @@
       "state": "MEASURED",
       "probes": 4,
       "measured": 4,
-      "score": 0.14867,
+      "score": 0.150235,
       "binding_probe": "mutation_calibration",
-      "mean_informational": 0.634376
+      "mean_informational": 0.634768
     },
     "reproducibility": {
       "state": "MEASURED",
@@ -358,9 +359,9 @@
       "axis": "completeness",
       "procedure": "1 - (runtime-root modules whose mutation-ratchet enrolment in docs/MUTATION_KILL_BASELINE.json does not verify here) / (all runtime .py files)",
       "state": "MEASURED",
-      "debt": 544,
+      "debt": 543,
       "population": 639,
-      "score": 0.14867
+      "score": 0.150235
     },
     {
       "id": "assertion_bearing_tests",
@@ -368,8 +369,8 @@
       "procedure": "1 - (assertion-free test functions) / (all test functions under tests/)",
       "state": "MEASURED",
       "debt": 125,
-      "population": 18770,
-      "score": 0.99334
+      "population": 18772,
+      "score": 0.993341
     },
     {
       "id": "skip_free_tests",
@@ -377,7 +378,7 @@
       "procedure": "1 - (skip/skipif/xfail markers) / (all test functions under tests/) -- markers are a LOWER bound on disabled tests",
       "state": "MEASURED",
       "debt": 113,
-      "population": 18770,
+      "population": 18772,
       "score": 0.99398
     },
     {
