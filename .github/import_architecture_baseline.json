@@ -38,8 +38,6 @@
     "coherence_bridge/backfill.py",
     "coherence_bridge/geosync_adapter.py",
     "coherence_bridge/test_runner.py",
-    "core/neuro/tests/test_behavioral_profiler.py",
-    "core/neuro/tests/test_serotonin_controller.py",
     "docs/archive/LEGACY_20241210_run_optimization_100_iterations.py",
     "evolution/bond_evolver.py",
     "examples/data_pipeline_demo.py",

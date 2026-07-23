@@ -154,9 +154,9 @@
       "state": "MEASURED",
       "probes": 1,
       "measured": 1,
-      "score": 0.88383,
+      "score": 0.88697,
       "binding_probe": "import_architecture",
-      "mean_informational": 0.88383
+      "mean_informational": 0.88697
     },
     "resistance": {
       "state": "MEASURED",
@@ -251,9 +251,9 @@
       "axis": "adaptability",
       "procedure": "1 - (src_imports + path_hacks violators) / (runtime .py files)",
       "state": "MEASURED",
-      "debt": 74,
+      "debt": 72,
       "population": 637,
-      "score": 0.88383
+      "score": 0.88697
     },
     {
       "id": "broad_except_density",

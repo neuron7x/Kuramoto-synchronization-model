@@ -235,7 +235,7 @@
     },
     {
       "path": "scripts/ci/check_mutation_kill_ratchet.py",
-      "sha256": "638d4747c69865d8e59a6fc8d01e637f22add3173f1ca1d860c20a5dcf47c0c4"
+      "sha256": "737dccd0a6bdaa9cd2c7af82be95ca0b0d216fea2028893e64184c73ef4f8e93"
     },
     {
       "path": "scripts/ci/check_n7x_value_functions.py",
