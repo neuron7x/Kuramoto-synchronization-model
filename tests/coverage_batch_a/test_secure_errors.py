@@ -259,3 +259,25 @@ def test_error_context_is_preserved_not_dropped() -> None:
 
     empty = SecureError("public")
     assert empty.context == {}
+
+
+def test_log_carries_real_context_not_empty(caplog) -> None:
+    """`self.context or {}` -- a populated context is logged, not blanked.
+
+    Under Or->And a non-empty context collapses to {} (`x and {}` == {}), so the
+    audit log loses the very detail it exists to carry.
+    """
+    caplog.set_level(logging.ERROR)
+    SecureError("public", region="eu-west").log()
+    assert caplog.records[-1].args[-1] == {"region": "eu-west"}
+
+
+def test_handle_exception_logs_real_context_not_empty(caplog) -> None:
+    """`extra={"context": context or {}}` -- the caller's context is logged.
+
+    Under Or->And a populated context becomes {} in the structured log record.
+    """
+    caplog.set_level(logging.ERROR)
+    handle_exception(ValueError("boom"), context={"trace_key": "trace_value"})
+    logged = [getattr(r, "context", None) for r in caplog.records]
+    assert {"trace_key": "trace_value"} in logged

@@ -75,8 +75,8 @@
       "tests": "tests/unit/altdata/test_altdata_modules.py"
     },
     "core/architecture_integrator/adapters.py": {
-      "floor": 0.5,
-      "killed": 1,
+      "floor": 1.0,
+      "killed": 2,
       "total": 2,
       "tests": "tests/unit/architecture_integrator/test_adapters.py"
     },
@@ -453,8 +453,8 @@
       "tests": "tests/unit/utils/test_path_validation.py"
     },
     "core/utils/secure_errors.py": {
-      "floor": 0.71,
-      "killed": 5,
+      "floor": 1.0,
+      "killed": 7,
       "total": 7,
       "tests": "tests/coverage_batch_a/test_secure_errors.py"
     },

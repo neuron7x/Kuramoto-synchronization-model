@@ -36,6 +36,18 @@ class TestGeoSyncSystemAdapter:
 
         assert adapter._initialized is True
 
+    def test_stop_without_live_loop_attribute_does_not_raise(self) -> None:
+        """`hasattr(system, "live_loop") and system.live_loop` -- conjunctive.
+
+        A system with NO live_loop attribute must stop cleanly. Under And->Or the
+        short-circuit is lost and `system.live_loop` is dereferenced on a system
+        that has no such attribute (AttributeError) -- the `pass` body hid this
+        until the missing-attribute state was attacked.
+        """
+        adapter = GeoSyncSystemAdapter(MagicMock(spec=[]))
+        adapter.stop()  # must not raise
+        assert adapter._started is False
+
     def test_start_without_live_loop(self) -> None:
         """Test start when system has no live loop."""
         mock_system = MagicMock(spec=[])
