@@ -92,13 +92,54 @@ def test_reduced_mutation_floor_is_warn_full_floor_is_silent() -> None:
     assert warns[0].level == sig.WARN
 
 
-def test_new_probe_without_frozen_floor_is_never_a_regression() -> None:
-    """A probe absent from the baseline cannot read RED, but weak ones still WARN."""
-    current = {"weakest_axis": "beauty", "probes": [_probe("new", "beauty", 0.30)]}
+# --- fail-closed integrity: the signal must never go silently green ----------
+
+
+def test_unbaselined_probe_is_red_not_silently_ok() -> None:
+    """A measured probe with no frozen floor cannot be verified -> RED.
+
+    First-principles: a safety signal fails CLOSED. Without a baseline entry the
+    probe's regression is invisible, so it must NOT read OK/WARN. Guards the
+    fail-open where a stale/missing baseline made a catastrophic score look fine.
+    """
+    current = {"weakest_axis": "beauty", "probes": [_probe("orphan", "beauty", 0.05)]}
     out = sig.signals_from_reports(current, {"probes": []}, {})
     (s,) = out
-    assert s.level == sig.WARN  # weak absolute, but not a regression
-    assert "new probe" in s.detail
+    assert s.level == sig.RED
+    assert s.direction == "UNBASELINED"
+
+
+def test_renamed_probe_hiding_a_regression_is_red() -> None:
+    """A real regression hidden behind a renamed probe id must surface as RED.
+
+    Baseline knows `p1` at 0.90; the current report ships `renamed` at 0.10. The
+    regression is invisible by id-match, so the unbaselined probe fails closed.
+    """
+    current = {"weakest_axis": "completeness", "probes": [_probe("renamed", "completeness", 0.10)]}
+    baseline = {"probes": [_probe("p1", "completeness", 0.90)]}
+    assert sig.worst([s.level for s in sig.signals_from_reports(current, baseline, {})]) == sig.RED
+
+
+def test_empty_report_is_red_not_ok() -> None:
+    """A composition report with no measured probe is RED, not a silent OK.
+
+    An empty/broken build_report watches nothing; the signal must say so.
+    """
+    out = sig.signals_from_reports({"probes": []}, {"probes": []}, {})
+    assert [s.direction for s in out] == ["EMPTY_REPORT"]
+    assert out[0].level == sig.RED
+
+
+def test_signals_are_reproducible_across_runs() -> None:
+    """Reproducibility (axis 10): identical inputs yield byte-identical signals."""
+    from dataclasses import asdict
+
+    current = {"weakest_axis": "precision", "probes": [_probe("p1", "precision", 0.93)]}
+    baseline = {"probes": [_probe("p1", "precision", 0.90)]}
+    ledger = {"modules": {"a.py": {"floor": 0.85, "killed": 6, "total": 7}}}
+    first = [asdict(s) for s in sig.signals_from_reports(current, baseline, ledger)]
+    second = [asdict(s) for s in sig.signals_from_reports(current, baseline, ledger)]
+    assert first == second
 
 
 def test_verdict_axis_label_only_on_the_weakest_axis() -> None:

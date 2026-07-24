@@ -13,9 +13,12 @@ This module raises the missing signal. For every governed metric it bands the
 observed value against its declared safe range and emits a structured
 ``OperatorSignal``:
 
-* ``RED``  — the metric REGRESSED below its frozen value (observed < frozen).
-  This is a breach; the gate would already reject it. Surfaced here so the
-  operator sees *which* metric and *by how much*, not just a gate exit code.
+* ``RED``  — the metric REGRESSED below its frozen value (observed < frozen),
+  OR the safe range cannot be confirmed at all: an unbaselined probe (stale or
+  missing baseline) or an empty composition report. A safety signal fails
+  CLOSED — it goes RED precisely when it cannot verify safety, never silently
+  green. Surfaced here so the operator sees *which* metric and *by how much*,
+  not just a gate exit code.
 * ``WARN`` — the metric holds its frozen value but is intrinsically WEAK: its
   absolute score sits below ``ATTENTION_FLOOR`` (a majority of the population is
   in debt). These are the axes an operator should keep in view even when nothing
@@ -147,24 +150,60 @@ def signals_from_reports(
         if p.get("state") == "MEASURED" and "score" in p
     }
     weakest = current.get("weakest_axis")
-    for probe in current.get("probes", []):
-        if probe.get("state") != "MEASURED" or "score" not in probe:
-            continue
+    measured = [
+        p for p in current.get("probes", []) if p.get("state") == "MEASURED" and "score" in p
+    ]
+
+    # Fail-closed integrity gate. A signal is a SAFETY mechanism: it must go RED
+    # exactly when it CANNOT confirm the safe range, never silently green. Two
+    # ways that happens, both breaches:
+    #   * the current report has no measured probe at all -- build_report is
+    #     empty or broken, so nothing is being watched;
+    #   * a measured probe has no frozen floor -- the baseline is missing, stale,
+    #     or the probe was renamed, so a regression against it is invisible.
+    # Without this gate a destroyed/absent baseline reads as OK (fail-open).
+    if not measured:
+        signals.append(
+            OperatorSignal(
+                level=RED,
+                source="ten_axes",
+                metric="<report>",
+                observed=0.0,
+                floor=0.0,
+                headroom=0.0,
+                direction="EMPTY_REPORT",
+                detail="no measured probe -- the composition report is empty or broken",
+            )
+        )
+
+    for probe in measured:
         pid = probe["id"]
-        # A newly-measured probe has no frozen floor yet -- treat frozen as the
-        # observed value so it can never read as a regression, but its absolute
-        # score is still banded so a silent weak new metric is never invisible.
-        frozen = base_scores.get(pid, probe["score"])
         verdict = " [VERDICT AXIS]" if probe.get("axis") == weakest else ""
-        new_note = "" if pid in base_scores else " (new probe, no frozen floor)"
+        if pid not in base_scores:
+            # Fail-closed: an unbaselined measured probe cannot be checked for
+            # regression. Never OK -- the baseline is stale or the probe unknown.
+            signals.append(
+                OperatorSignal(
+                    level=RED,
+                    source="ten_axes",
+                    metric=pid,
+                    observed=round(probe["score"], 6),
+                    floor=0.0,
+                    headroom=0.0,
+                    direction="UNBASELINED",
+                    detail=f"axis={probe.get('axis')}{verdict} -- no frozen floor; "
+                    "cannot verify against a safe range",
+                )
+            )
+            continue
         signals.append(
             band_signal(
                 probe["score"],
-                frozen,
+                base_scores[pid],
                 source="ten_axes",
                 metric=pid,
                 attention_floor=attention_floor,
-                detail=f"axis={probe.get('axis')}{verdict}{new_note}",
+                detail=f"axis={probe.get('axis')}{verdict}",
             )
         )
 
@@ -207,6 +246,8 @@ def _render(signals: list[OperatorSignal]) -> str:
         "REGRESSED": "↓ REGRESSED below frozen",
         "WEAK_ABSOLUTE": "→ weak absolute score",
         "THIN_HEADROOM": "→ reduced floor",
+        "UNBASELINED": "✗ no frozen floor (baseline stale/missing)",
+        "EMPTY_REPORT": "✗ empty composition report",
     }
     for level in (RED, WARN):
         for s in by_level[level]:
