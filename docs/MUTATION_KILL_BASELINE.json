@@ -345,8 +345,8 @@
       "tests": "tests/unit/physics/test_free_energy_variational.py"
     },
     "core/physics/gravitational_coupling.py": {
-      "floor": 0.75,
-      "killed": 6,
+      "floor": 1.0,
+      "killed": 8,
       "total": 8,
       "tests": "tests/unit/physics/test_T1_gravitational_coupling.py"
     },

@@ -163,3 +163,30 @@ def test_correlation_structure_drives_coupling_strength(gcm) -> None:
         "co-moving assets did not couple more strongly than the independent one -- "
         "correlation structure was lost"
     )
+
+
+def test_outlier_clip_actually_reshapes_the_coupling() -> None:
+    """`if upper.size > 0` / `if f_max > 0` gate the outlier clip (robustness).
+
+    Rule-Zero note: the clip is an OUTLIER-ROBUSTNESS guarantee, not a physics
+    law -- a cluster of spurious high forces must not dominate the coupling. A
+    single dominant outlier is absorbed by row-normalisation (equivalent there),
+    but MULTIPLE moderate outliers are flattened by the clip, changing the
+    normalised result. Under Gt->LtE both guards skip the clip entirely (f_max is
+    always > 0 for non-negative forces), so a tight clip_sigma and a loose one
+    would produce identical output -- the robustness guarantee silently gone.
+    """
+    rng = np.random.default_rng(7)
+    T, N = 80, 8
+    prices = 100.0 + np.cumsum(rng.standard_normal((T, N)) * 0.4, axis=0)
+    volumes = np.abs(rng.standard_normal((T, N))) * 100.0 + 200.0
+    for k in (0, 1, 2):
+        volumes[:, k] *= 30.0
+    prices[:, 1] = 0.7 * prices[:, 0] + 0.3 * prices[:, 1]
+    prices[:, 2] = 0.6 * prices[:, 0] + 0.4 * prices[:, 2]
+
+    tight = GravitationalCouplingMatrix(window=30, clip_sigma=2.0).compute(prices, volumes)
+    loose = GravitationalCouplingMatrix(window=30, clip_sigma=1e12).compute(prices, volumes)
+    # Clipping is active and reshapes the coupling; the mutant (never clip) would
+    # make these byte-identical.
+    assert not np.allclose(tight, loose)
