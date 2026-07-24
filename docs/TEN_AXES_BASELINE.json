@@ -93,6 +93,7 @@
     "geosync/neuroeconomics/decision_currency.py",
     "geosync/neuroeconomics/dislocation_detector.py",
     "geosync/neuroeconomics/ergodicity_correction.py",
+    "geosync/neuroeconomics/flow_controller.py",
     "geosync/neuroeconomics/pnl_attribution.py",
     "geosync/neuroeconomics/prior_integration.py",
     "geosync/neuroeconomics/reset_wave_distributed.py",
@@ -170,7 +171,7 @@
   },
   "axes_unmeasured": [],
   "weakest_axis": "completeness",
-  "weakest_score": 0.175274,
+  "weakest_score": 0.176839,
   "axes": {
     "elegance": {
       "state": "MEASURED",
@@ -240,9 +241,9 @@
       "state": "MEASURED",
       "probes": 4,
       "measured": 4,
-      "score": 0.175274,
+      "score": 0.176839,
       "binding_probe": "mutation_calibration",
-      "mean_informational": 0.64104
+      "mean_informational": 0.641432
     },
     "reproducibility": {
       "state": "MEASURED",
@@ -376,9 +377,9 @@
       "axis": "completeness",
       "procedure": "1 - (runtime-root modules whose mutation-ratchet enrolment in docs/MUTATION_KILL_BASELINE.json does not verify here) / (all runtime .py files)",
       "state": "MEASURED",
-      "debt": 527,
+      "debt": 526,
       "population": 639,
-      "score": 0.175274
+      "score": 0.176839
     },
     {
       "id": "assertion_bearing_tests",
@@ -386,8 +387,8 @@
       "procedure": "1 - (assertion-free test functions) / (all test functions under tests/)",
       "state": "MEASURED",
       "debt": 125,
-      "population": 18844,
-      "score": 0.993367
+      "population": 18849,
+      "score": 0.993368
     },
     {
       "id": "skip_free_tests",
@@ -395,8 +396,8 @@
       "procedure": "1 - (skip/skipif/xfail markers) / (all test functions under tests/) -- markers are a LOWER bound on disabled tests",
       "state": "MEASURED",
       "debt": 113,
-      "population": 18844,
-      "score": 0.994003
+      "population": 18849,
+      "score": 0.994005
     },
     {
       "id": "ambient_determinism",

@@ -548,6 +548,12 @@
       "total": 5,
       "tests": "tests/test_ergodicity_correction.py"
     },
+    "geosync/neuroeconomics/flow_controller.py": {
+      "floor": 1.0,
+      "killed": 9,
+      "total": 9,
+      "tests": "tests/test_flow_controller.py"
+    },
     "geosync/neuroeconomics/pnl_attribution.py": {
       "floor": 1.0,
       "killed": 7,
