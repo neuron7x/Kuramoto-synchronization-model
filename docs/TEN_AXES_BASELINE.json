@@ -243,7 +243,7 @@
       "measured": 4,
       "score": 0.176839,
       "binding_probe": "mutation_calibration",
-      "mean_informational": 0.641432
+      "mean_informational": 0.641433
     },
     "reproducibility": {
       "state": "MEASURED",
@@ -387,7 +387,7 @@
       "procedure": "1 - (assertion-free test functions) / (all test functions under tests/)",
       "state": "MEASURED",
       "debt": 125,
-      "population": 18853,
+      "population": 18854,
       "score": 0.99337
     },
     {
@@ -396,8 +396,8 @@
       "procedure": "1 - (skip/skipif/xfail markers) / (all test functions under tests/) -- markers are a LOWER bound on disabled tests",
       "state": "MEASURED",
       "debt": 113,
-      "population": 18853,
-      "score": 0.994006
+      "population": 18854,
+      "score": 0.994007
     },
     {
       "id": "ambient_determinism",
