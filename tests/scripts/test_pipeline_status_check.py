@@ -193,3 +193,43 @@ def test_staleness_boundary_is_strictly_greater_than_five_bd(fake_paper_equity: 
     over_limit = _evaluate(date(2026, 5, 13), fake_paper_equity)  # 6 business days
     assert over_limit.operationally_unsafe is True
     assert over_limit.stale_assets_over_5bdays  # non-empty stale set
+
+
+def _portfolio_only_equity(tmp_path: Path, last_bar: date) -> Path:
+    """A paper-state ledger with NO per-asset columns -> the PORTFOLIO branch."""
+    target = tmp_path / "portfolio_equity.csv"
+    rows = [
+        {
+            "day_n": i + 1,
+            "date": (last_bar - timedelta(days=19 - i)).isoformat(),
+            "regime": "high_sync",
+            "net_ret": 0.0,
+            "equity": 1.0,
+        }
+        for i in range(20)
+    ]
+    pd.DataFrame(rows).to_csv(target, index=False, lineterminator="\n")
+    return target
+
+
+def test_portfolio_only_stale_state_flags_portfolio(tmp_path: Path) -> None:
+    """`["PORTFOLIO"] if bd_age > STALENESS_LIMIT_BD else []` on the no-asset path.
+
+    A portfolio-only ledger (no BTC/ETH/... columns) exercises the else branch
+    that the asset-column fixture never reaches. Under Gt->LtE a genuinely stale
+    portfolio (18 BD old) reports an EMPTY stale set -- a silent all-clear on a
+    dead pipeline. The fresh case is the negative control.
+    """
+    last_bar = date(2026, 5, 5)
+    equity = _portfolio_only_equity(tmp_path, last_bar)
+
+    stale = _read_status_row(
+        refresh(date(2026, 5, 30), daily_root=tmp_path / "d1", equity_path=equity)
+    )
+    assert str(stale["stale_assets_over_5bdays"]) == "PORTFOLIO"
+    assert bool(stale["operationally_unsafe"])
+
+    fresh = _read_status_row(
+        refresh(date(2026, 5, 6), daily_root=tmp_path / "d2", equity_path=equity)
+    )
+    assert str(fresh["stale_assets_over_5bdays"]) in ("", "nan")
