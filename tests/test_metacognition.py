@@ -6,6 +6,9 @@ from __future__ import annotations
 from unittest.mock import MagicMock
 
 from geosync.neuroeconomics.metacognition import (
+    ModelRegime,
+    CalibrationSnapshot,
+    _classify,
     CalibrationDriftDetector,
     IndependentWitness,
     MetaCognitionLayer,
@@ -195,3 +198,57 @@ def test_should_recalibrate_on_all_trade() -> None:
     for _ in range(250):
         state = meta.observe(_sig(), _dec("TRADE"), _rm())
     assert state.should_recalibrate
+
+
+def test_gamma_estimator_needs_twenty_decisions_before_estimating() -> None:
+    """`if len(decision_vals) < 20` -- below the window it returns the neutral
+    default, above it computes from variance.
+
+    Under Lt->GtE the guard inverts: <20 decisions would compute on thin data and
+    >=20 would freeze at the default.
+    """
+    thin = ModelGammaEstimator()
+    for _ in range(10):
+        thin.record_decision("OBSERVE")
+    assert thin.estimate(0.1).gamma_model == 1.0  # neutral default
+
+    full = ModelGammaEstimator()
+    for _ in range(25):
+        full.record_decision("OBSERVE")  # zero variance -> gamma_model clips to 0.1
+    assert full.estimate(0.1).gamma_model == 0.1  # computed, not default
+
+
+def test_gamma_resonance_flag_tracks_market_distance() -> None:
+    """`is_resonant = resonance > RESONANCE_THRESHOLD` -- close markets resonate.
+
+    Under Gt->LtE a near-matching market reads non-resonant and a distant one
+    resonant.
+    """
+    est = ModelGammaEstimator()
+    for _ in range(25):
+        est.record_decision("OBSERVE")  # gamma_model -> 0.1
+    assert est.estimate(0.1).is_resonant is True  # distance 0 -> resonance 1.0
+    assert est.estimate(2.0).is_resonant is False  # distance 1.9 -> resonance 0.05
+
+
+def test_witness_error_buffer_capped_above_fifty() -> None:
+    """`if len(errs) > 50` caps the per-regime error buffer.
+
+    Under Gt->LtE the cap never fires (unbounded growth) and a sub-50 buffer
+    would instead be truncated.
+    """
+    witness = IndependentWitness()
+    for i in range(51):
+        witness.record_error("CRITICAL", float(i))
+    assert len(witness._regime_errors["CRITICAL"]) == 50
+
+
+def test_classify_flags_drifting_above_alert_threshold() -> None:
+    """`if cal.drift_score > DRIFT_ALERT_THRESHOLD` -> DRIFTING regime.
+
+    Under Gt->LtE a genuinely drifting calibration (0.30 > 0.25) is no longer
+    classified as DRIFTING.
+    """
+    resonant = ModelGamma(gamma_model=1.0, gamma_market=1.0, resonance=1.0, is_resonant=True)
+    drifting_cal = CalibrationSnapshot(0.47, 0.37, 0.16, drift_score=0.30, is_paralyzed=False, is_reckless=False)
+    assert _classify(resonant, drifting_cal, False) is ModelRegime.DRIFTING
