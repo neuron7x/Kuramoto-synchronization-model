@@ -1579,7 +1579,7 @@
       "id": "INV-OA2",
       "priority": "P0",
       "provenance": "UNSPECIFIED",
-      "source_module": "",
+      "source_module": "core/kuramoto/ott_antonsen.py",
       "status": "MISSING",
       "test_witnesses": [
         "['tests/unit/physics/test_T23_ott_antonsen_chimera.py',",
