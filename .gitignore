@@ -192,3 +192,10 @@ evidence/physics/*.json
 
 # ⊛ RVG-1 Repository Verification Gate — ephemeral audit outputs
 artifacts/rvg/
+
+# Per-run invariant execution evidence: bound to one commit by attestation, so
+# committing it guarantees an immediately-stale artifact. Published by the
+# `invariant-execution-evidence` CI job as pipeline artifacts instead.
+artifacts/physics_validation/invariant_junit.xml
+artifacts/physics_validation/invariant_execution_attestation.json
+artifacts/physics_validation/invariant_execution_evidence.json

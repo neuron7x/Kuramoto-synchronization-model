@@ -283,3 +283,35 @@ integrity-gates:
     # check_unicode_paths.py gate above.
     - python -m pytest tests/ci/test_manifest_scope.py tests/ci/test_raci.py tests/ci/test_waivers.py tests/ci/test_state_ontology.py tests/ci/test_remediation_ledger.py tests/ci/test_release_policy.py tests/ci/test_version_ssot.py tests/ci/test_evidence_class.py tests/ci/test_flagship_rq.py tests/ci/test_doc_status.py tests/ci/test_cff_claims.py tests/ci/test_preregistration.py tests/ci/test_ci_permissions.py tests/ci/test_lock_hashes.py tests/ci/test_py_matrix.py tests/ci/test_baselines.py tests/ci/test_preflight_environment.py tests/ci/test_links.py tests/ci/test_scan_toolchain.py tests/ci/test_dataset_manifests.py tests/ci/test_data_lineage.py tests/ci/test_population_frame.py tests/ci/test_selection_bias.py tests/ci/test_power_uq.py tests/ci/test_terminology.py tests/ci/test_physics_score.py tests/ci/test_hermetic_image.py tests/ci/test_reproducible_archive.py tests/ci/test_release_evidence.py -q -p no:cacheprovider
   allow_failure: false
+
+# Invariant execution evidence (tools/invariant_execution_evidence.py).
+# WHY THIS JOB EXISTS: every prior invariant gate proves a *declaration* — the
+# registry count is synced (invariant-count-sync) and the evidence matrix proves
+# a `tests:` path exists. Neither proves a single invariant test ever RAN. An
+# empty file with the right name scored identically to a suite that falsifies
+# the physics. This job scores only what a runner actually executed, bound to
+# the pipeline commit by an attestation over the JUnit digest — the ACM
+# "Results Reproduced" bar rather than "Artifact Available".
+# Fail-closed by construction: no attestation, foreign commit, swapped JUnit, or
+# all-skipped file => zero coverage, and --require-accepted exits 2.
+# ADVISORY today (allow_failure: true) because P0 declaration coverage is
+# measured at ~0.40: 59 of 98 P0 invariants declare no test carrier at all.
+# Flip to allow_failure:false once p0_green_coverage clears the 0.90 threshold
+# already enforced as BLOCK-INV-EXEC-002 inside tools/physics_score.py.
+invariant-execution-evidence:
+  stage: test
+  timeout: 30m
+  before_script: *install_deps
+  script:
+    - python tools/invariant_execution_evidence.py --run --write --require-accepted
+    - python tools/physics_score.py --write
+    - python -m pytest tests/tools/test_invariant_execution_evidence.py -q
+  allow_failure: true
+  artifacts:
+    when: always
+    paths:
+      - artifacts/physics_validation/invariant_execution_evidence.json
+      - artifacts/physics_validation/invariant_execution_attestation.json
+      - artifacts/physics_validation/invariant_junit.xml
+      - VERDICT.md
+    expire_in: 30 days
