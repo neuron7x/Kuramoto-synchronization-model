@@ -178,10 +178,12 @@ def test_gauss_bonnet_identity_is_exact_and_fails_closed() -> None:
 
 
 def test_gauss_bonnet_refuses_out_of_domain_inputs() -> None:
-    """Domain rejections are fail-closed, not silently coerced.
+    """ricci.gauss_bonnet: domain rejections are fail-closed, not silently coerced.
 
     Self-loops, multigraphs and directed graphs lie outside the clique-complex
-    domain; the operator must raise rather than return a wrong invariant.
+    domain on which Σ_x K(x) = χ(G) is defined; the operator must raise rather
+    than return a wrong invariant. Grounding: the law's domain clause — a
+    residual computed outside the domain is not evidence for the law.
     """
     looped = nx.Graph()
     looped.add_edge(0, 0)
@@ -209,7 +211,12 @@ def test_gauss_bonnet_refuses_out_of_domain_inputs() -> None:
 
 
 def test_gauss_bonnet_rejects_mismatched_vertex_set() -> None:
-    """A supplied curvature field must cover exactly the graph's vertices."""
+    """ricci.gauss_bonnet: a supplied curvature field must cover exactly V(G).
+
+    Σ_x K(x) = χ(G) sums over every vertex; a field defined on a subset makes
+    the left-hand side a different quantity, so the operator must reject it
+    rather than sum what it was given.
+    """
     g = nx.path_graph(4)
     field = {0: Fraction(1), 1: Fraction(0)}  # missing vertices 2, 3
     try:

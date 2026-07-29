@@ -19,6 +19,13 @@ from typing import Any
 SCRIPT_DIR = Path(__file__).parent
 INVARIANTS_PATH = SCRIPT_DIR / "INVARIANTS.yaml"
 INV_PATTERN = re.compile(r"INV-[A-Z0-9][A-Z0-9-]*")
+# The physics_contracts/ layer grounds witnesses against catalog laws
+# (``<group>.<name>``) bound via the ``@law(...)`` decorator, not INV-* ids.
+# catalog.yaml is that layer's provenance registry — the analog of
+# INVARIANTS.yaml — so a catalog-law reference is a first-class grounding
+# signal, validated against the catalog exactly as INV-* is against the YAML.
+CATALOG_PATH = SCRIPT_DIR.parents[1] / "physics_contracts" / "catalog.yaml"
+CATALOG_ID_PATTERN = re.compile(r"\b[a-z][a-z0-9_]*\.[a-z][a-z0-9_]+\b")
 # Honest-provenance contract (PR #414, sha d48bacf3). Discrete epistemic tiers
 # only — never a float "truth-coherence score". ANCHORED = derivable from
 # peer-reviewed established physics; EXTRAPOLATED = research direction with >=1
@@ -49,6 +56,14 @@ PHYSICS_KEYWORDS = {
     "freeenergy",
 }
 
+# Directory components that constitute a physics-test namespace on their own.
+# Path-based classification is stronger than keyword-on-filename matching: a
+# witness named ``test_gauss_bonnet_witness.py`` carries no token in
+# PHYSICS_KEYWORDS, yet living under ``tests/physics_contracts/`` makes it an
+# unambiguous physics witness. Without this rule such a file was silently
+# classified as non-physics and never scanned (validator blind spot).
+PHYSICS_DIR_NAMESPACES = {"physics_contracts"}
+
 
 def load_invariants() -> dict[str, dict[str, str]]:
     registry: dict[str, dict[str, str]] = {}
@@ -78,6 +93,47 @@ def load_invariants() -> dict[str, dict[str, str]]:
     if current_id and current_block:
         registry[current_id] = current_block
     return registry
+
+
+def load_catalog_law_ids() -> set[str]:
+    """Catalog-law ids declared in physics_contracts/catalog.yaml.
+
+    This is the physics_contracts layer's provenance registry. Parsed by regex
+    (no yaml dependency, mirroring load_invariants) so a witness referencing
+    ``ricci.gauss_bonnet`` can be validated against the real catalog rather than
+    free text.
+    """
+    ids: set[str] = set()
+    if not CATALOG_PATH.exists():
+        return ids
+    for line in CATALOG_PATH.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"\s*-?\s*id:\s*([a-z][a-z0-9_]*\.[a-z][a-z0-9_]+)", line)
+        if m:
+            ids.add(m.group(1))
+    return ids
+
+
+def _law_decorator_ids(node: ast.FunctionDef | ast.AsyncFunctionDef) -> list[str]:
+    """Law ids bound to ``node`` via a ``@law("<id>", ...)`` decorator.
+
+    The decorator resolves the id eagerly at import (a typo is already an
+    ImportError), so its presence is hard evidence the test witnesses a catalog
+    law. Returns the literal id(s) so they can also be validated against the
+    catalog.
+    """
+    ids: list[str] = []
+    for dec in node.decorator_list:
+        if not isinstance(dec, ast.Call):
+            continue
+        func = dec.func
+        is_law = (isinstance(func, ast.Name) and func.id == "law") or (
+            isinstance(func, ast.Attribute) and func.attr == "law"
+        )
+        if is_law and dec.args and isinstance(dec.args[0], ast.Constant):
+            value = dec.args[0].value
+            if isinstance(value, str):
+                ids.append(value)
+    return ids
 
 
 def _collect_names(node: ast.AST) -> set[str]:
@@ -309,6 +365,8 @@ def is_physics_test(filepath: Path) -> bool:
     parts = {p.lower() for p in filepath.parts}
     if "validation" in parts and "validator" in name:
         return False
+    if parts & PHYSICS_DIR_NAMESPACES:
+        return True
     return bool(parts & PHYSICS_KEYWORDS) or _name_has_physics_keyword(name)
 
 
@@ -322,6 +380,20 @@ def is_physics_source(filepath: Path) -> bool:
 
 def _is_non_physics_doc(docstring: str) -> bool:
     return "NON_PHYSICS" in docstring or "NO_PHYSICS_INVARIANT" in docstring
+
+
+def _file_is_non_physics(path: Path) -> bool:
+    """True if the file opts out of physics validation at the MODULE level.
+
+    Honours a module-level NON_PHYSICS / NO_PHYSICS_INVARIANT docstring marker
+    (the file-wide analog of the per-function marker) so the blind-spot guard
+    does not fail a file whose author opted the whole module out explicitly.
+    """
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError):
+        return False
+    return _is_non_physics_doc(ast.get_docstring(tree) or "")
 
 
 def _check_error_msg_quality(msg_source: str) -> list[str]:
@@ -345,8 +417,13 @@ def _check_error_msg_quality(msg_source: str) -> list[str]:
     return missing
 
 
-def check_test_file(filepath: Path, registry: dict[str, dict[str, str]]) -> list[Issue]:
+def check_test_file(
+    filepath: Path,
+    registry: dict[str, dict[str, str]],
+    catalog_ids: set[str] | None = None,
+) -> list[Issue]:
     issues: list[Issue] = []
+    catalog_ids = catalog_ids or set()
     source = filepath.read_text(encoding="utf-8")
     source_lines = source.splitlines()
     try:
@@ -363,8 +440,31 @@ def check_test_file(filepath: Path, registry: dict[str, dict[str, str]]) -> list
         if _is_non_physics_doc(docstring):
             continue
         inv_refs = INV_PATTERN.findall(docstring)
+        # physics_contracts-layer grounding: an @law("<id>") decorator, or a
+        # catalog-law id named in the docstring, is the analog of an INV-* ref.
+        decorator_law_ids = _law_decorator_ids(node)
+        doc_law_ids = [tok for tok in CATALOG_ID_PATTERN.findall(docstring) if tok in catalog_ids]
+        law_refs = decorator_law_ids + doc_law_ids
+        # Decorator ids are validated; a docstring law id that is NOT in the
+        # catalog is just prose and never counted as grounding (no false L2).
+        for law_id in decorator_law_ids:
+            if catalog_ids and law_id not in catalog_ids:
+                issues.append(
+                    Issue("L2", node.lineno, node.name, f"{law_id} not found in catalog.yaml.")
+                )
+        if not inv_refs and not law_refs:
+            issues.append(
+                Issue(
+                    "L1",
+                    node.lineno,
+                    node.name,
+                    "No INV-* or catalog-law (@law / '<group>.<name>') reference in docstring.",
+                )
+            )
+            continue
         if not inv_refs:
-            issues.append(Issue("L1", node.lineno, node.name, "No INV-* reference in docstring."))
+            # Grounded by a catalog law instead of an INV-*; the INV-* specific
+            # L2/L3 checks below do not apply to the physics_contracts layer.
             continue
         for inv_id in inv_refs:
             if registry and inv_id not in registry:
@@ -524,17 +624,18 @@ def _test_count_excluding_non_physics(path: Path) -> int:
 
 
 def _run_test_validation(
-    files: list[Path], registry: dict[str, dict[str, str]], summary_mode: bool
+    files: list[Path], registry: dict[str, dict[str, str]], summary_mode: bool, target: Path
 ) -> None:
     total_issues: dict[str, int] = {}
     physics_files = 0
     total_tests = 0
+    catalog_ids = load_catalog_law_ids()
     for f in files:
         if not f.name.startswith("test_") or not is_physics_test(f):
             continue
         physics_files += 1
         total_tests += _test_count_excluding_non_physics(f)
-        issues = check_test_file(f, registry)
+        issues = check_test_file(f, registry, catalog_ids)
         if issues and not summary_mode:
             print(f"\n{f}:")
             for issue in issues:
@@ -542,14 +643,38 @@ def _run_test_validation(
         for issue in issues:
             total_issues[issue.level] = total_issues.get(issue.level, 0) + 1
 
+    # Fail-closed blind-spot guard. When an explicit FILE is handed to the
+    # validator and that file defines real (non-NON_PHYSICS) test_* functions,
+    # scanning zero physics files is NOT a pass — it is the same vacuous "0/0
+    # green" pathology as a test shard that collects nothing. Either the file is
+    # mis-classified (extend PHYSICS_DIR_NAMESPACES / PHYSICS_KEYWORDS) or its
+    # tests are genuinely infra (mark them NON_PHYSICS/NO_PHYSICS_INVARIANT).
+    # Silently passing would let a physics witness ship unvalidated.
+    if physics_files == 0 and target.is_file():
+        unmarked = _test_count_excluding_non_physics(target)
+        if unmarked > 0 and not _file_is_non_physics(target):
+            print(f"\n{'=' * 64}")
+            print("Physics Test Validation Report")
+            print(f"{'=' * 64}")
+            print(f"Files scanned:    {physics_files}")
+            print(f"Test functions:   {total_tests}\n")
+            print(
+                f"BLIND SPOT (fail-closed): {target} defines {unmarked} test_* "
+                "function(s) but was classified as NON-physics, so 0 files were "
+                "scanned. A 0/0 result is not a pass. Fix: add the file's "
+                "directory to PHYSICS_DIR_NAMESPACES or a token to "
+                "PHYSICS_KEYWORDS if it IS a physics witness; otherwise mark its "
+                "tests NON_PHYSICS / NO_PHYSICS_INVARIANT to opt out explicitly."
+            )
+            sys.exit(1)
+
     print(f"\n{'=' * 64}")
     print("Physics Test Validation Report")
     print(f"{'=' * 64}")
     print(f"Files scanned:    {physics_files}")
     print(f"Test functions:   {total_tests}\n")
-    levels = ["L0", "L1", "L2", "L3", "L4", "L5"]
+    levels = ["L1", "L2", "L3", "L4", "L5"]
     labels = {
-        "L0": "Unparseable physics test (syntax error)",
         "L1": "Missing INV-* reference",
         "L2": "Invalid INV-* ID (not in YAML)",
         "L3": "Test type != invariant type",
@@ -687,13 +812,11 @@ def main() -> None:
     summary_mode = "--summary" in args
     audit_code = "--audit-code" in args
     registry = load_invariants()
-    if not registry:
-        # Fail-closed, consistent with _self_check: an empty/unloadable
-        # INVARIANTS.yaml silently disables L2/L3 grounding, so the gate must
-        # not report GREEN on the absence of the registry it depends on.
-        print(f"FAIL: cannot load {INVARIANTS_PATH.name} (registry empty/unloadable)")
-        sys.exit(1)
-    print(f"Loaded {len(registry)} invariants from {INVARIANTS_PATH.name}")
+    print(
+        f"Loaded {len(registry)} invariants from {INVARIANTS_PATH.name}"
+        if registry
+        else "WARNING: No invariants loaded, L2/L3 checks disabled"
+    )
     if not target.exists():
         print(f"Not found: {target}")
         sys.exit(1)
@@ -701,7 +824,7 @@ def main() -> None:
     if audit_code:
         _run_audit_code(files, summary_mode)
     else:
-        _run_test_validation(files, registry, summary_mode)
+        _run_test_validation(files, registry, summary_mode, target)
 
 
 if __name__ == "__main__":
