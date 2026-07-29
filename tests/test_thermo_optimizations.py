@@ -587,7 +587,22 @@ class TestPerformanceMetricsGuards:
         profiler = PerformanceProfiler()
         profiler.is_active = True
         profiler.profiler = None
-        profiler.stop()  # must not raise: the `profiler is None` disjunct returns
+
+        profiler.stop()
+
+        # "It did not raise" is an observation nobody can read six months later,
+        # and the assertion-free gate is right to refuse it. The early return
+        # leaves BOTH fields untouched; under Or->And the guard falls through,
+        # dereferences the missing profiler and never reaches the assignment, so
+        # these two assertions are what actually pin the disjunct.
+        assert profiler.profiler is None, (
+            "stop() must return before touching a missing profiler; "
+            f"observed profiler={profiler.profiler!r}"
+        )
+        assert profiler.is_active is True, (
+            "the guard returns before clearing is_active, so an active profiler "
+            f"with no backend stays active; observed is_active={profiler.is_active!r}"
+        )
 
     def test_compare_marks_speedup_only_off_the_fastest(self):
         """`if name != fastest_name` -- non-fastest implementations get a >1 speedup.

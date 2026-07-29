@@ -7,8 +7,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Iterable
 
+# src.security is a compatibility shim that re-exports these two names from
+# application.security.access_control. Importing the shim from new code kept
+# the legacy namespace alive for no benefit and tripped the namespace policy;
+# the canonical path is one hop away.
+from application.security.access_control import AccessController, AccessDeniedError
 from execution.risk import RiskManager
-from src.security import AccessController, AccessDeniedError
 
 __all__ = ["RiskManagerFacade", "KillSwitchState"]
 
