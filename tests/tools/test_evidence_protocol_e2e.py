@@ -150,8 +150,14 @@ def test_full_run_records_every_gate(workspace: Path) -> None:
 
 
 def test_report_verifies_with_external_tools(workspace: Path, tmp_path: Path) -> None:
-    if shutil.which("sed") is None or shutil.which("sha256sum") is None:
-        pytest.skip("sed/sha256sum unavailable")
+    # A skip here would delete the only test that proves a THIRD PARTY can
+    # recompute the digest — the claim would silently become unverified while
+    # the suite stayed green. Missing tools are a broken environment, not a
+    # reason to stop checking (cf. project_geosync_unrunnable_tests).
+    assert shutil.which("sed") and shutil.which("sha256sum"), (
+        "sed and sha256sum are required: this test exists to prove the frozen "
+        "digest is reproducible with tools this repository did not write"
+    )
     config = build_config(config_for(workspace))
     report, _, _ = run_protocol(config)
     out = tmp_path / "evidence-report.md"

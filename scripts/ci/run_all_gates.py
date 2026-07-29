@@ -32,6 +32,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BASELINE = ROOT / ".github" / "gate_run_baseline.json"
 TIMEOUT = 120
+# Two gates legitimately exceed the default: they re-probe mutants and walk the
+# whole tree for secrets. Timing them out reported "RED: timeout" — a verdict
+# about this runner's speed, not about the tree, and it polluted the meta-ratchet
+# with a defect nobody could act on. A slow gate gets more clock, not a red.
+SLOW_GATES = {
+    "scripts/ci/check_mutation_kill_ratchet.py": 1800,
+    "scripts/ci/check_secret_boundary.py": 600,
+}
 
 # Inverted tripwire gates: exit != 0 is their HEALTHY state (the guarded-against
 # condition did not occur); exit 0 means the tripwire FIRED (a real problem).
@@ -75,11 +83,11 @@ def _classify(rel: str) -> tuple[str, str]:
             [sys.executable, str(ROOT / rel)],
             capture_output=True,
             text=True,
-            timeout=TIMEOUT,
+            timeout=SLOW_GATES.get(rel, TIMEOUT),
             cwd=ROOT,
         )
     except subprocess.TimeoutExpired:
-        return "RED", "timeout"
+        return "RED", f"timeout after {SLOW_GATES.get(rel, TIMEOUT)}s"
     if rel in _INVERTED:
         # Inverted: non-zero == healthy, zero == the tripwire fired.
         return ("GREEN", "") if r.returncode != 0 else ("RED", "inverted tripwire FIRED")

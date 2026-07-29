@@ -99,12 +99,30 @@ def test_weakest_axis_is_the_minimum_and_is_reported() -> None:
     assert weakest["meets_floor"] is (lowest >= physics_score.AXIS_FLOOR)
 
 
-def test_axis_below_floor_blocks_and_is_flagged() -> None:
+def test_floor_blocker_presence_matches_the_measured_axis() -> None:
+    """Both directions, so the test runs whatever state the tree is in.
+
+    Skipping when the tree happened to be above the floor meant this assertion
+    was silently absent on exactly the runs where it passed — the state-dependent
+    version of "0 collected is green". The biconditional is also strictly
+    stronger: it catches a blocker raised on a healthy tree, which the skip could
+    never see.
+    """
     score = physics_score.build_score()
-    if score["weakest_axis"]["meets_floor"]:
-        pytest.skip("tree currently has no sub-floor axis; nothing to falsify here")
-    assert "BLOCK-WEAKEST-AXIS-001" in {b["id"] for b in score["blockers"]}
-    assert score["verdict"] != "PASS_TARGET_INTERVAL"
+    weakest = score["weakest_axis"]
+    blocker_ids = {b["id"] for b in score["blockers"]}
+
+    if weakest["meets_floor"]:
+        assert "BLOCK-WEAKEST-AXIS-001" not in blocker_ids, (
+            f"weakest axis {weakest['name']}={weakest['value']} meets floor "
+            f"{weakest['floor']} yet the floor blocker was raised"
+        )
+    else:
+        assert "BLOCK-WEAKEST-AXIS-001" in blocker_ids, (
+            f"weakest axis {weakest['name']}={weakest['value']} is below floor "
+            f"{weakest['floor']} and no blocker was raised"
+        )
+        assert score["verdict"] != "PASS_TARGET_INTERVAL"
 
 
 @pytest.mark.parametrize(

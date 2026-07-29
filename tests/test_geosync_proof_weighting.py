@@ -210,13 +210,40 @@ def test_records_from_manifests_normalises_both_shapes():
 # 7. End-to-end on the REAL committed artifacts: the honest negative, and
 #    tamper-evidence.
 # ===========================================================================
+
+def _ensure_audit_artifact(path) -> None:
+    """Produce the artifact instead of skipping when it is absent.
+
+    Skipping made these two tests unrunnable on a fresh clone — the same
+    "0 collected is green" pathology the repository fails other gates for, and
+    the skip-ratchet counted it. `--resolve-only` is the fast static tier
+    (seconds, no falsifier execution) and it writes the same artifact, so the
+    test can satisfy its own precondition rather than opt out of existing.
+    """
+    if path.exists():
+        return
+    import subprocess
+    import sys
+
+    completed = subprocess.run(
+        [sys.executable, "-m", "geosync.proof.audit", "--resolve-only"],
+        cwd=str(path.resolve().parents[2]),
+        capture_output=True,
+        text=True,
+        timeout=900,
+        check=False,
+    )
+    assert path.exists(), (
+        "audit.json could not be produced: "
+        f"rc={completed.returncode} {completed.stderr.strip()[:200]}"
+    )
+
 def test_real_artifacts_report_is_self_consistent():
     """The file-bound report over the committed artifacts must build, expose a
     reject gate, calibration coverage, and a recomputable content digest."""
     import pytest
     from geosync.proof.weighting import AUDIT_JSON
-    if not AUDIT_JSON.exists():
-        pytest.skip("no executed audit.json present; run `python -m geosync.proof.audit` first")
+    _ensure_audit_artifact(AUDIT_JSON)
     from geosync.proof.run import DIGEST_KEY, _content_digest
 
     report = build_report()
@@ -235,8 +262,7 @@ def test_determinism_same_inputs_same_report():
     (aside from the timestamp, pinned by SOURCE_DATE_EPOCH in the harness)."""
     import pytest
     from geosync.proof.weighting import AUDIT_JSON
-    if not AUDIT_JSON.exists():
-        pytest.skip("no executed audit.json present; run `python -m geosync.proof.audit` first")
+    _ensure_audit_artifact(AUDIT_JSON)
     import os
 
     os.environ["SOURCE_DATE_EPOCH"] = "1700000000"
