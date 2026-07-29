@@ -697,6 +697,48 @@
       "killed": 15,
       "total": 15,
       "tests": "tests/ci/test_emit_metric_signals.py"
+    },
+    "tools/evidence_protocol/config.py": {
+      "floor": 1.0,
+      "killed": 16,
+      "total": 16,
+      "tests": "tests/tools/test_evidence_protocol_ledger.py"
+    },
+    "tools/evidence_protocol/freeze.py": {
+      "floor": 1.0,
+      "killed": 3,
+      "total": 3,
+      "tests": "tests/tools/test_evidence_protocol_freeze.py"
+    },
+    "tools/evidence_protocol/ledger.py": {
+      "floor": 1.0,
+      "killed": 6,
+      "total": 6,
+      "tests": "tests/tools/test_evidence_protocol_ledger.py"
+    },
+    "tools/evidence_protocol/reconcile.py": {
+      "floor": 1.0,
+      "killed": 14,
+      "total": 14,
+      "tests": "tests/tools/test_evidence_protocol_reconcile.py"
+    },
+    "tools/evidence_protocol/run.py": {
+      "floor": 1.0,
+      "killed": 15,
+      "total": 15,
+      "tests": "tests/tools/test_evidence_protocol_e2e.py"
+    },
+    "tools/evidence_protocol/sandbox.py": {
+      "floor": 1.0,
+      "killed": 10,
+      "total": 10,
+      "tests": "tests/tools/test_evidence_protocol_sandbox.py"
+    },
+    "tools/evidence_protocol/status.py": {
+      "floor": 1.0,
+      "killed": 20,
+      "total": 20,
+      "tests": "tests/tools/test_evidence_protocol_status.py"
     }
   }
 }

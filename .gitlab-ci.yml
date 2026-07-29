@@ -315,3 +315,43 @@ invariant-execution-evidence:
       - artifacts/physics_validation/invariant_junit.xml
       - VERDICT.md
     expire_in: 30 days
+
+# Evidence protocol v2 — the executable replacement for a prompt that could not
+# fail closed (docs/audit/EVIDENCE_PROTOCOL_V2_2026-07-29.md). Two things run
+# here and both are refusable:
+#   1. the falsification battery (every v1 blocker is a red test if reintroduced);
+#   2. a real run against this repository, whose frozen payload digest is then
+#      recomputed by `sed` + `sha256sum` — tools this repository did not write.
+# The run is deliberately NOT asserted to produce ANCHORED claims: in a Docker
+# job `unshare --map-root-user --net` is normally denied by seccomp, so a local
+# reproduction cannot reach isolation-anchored status, and the report says so.
+# git is installed explicitly: the job image is python:3.12-slim, the clone is
+# done by the runner helper image, and this protocol shells out to git itself.
+evidence-protocol:
+  stage: test
+  timeout: 25m
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends git
+    # The dependency install is spelled out rather than anchored: composing
+    # *install_deps with an extra step would nest one list inside another.
+    - python -m pip install --upgrade pip setuptools wheel
+    - pip install --require-hashes -r requirements.lock
+    - pip install --require-hashes -r requirements-dev.lock
+  script:
+    - python -m pytest tests/tools/test_evidence_protocol_status.py
+      tests/tools/test_evidence_protocol_freeze.py
+      tests/tools/test_evidence_protocol_ledger.py
+      tests/tools/test_evidence_protocol_reconcile.py
+      tests/tools/test_evidence_protocol_sandbox.py
+      tests/tools/test_evidence_protocol_e2e.py -q
+    - git config --global --add safe.directory "$CI_PROJECT_DIR"
+    - GEOSYNC_ROOT=$CI_PROJECT_DIR EP_REMOTE=origin python -m tools.evidence_protocol.run
+      --config tools/evidence_protocol/examples/geosync.json
+      --out evidence-report.md --no-fetch --reproduce
+    - python -m tools.evidence_protocol.run --verify evidence-report.md
+    - sed '/^## FREEZE$/,$d' evidence-report.md | sha256sum
+  artifacts:
+    when: always
+    paths:
+      - evidence-report.md
+    expire_in: 30 days
