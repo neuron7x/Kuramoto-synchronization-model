@@ -608,9 +608,37 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--log", type=Path, help="append that statement to a hash-chained log")
     parser.add_argument("--verify-log", type=Path, help="verify a chained attestation log")
     parser.add_argument(
+        "--ci-record",
+        nargs=3,
+        metavar=("PROJECT", "JOB_ID", "COMMAND"),
+        help="fetch a GitLab job and print the ci_record block for a config",
+    )
+    parser.add_argument(
+        "--ci-artifact", type=Path, help="artifact downloaded from that job, digested for the record"
+    )
+    parser.add_argument(
         "--reproduce", action="store_true", help="run declared reproduction commands"
     )
     args = parser.parse_args(argv)
+
+    if args.ci_record is not None:
+        from tools.evidence_protocol import gitlab
+
+        project, job_id, command = args.ci_record
+        try:
+            block = gitlab.record_for_candidate(
+                project, int(job_id), command=command, artifact_path=args.ci_artifact
+            )
+        except (gitlab.GitLabError, ValueError) as exc:
+            _emit(f"CI_RECORD_UNAVAILABLE: {exc}")
+            return EXIT_HALT
+        _emit(json.dumps({"ci_record": block}, indent=2, sort_keys=True))
+        if not block["artifact_inspected"]:
+            _emit(
+                "note: no --ci-artifact given, so artifact_inspected=false and this record "
+                "cannot reach ANCHORED_CI. Download the job artifact and pass it."
+            )
+        return EXIT_OK
 
     if args.verify_log is not None:
         try:
