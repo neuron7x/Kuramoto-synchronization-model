@@ -117,7 +117,17 @@
     "runtime/thermo_cache.py",
     "runtime/thermo_performance.py",
     "scripts/ci/check_mutation_kill_ratchet.py",
-    "scripts/ci/emit_metric_signals.py"
+    "scripts/ci/emit_metric_signals.py",
+    "tools/evidence_protocol/attest.py",
+    "tools/evidence_protocol/config.py",
+    "tools/evidence_protocol/falsifier.py",
+    "tools/evidence_protocol/freeze.py",
+    "tools/evidence_protocol/ledger.py",
+    "tools/evidence_protocol/metrics.py",
+    "tools/evidence_protocol/reconcile.py",
+    "tools/evidence_protocol/run.py",
+    "tools/evidence_protocol/sandbox.py",
+    "tools/evidence_protocol/status.py"
   ],
   "ledger_classification": {
     "ledgers": [
@@ -244,7 +254,7 @@
       "measured": 4,
       "score": 0.178404,
       "binding_probe": "mutation_calibration",
-      "mean_informational": 0.641825
+      "mean_informational": 0.641859
     },
     "reproducibility": {
       "state": "MEASURED",
@@ -388,8 +398,8 @@
       "procedure": "1 - (assertion-free test functions) / (all test functions under tests/)",
       "state": "MEASURED",
       "debt": 125,
-      "population": 18858,
-      "score": 0.993372
+      "population": 19065,
+      "score": 0.993443
     },
     {
       "id": "skip_free_tests",
@@ -397,8 +407,8 @@
       "procedure": "1 - (skip/skipif/xfail markers) / (all test functions under tests/) -- markers are a LOWER bound on disabled tests",
       "state": "MEASURED",
       "debt": 113,
-      "population": 18858,
-      "score": 0.994008
+      "population": 19065,
+      "score": 0.994073
     },
     {
       "id": "ambient_determinism",

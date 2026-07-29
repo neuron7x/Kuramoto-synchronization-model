@@ -410,6 +410,10 @@
       "sha256": "f5a17f7a1e7cc5229811fab68c5415cd79cb66969e13e5f3bbd1c3dea8c61bd1"
     },
     {
+      "path": "scripts/ci/emit_metric_signals.py",
+      "sha256": "82484944c2d14ab320df64f7f6a3d8e96c281610c1c80dcee4c9b3b0529655e3"
+    },
+    {
       "path": "scripts/ci/emit_pyo3_env.py",
       "sha256": "dbebaf4c7a76f3adc16f7cb3553a8bd837de674f03424810735f86b2d7f30247"
     },
