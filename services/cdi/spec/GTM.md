@@ -71,17 +71,38 @@ motivated, 80 % likely to close".
 
 ## 4. Packaging and pricing
 
+Two different things were being conflated here until the gap audit separated them, and
+the distinction is the whole of this section.
+
+**A published fee is a commercial decision. A cost-justified price is a measurement.**
+The first can be made today by choosing a number and standing behind it. The second
+requires timing a delivery, and nobody has.
+
 | Question | Answer |
 |---|---|
-| Price of T1 | **UNKNOWN** |
-| Price of T2 | **UNKNOWN** |
+| Fee of T1 (fixed-scope pilot) | **$12,000 / 150,000 ₴** — a chosen fee, published at `index.html:1358`. It is **not** derived from measured cost and must never be presented as such. |
+| Is that fee cost-covering? | **UNKNOWN.** `PricingInvariant` cannot be evaluated: `delivery_hours_cost` and `sales_cost_per_won_deal` are unmeasured. |
+| Price of T2 | **UNKNOWN** — and unsellable regardless, since T2 is not built |
 | Price of T3 | **UNKNOWN** |
 | Unit of value | **UNDECIDED** — candidates: per consequential decision, per analyst seat, per pilot |
-| Procedure to resolve | run three T1 pilots where the buyer names the fee; record the three numbers; only then propose a list price |
+| Procedure to resolve the cost question | time one full T1 delivery end to end — every facilitation hour, every packet, every read-out hour — and record the arithmetic before the second quote |
 
-The one thing this document will assert: **do not price per API call.** The product's value
-is concentrated in the packets it refuses to produce, and a per-call meter pays us for
-noise.
+Until that measurement exists, the honest sentence to a buyer is: *"the fee is fixed and
+the scope is fixed; whether it covers our cost is something we are still measuring."*
+That is a stronger position than a fabricated margin, and it is checkable.
+
+The one thing this document will assert without qualification: **do not price per API
+call.** The product's value is concentrated in the packets it refuses to produce, and a
+per-call meter pays us for noise.
+
+### 4.1 The auditor
+
+`services/cbi_audit/` is sold separately as the **Cognitive Business Intelligence Gap
+Audit** (`index.html`, $4,200 / 54,000 ₴ — again a chosen fee, not a costed one). It is
+the same discipline pointed at someone else's system, and its first published run is
+pointed at this one:
+[`artifacts/cbi_audit/SELF_AUDIT_2026-07-29.md`](../../../artifacts/cbi_audit/SELF_AUDIT_2026-07-29.md).
+That run currently returns **FAIL**, and publishing it is the demonstration.
 
 ## 5. Playbooks
 

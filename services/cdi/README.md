@@ -3,7 +3,8 @@
 Competing explanations of a person's goals and constraints, kept falsifiable.
 
 **What exists:** the core library — state model, prediction registry, action gate,
-decision packet. Stdlib-only, `mypy --strict` clean, 85 tests, 23/23 logic mutants killed.
+decision packet — plus the seven vertical bindings over it. Stdlib-only, `mypy --strict`
+clean, 111 tests, 26/26 logic mutants killed.
 
 **What does not exist:** the HTTP service, the database, the UI, the drafting layer, and
 any pilot data. Every specification document below marks SPEC-ONLY where that is so.
@@ -45,6 +46,7 @@ python tools/mutation_probe.py services/cdi/policy.py --tests tests/services/cdi
 | [`registry.py`](registry.py) | `Prediction`, `Outcome`, `PredictionRegistry`, `classify()`, `select_question()` |
 | [`policy.py`](policy.py) | the action gate: ABSTAIN / ASK / RECOMMEND, contradiction reporting |
 | [`packet.py`](packet.py) | `Recommendation`, `DecisionPacket`, JSON serialisation |
+| [`verticals.py`](verticals.py) | seven domain packs over one core: negotiation, discovery, retention, coordination, committee, hiring, operations |
 
 ## Specification
 
@@ -57,13 +59,14 @@ python tools/mutation_probe.py services/cdi/policy.py --tests tests/services/cdi
 | [spec/openapi.yaml](spec/openapi.yaml) | HTTP contract (SPEC-ONLY) |
 | [spec/schema.sql](spec/schema.sql) | append-only Postgres schema (SPEC-ONLY) |
 | [spec/EVENTS.md](spec/EVENTS.md) | event taxonomy |
-| [spec/GTM.md](spec/GTM.md) | three tiers, twelve stages, playbooks, packaging — every price UNKNOWN |
+| [spec/GTM.md](spec/GTM.md) | three tiers, twelve stages, playbooks, packaging — a chosen T1 fee, cost basis UNKNOWN |
 | [spec/PILOT_PROTOCOL.md](spec/PILOT_PROTOCOL.md) | pilot design, invalidity conditions, product-failure conditions |
 | [spec/EVALUATION_PROTOCOL.md](spec/EVALUATION_PROTOCOL.md) | metric contract, adversarial checks, what would falsify the product |
 | [spec/ACCEPTANCE_TESTS.md](spec/ACCEPTANCE_TESTS.md) | 40 A-tests (passing) and 12 B-tests (not run) |
 | [spec/SECURITY.md](spec/SECURITY.md) | data classes, threat model, retention, unresolved regulatory questions |
 | [spec/RUNBOOK.md](spec/RUNBOOK.md) | how to run a case, daily checks, incident procedure |
 | [spec/RELEASE_GATES.md](spec/RELEASE_GATES.md) | ten gates and which of them currently mean anything |
+| [spec/VERTICALS.md](spec/VERTICALS.md) | the seven verticals, their readiness, and why hiring is blocked |
 
 ## Status of the commercial claim
 
