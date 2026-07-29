@@ -238,8 +238,18 @@ other two are backed by resolutions instead of adjectives.
 
 ## 7 · Still open
 
-* No signature on the attestation (DSSE) and no external witness; both are
-  implementable, neither is implemented.
+* ~~No signature on the attestation (DSSE)~~ — **closed 2026-07-29**:
+  `attest.sign_statement` / `verify_envelope` implement DSSE v1 with ed25519.
+  The signature covers the Pre-Authentication Encoding
+  (`DSSEv1 <len(type)> <type> <len(body)> <body>`, verified against the spec
+  example byte for byte), so a payload cannot be re-labelled with a different
+  `predicateType` and keep its signature — a passing test asserts exactly that.
+  The statement's own `limitations` field now switches with the fact: signed
+  runs say "establishes WHO ISSUED the statement, not who independently checked
+  it", unsigned runs keep saying they are unsigned.
+* **No external witness** — still open, and it is the one that matters. A
+  signature answers *who says*; independence answers *who checked*. Every report
+  and every attestation keeps stating `independent_validator: false`.
 * ~~`ANCHORED_CI` needs a job record supplied by the operator~~ — **closed
   2026-07-29**: `tools/evidence_protocol/gitlab.py` fetches the job from GitLab
   and emits the `ci_record` block (`--ci-record PROJECT JOB_ID COMMAND`). The

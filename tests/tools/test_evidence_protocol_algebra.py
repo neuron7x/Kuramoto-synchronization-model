@@ -388,3 +388,97 @@ def test_digest_matches_sha256sum(tmp_path: Path) -> None:
     payload = tmp_path / "report.json"
     payload.write_bytes(b'{"tests_run": 257}\n')
     assert digest_artifact(payload) == hashlib.sha256(payload.read_bytes()).hexdigest()
+
+
+# --- DSSE: identity, and the exact thing it does not buy ------------------
+
+
+def test_signed_envelope_round_trips() -> None:
+    private, public = attest.generate_keypair()
+    envelope = attest.sign_statement(_statement(), private, key_id="operator-1")
+    assert envelope["payloadType"] == attest.PAYLOAD_TYPE
+    recovered = attest.verify_envelope(envelope, public)
+    assert recovered["subject"][0]["name"] == "evidence-report.md"
+
+
+def test_a_tampered_payload_fails_verification() -> None:
+    import base64
+    import json as _json
+
+    private, public = attest.generate_keypair()
+    envelope = attest.sign_statement(_statement(), private, key_id="operator-1")
+    body = _json.loads(base64.b64decode(envelope["payload"]))
+    body["subject"][0]["digest"]["sha256"] = "f" * 64
+    envelope["payload"] = base64.b64encode(attest.canonical(body)).decode("ascii")
+    with pytest.raises(attest.ChainError, match="SIGNATURE_INVALID"):
+        attest.verify_envelope(envelope, public)
+
+
+def test_relabelling_the_payload_type_breaks_the_signature() -> None:
+    """This is what PAE buys: the type is signed, not just the bytes."""
+    private, public = attest.generate_keypair()
+    envelope = attest.sign_statement(_statement(), private, key_id="operator-1")
+    envelope["payloadType"] = "application/vnd.something-else+json"
+    with pytest.raises(attest.ChainError, match="SIGNATURE_INVALID"):
+        attest.verify_envelope(envelope, public)
+
+
+def test_another_key_cannot_verify() -> None:
+    private, _ = attest.generate_keypair()
+    _, other_public = attest.generate_keypair()
+    envelope = attest.sign_statement(_statement(), private, key_id="operator-1")
+    with pytest.raises(attest.ChainError, match="SIGNATURE_INVALID"):
+        attest.verify_envelope(envelope, other_public)
+
+
+def test_an_unsigned_envelope_is_refused_not_accepted() -> None:
+    private, public = attest.generate_keypair()
+    envelope = attest.sign_statement(_statement(), private, key_id="operator-1")
+    envelope["signatures"] = []
+    with pytest.raises(attest.ChainError, match="ENVELOPE_UNSIGNED"):
+        attest.verify_envelope(envelope, public)
+
+
+def test_pae_matches_the_specification_example() -> None:
+    """DSSE spec example, byte for byte."""
+    assert attest.pae("http://example.com/HelloWorld", b"hello world") == (
+        b"DSSEv1 29 http://example.com/HelloWorld 11 hello world"
+    )
+
+
+def test_signing_does_not_make_the_attestation_independent() -> None:
+    """A signature answers WHO SAYS, never WHO CHECKED.
+
+    The statement keeps saying so in its own limitations, because a signed
+    self-attestation reads more authoritative than an unsigned one while
+    proving exactly as much about the claims.
+    """
+    private, public = attest.generate_keypair()
+    envelope = attest.sign_statement(_statement(), private, key_id="operator-1")
+    recovered = attest.verify_envelope(envelope, public)
+    assert recovered["predicate"]["builder"]["independent_validator"] is False
+    joined = " ".join(recovered["predicate"]["limitations"]).lower()
+    assert "no independent witness" in joined
+
+
+def test_limitations_do_not_claim_unsigned_when_signed() -> None:
+    """An attestation that misstates its own limits is the defect it exists to prevent."""
+    unsigned = attest.statement(
+        report_name="r.md", report_sha256="0" * 64,
+        builder=attest.BuilderIdentity(id="local:test", runtime="workstation"),
+        config_sha256="1" * 64, repositories={"g": COMMIT}, gate_ledger_sha256="2" * 64,
+        generated_at="2026-07-29T09:00:00+00:00", tool_version="test",
+    )
+    signed = attest.statement(
+        report_name="r.md", report_sha256="0" * 64,
+        builder=attest.BuilderIdentity(id="local:test", runtime="workstation"),
+        config_sha256="1" * 64, repositories={"g": COMMIT}, gate_ledger_sha256="2" * 64,
+        generated_at="2026-07-29T09:00:00+00:00", tool_version="test", signed=True,
+    )
+    assert any("not signed" in x.lower() for x in unsigned["predicate"]["limitations"])
+    assert not any("not signed" in x.lower() for x in signed["predicate"]["limitations"])
+    assert any("who independently checked" in x for x in signed["predicate"]["limitations"])
+    # Independence is unchanged by a signature, in both variants.
+    for doc in (unsigned, signed):
+        assert doc["predicate"]["builder"]["independent_validator"] is False
+        assert any("no independent witness" in x.lower() for x in doc["predicate"]["limitations"])
