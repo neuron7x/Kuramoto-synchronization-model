@@ -100,7 +100,17 @@ claim-falsifier-nodes:
 # witness nodes imports numpy. The executing tiers (default/--deep) run in the nightly lane.
 claim-audit-resolve:
   stage: test
-  timeout: 15m
+  # 35m, not 20m. Measured 2026-07-29 on pipeline 2716466179: this job was
+  # Terminated at exactly 20m00s with the log still inside
+  # "Installing collected packages:" — every second went to unpacking ~150 wheels
+  # (torch, jax, the CUDA stack) and none to the gate. Two runners each take two
+  # jobs, so up to four of these installs contend for the same disk at once and
+  # the per-job install stretches well past its solo cost. PIP_CACHE_DIR and the
+  # cache: block already avoid re-DOWNLOADING; they do not avoid re-INSTALLING,
+  # which is where the time goes. Raising the wall is the honest fix until the
+  # heavy gates get an image with the deps baked in — the alternative is a job
+  # that reports on the clock instead of on the code.
+  timeout: 35m
   before_script: *install_deps
   script:
     - python -m geosync.proof.audit --resolve-only
@@ -115,7 +125,17 @@ claim-audit-resolve:
 # over-promotion; the policy is pinned by sha256 in the gate output.
 claim-promotion:
   stage: test
-  timeout: 20m
+  # 35m, not 20m. Measured 2026-07-29 on pipeline 2716466179: this job was
+  # Terminated at exactly 20m00s with the log still inside
+  # "Installing collected packages:" — every second went to unpacking ~150 wheels
+  # (torch, jax, the CUDA stack) and none to the gate. Two runners each take two
+  # jobs, so up to four of these installs contend for the same disk at once and
+  # the per-job install stretches well past its solo cost. PIP_CACHE_DIR and the
+  # cache: block already avoid re-DOWNLOADING; they do not avoid re-INSTALLING,
+  # which is where the time goes. Raising the wall is the honest fix until the
+  # heavy gates get an image with the deps baked in — the alternative is a job
+  # that reports on the clock instead of on the code.
+  timeout: 35m
   before_script: *install_deps
   script:
     - python -m geosync.proof.audit
@@ -171,7 +191,17 @@ ten-axes-composition:
 # rewriting mutation/ratchet probes. Full deps: some gates import numpy/core. ~4min local.
 gates-all-meta:
   stage: test
-  timeout: 20m
+  # 35m, not 20m. Measured 2026-07-29 on pipeline 2716466179: this job was
+  # Terminated at exactly 20m00s with the log still inside
+  # "Installing collected packages:" — every second went to unpacking ~150 wheels
+  # (torch, jax, the CUDA stack) and none to the gate. Two runners each take two
+  # jobs, so up to four of these installs contend for the same disk at once and
+  # the per-job install stretches well past its solo cost. PIP_CACHE_DIR and the
+  # cache: block already avoid re-DOWNLOADING; they do not avoid re-INSTALLING,
+  # which is where the time goes. Raising the wall is the honest fix until the
+  # heavy gates get an image with the deps baked in — the alternative is a job
+  # that reports on the clock instead of on the code.
+  timeout: 35m
   before_script: *install_deps
   script:
     - python scripts/ci/run_all_gates.py
