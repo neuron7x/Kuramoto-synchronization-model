@@ -53,7 +53,12 @@ cache:
 
 lint:
   stage: lint
-  timeout: 15m
+  # 30m, not 15m: the dependency install alone (torch + CUDA wheels) eats most of
+  # a 15-minute budget before mypy starts on 4178 files, so the job reported
+  # failure about the clock rather than about the code. Measured 2026-07-29:
+  # ruff finished, mypy was still running when the wall hit. The shared pip cache
+  # volume on the runners shortens the install; the budget covers the rest.
+  timeout: 30m
   before_script: *install_deps
   script:
     - python -m ruff check .
