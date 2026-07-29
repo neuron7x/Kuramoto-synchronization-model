@@ -26,9 +26,22 @@ stages:
 
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PIP_NO_INPUT: "1"
 
+# The cache key is deliberately NOT the branch. Dependencies are pinned by
+# requirements*.lock and do not vary by ref, so keying on $CI_COMMIT_REF_SLUG gave
+# every new branch a cold cache — measured 2026-07-30 on pipeline 2716688866:
+# test-fast-unit was Terminated at 15m00s while DOWNLOADING nvidia_cudnn (366 MB
+# at 1.4 MB/s). Nothing about that download is branch-specific. Keying on the lock
+# files means the first job on a runner pays for the download once and every later
+# job on that runner hits the cache; the key rotates by itself when a lock changes,
+# which is the only time a re-download is actually warranted.
 cache:
-  key: "$CI_COMMIT_REF_SLUG"
+  key:
+    files:
+      - requirements.lock
+      - requirements-dev.lock
   paths:
     - .cache/pip
 
@@ -67,7 +80,11 @@ lint:
 
 test-fast-unit:
   stage: test
-  timeout: 15m
+  # 25m, not 15m. Measured 2026-07-30: Terminated at 15m00s mid-download of a
+  # 366 MB CUDA wheel — the job had not reached a single test. With the lock-keyed
+  # cache above, only the first job on a given runner pays that cost; the wall
+  # covers that first run rather than failing it.
+  timeout: 25m
   before_script: *install_deps
   script:
     # Bounded to tests/unit/utils/ — a small, verified-safe, pure-logic
