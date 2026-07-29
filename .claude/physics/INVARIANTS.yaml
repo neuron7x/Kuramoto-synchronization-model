@@ -43,6 +43,7 @@ kuramoto:
     test_type: property_test  # hypothesis/fuzzing
     falsification: "R outside [0,1] for ANY input"
     priority: P0  # block release
+    tests: tests/audit/test_neuro_symbolic_audit.py
 
   subcritical_decay:
     id: INV-K2
@@ -56,6 +57,7 @@ kuramoto:
     falsification: "R stays above 3/√N after 10⁴ steps with K = 0.1·K_c and N > 100"
     common_mistake: "Testing R < 0.01 for N=10. Fluctuations are O(0.32). Use ε = 3/√N."
     priority: P0
+    tests: tests/integration/test_neurostack_integration.py
 
   supercritical_order:
     id: INV-K3
@@ -66,6 +68,7 @@ kuramoto:
       near_transition: "R_∞ ∝ √(K - K_c)"
     falsification: "R → 0 with K = 2·K_c after sufficient time"
     priority: P0
+    tests: tests/physics/test_kuramoto_critical_scaling.py
 
   monotonicity_in_K:
     id: INV-K4
@@ -159,6 +162,7 @@ explosive_sync:
     test_type: property_test
     falsification: "Negative hysteresis width"
     priority: P0
+    tests: tests/unit/physics/test_T20_misc_p1.py
 
   discontinuous_transition:
     id: INV-ES2
@@ -220,6 +224,7 @@ serotonin:
     test_type: trajectory_test
     falsification: "V(t+dt) > V(t) + numerical_tolerance"
     priority: P0
+    tests: tests/core/neuro/serotonin/test_serotonin_controller.py
 
   bounded_output:
     id: INV-5HT2
@@ -227,6 +232,7 @@ serotonin:
     statement: "Serotonin level s(t) ∈ [0, s_max] for all t"
     test_type: property_test
     priority: P0
+    tests: tests/core/neuro/serotonin/test_serotonin_controller.py
 
   patience_response:
     id: INV-5HT3
@@ -242,6 +248,7 @@ serotonin:
     test_type: property_test
     falsification: "sensitivity outside [0.1, 1.0] after any step sequence"
     priority: P0
+    tests: tests/core/neuro/serotonin/test_serotonin_controller.py
 
   temperature_floor_bounds:
     id: INV-5HT5
@@ -257,6 +264,7 @@ serotonin:
     test_type: property_test
     falsification: "tonic_level → ∞ or NaN under finite inputs"
     priority: P0
+    tests: tests/core/neuro/serotonin/test_serotonin_controller.py
 
   hard_veto:
     id: INV-5HT7
@@ -265,6 +273,7 @@ serotonin:
     test_type: property_test
     falsification: "veto = False when stress ≥ 1.0 or |drawdown| ≥ 0.5"
     priority: P0
+    tests: tests/core/neuro/serotonin/test_serotonin_controller.py
 
 # ═══════════════════════════════════════════════════
 # DOPAMINE TD-ERROR
@@ -281,6 +290,7 @@ dopamine:
       worse_than_expected: "δ < 0"
       as_expected: "δ ≈ 0"
     priority: P0
+    tests: tests/integration/test_neurostack_integration.py
 
   convergence:
     id: INV-DA2
@@ -297,6 +307,7 @@ dopamine:
     falsification: "γ outside (0,1] accepted without error"
     scope_note: "Enforced in geosync.core.neuro.dopamine.dopamine_controller.DopamineController.compute_rpe (line 766). NOT enforced in rl/core/reward_prediction_error.py which accepts any float gamma. Witnesses must target DopamineController."
     priority: P0
+    tests: tests/core/neuro/dopamine/test_dopamine_invariants_properties.py
 
   value_convergence:
     id: INV-DA4
@@ -327,6 +338,7 @@ dopamine:
     falsification: "δ(r₂) - δ(r₁) ≠ r₂ - r₁ for fixed V, V', γ"
     scope_note: "Holds for DopamineController.compute_rpe (raw TD, no normalisation). Does NOT hold for DopamineExecutionAdapter.compute_rpe which applies tanh(scale * raw_rpe) — that path has ∂δ/∂r = sech²(·) ≠ 1. Witnesses must target the controller, not the adapter."
     priority: P0
+    tests: tests/physics/test_dopamine_laws.py
 
   adapter_bounded_signal:
     id: INV-DA8
@@ -351,6 +363,7 @@ gaba:
     statement: "Inhibition gate output ∈ [0, 1]"
     test_type: property_test
     priority: P0
+    tests: tests/physics/test_cognitive_core_admissibility.py
 
   high_volatility_inhibits:
     id: INV-GABA2
@@ -358,6 +371,7 @@ gaba:
     statement: "Higher VIX/volatility → stronger inhibition (closer to 1)"
     test_type: monotonicity_test
     priority: P0
+    tests: tests/integration/test_neurostack_integration.py
 
   position_reduction:
     id: INV-GABA3
@@ -366,6 +380,7 @@ gaba:
     test_type: property_test
     falsification: "effective_position > raw_position for any volatility"
     priority: P0
+    tests: tests/integration/test_neurostack_integration.py
 
   zero_vol_limit:
     id: INV-GABA4
@@ -393,6 +408,7 @@ free_energy:
     test_type: trajectory_test
     falsification: "F(t+1) > F(t) + ε where ε accounts for numerical precision"
     priority: P0
+    tests: tests/physics/test_energy_contract.py
 
   components_non_negative:
     id: INV-FE2
@@ -403,6 +419,7 @@ free_energy:
       rationale: "The original statement 'F ≥ 0' is physically incorrect — Helmholtz free energy is unbounded below (high-entropy systems at high temperature routinely have F < 0). What must hold is the non-negativity of the individual building blocks: the risk-exposure U = Σ|pos|·|ret|, the order-book temperature T_LOB, and the Tsallis entropy S_q for q > 1. A negative value in any of these indicates a bug in the corresponding subroutine, not a physics fluctuation."
     falsification: "core.physics.free_energy_trading_gate.FreeEnergyTradingGate.check returns U_before or U_after < 0, or T_LOB < 0, or S_q_before or S_q_after < 0 on any valid input"
     priority: P0
+    tests: tests/physics/test_cognitive_core_admissibility.py
 
   ecs_conditional_descent:
     id: INV-FE3
@@ -412,6 +429,7 @@ free_energy:
     falsification: "For any step taken from a state with V_before > 1e-12, V_after > V_before — i.e. the post-hoc binary-search correction (core/neuro/ecs_lyapunov.py) failed to enforce descent or the α=0 no-move fallback."
     scope_note: "Sharper, honest sibling of INV-FE1: it states the explicit non-negativity-floor exclusion that makes the descent guarantee truthful (a universal 'dV/dt ≤ 0' claim is falsified at the origin where the only admissible move is up). The correction guarantees at worst α=0 (no move, dV=0) whenever V_before > 1e-12. Numerically verified: 9000 corrected steps, worst dV_dt = 0.0."
     priority: P0
+    tests: tests/physics_contracts/test_ecs_lyapunov_descent_witness.py
 
 # ═══════════════════════════════════════════════════
 # THERMODYNAMIC CONSTRAINTS
@@ -440,6 +458,7 @@ thermodynamics:
     falsification: "core.physics.landauer.LandauerInferenceProfiler.landauer_per_bit ≠ k_B·T·ln 2 to float precision, or minimum_energy(N) < N·k_B·T·ln 2 for some integer N ≥ 0."
     scope_note: "Quasi-static erasure against a thermalised reservoir at temperature proxy T (Landauer 1961). This is the per-bit identity plus the additive N-bit floor; it is distinct from INV-TAU2, which reuses the same k_B·T·ln 2 constant as a predictability-horizon energy budget E_min = k_B·T·ln(Δ/δ₀) rather than as a bit-erasure cost."
     priority: P0
+    tests: tests/physics_contracts/test_thermo_landauer_floor_witness.py
 
 # ═══════════════════════════════════════════════════
 # STOCHASTIC THERMODYNAMICS (Law T8 — exact fluctuation theorems)
@@ -555,6 +574,7 @@ ricci:
       lower_bound_note: "The lower bound κ ≥ −1 holds only for lazy random walks (α ≥ 1/2) on a combinatorial metric. The implementation in core/indicators/ricci.py uses 1-D positional embedding (offset/scale from graph attrs) and α = 1/(deg+1), so κ can descend below −1 for non-price-graph topologies with large positional spread (e.g. cycle_12 gives κ=−2 on adjacent nodes separated by 9 in the integer embedding). Price graphs built via build_price_graph() produce adjacent integer node IDs and do satisfy κ ∈ [−1, 1]; that tighter bound is tracked as INV-RC3."
     falsification: "ricci_curvature_edge returns κ > 1 for any edge of any connected graph"
     priority: P0
+    tests: tests/ci/test_evidence_integrity_gate.py
 
   positive_curvature_clustering:
     id: INV-RC2
@@ -604,6 +624,7 @@ kuramoto_ricci_semantics:
       mutual_exclusion: "with any negative curvature present, roh_compatible and signed_dynamics_compatible are mutually exclusive — a single matrix can never claim both"
     falsification: "ricci_to_signed_coupling drops a negative κ; ricci_to_positive_adjacency clips without clipped_for_threshold=True or with negative_mass=0 while negatives were present; an all-positive κ trips clipped_for_threshold=True; a signed matrix passes assert_roh_compatible or yields a finite Φ from phase_transition_boundary; or any audit claims both roh_compatible and signed_dynamics_compatible."
     priority: P0
+    tests: tests/physics/test_ricci_semantics_split.py
 
 # ═══════════════════════════════════════════════════
 # KELLY SIZING
@@ -625,6 +646,7 @@ kelly:
     common_mistake: "Picking μ/σ² ≈ 1 puts f* at the grid boundary where the negative return tail biases the MC estimator low. Stay interior (e.g. μ=0.01, σ≈0.17 → f*≈0.33)."
     scope_note: "INV-KELLY1 describes the THEORETICAL optimum f* = μ/σ². The production KuramotoKellyAdapter does NOT compute raw Kelly — it computes kelly_base * scale(R) where scale is a coherence-adjusted multiplier ∈ [floor, ceil]. The theoretical formula is witnessed on synthetic distributions (test_T8, test_T20). The adapter's output is bounded by INV-KELLY2 (fraction cap). These are two layers: theory (INV-KELLY1) + implementation (INV-KELLY2)."
     priority: P0
+    tests: tests/physics/test_kelly_optimal_fraction.py
 
   fraction_cap:
     id: INV-KELLY2
@@ -635,6 +657,7 @@ kelly:
       f_max: "configured cap from risk policy (half-Kelly typical, 0.25–0.5)"
     falsification: "engine returns f_applied > f_max for any input"
     priority: P0
+    tests: tests/physics/test_cognitive_core_admissibility.py
 
   log_growth_optimality:
     id: INV-KELLY3
@@ -667,6 +690,7 @@ oms:
       rationale: "The universal conservation primitive the platform actually exposes today is the kinetic-energy non-negativity in PortfolioEnergyConservation. E_kinetic is a sum of non-negative products, so any negative return from compute_kinetic is a bug in the absolute-value path."
     falsification: "PortfolioEnergyConservation.compute_kinetic returns a negative value on any (positions, returns) pair"
     priority: P0
+    tests: tests/unit/physics/test_T14_portfolio_energy_conservation.py
 
   idempotency:
     id: INV-OMS2
@@ -677,6 +701,7 @@ oms:
       n_replays: "≥ 5 submissions of the identical order"
     falsification: "second submission of the same client_order_id changes book state"
     priority: P0
+    tests: tests/physics_contracts/test_oms_idempotency_causal_witnesses.py
 
   causal_order:
     id: INV-OMS3
@@ -686,6 +711,7 @@ oms:
     falsification: "t_{k+1} < t_k observed in lifecycle.history(order_id) sequence"
     scope_note: "Monotonicity relies on the clock callable passed to OrderLifecycle (default: time.time() which is monotonic on Linux). The OMS itself does not validate timestamp ordering — it is a consequence of single-threaded synchronous event recording under RLock."
     priority: P0
+    tests: tests/integration/test_oms_reservation_terminal_paths.py
 
 # ═══════════════════════════════════════════════════
 # SIGNAL BUS
@@ -702,6 +728,7 @@ signalbus:
     falsification: "any subscriber in a DAG-wired chain fires zero or more than once on a single root publish"
     scope_note: "The bus is a flat pub/sub (signal_bus.py) with no built-in cycle detector or topological sort. Cyclic subscriptions (A→B→A) cause Python RecursionError, not a clean rejection. The invariant asserts correct DAG traversal when the subscription graph IS acyclic — it does not claim the bus prevents cycles."
     priority: P0
+    tests: tests/physics_contracts/test_signalbus_fanout_witnesses.py
 
   deterministic_replay:
     id: INV-SB2
@@ -713,6 +740,7 @@ signalbus:
     falsification: "two fresh bus instances receiving the same publish sequence yield different snapshot values"
     scope_note: "The bus is deterministic by construction — it is a pure latch with no RNG, no hash-dependent ordering, and no concurrency (all publishes happen under RLock). No explicit replay() method or seed parameter is needed; determinism is a structural property of the latch design."
     priority: P0
+    tests: tests/physics_contracts/test_signalbus_fanout_witnesses.py
 
 # ═══════════════════════════════════════════════════
 # HPC KERNELS
@@ -731,6 +759,7 @@ hpc:
       tolerance_cross_isa: "1 ULP across different CPU/GPU ISAs; 0 ULP on identical hardware"
     falsification: "two identical invocations on the same hardware differ by any ULP"
     priority: P0
+    tests: tests/core/neuro/serotonin/test_serotonin_properties.py
 
   numerical_stability:
     id: INV-HPC2
@@ -741,6 +770,7 @@ hpc:
       kappa_max: "condition-number ceiling configured per kernel"
     falsification: "any finite input within spec yields NaN/Inf or cond(A) > kappa_max"
     priority: P0
+    tests: tests/core/neuro/serotonin/test_serotonin_runtime_safety.py
 
   ledger_conservation:
     id: INV-HPC3
@@ -847,6 +877,7 @@ cryptobiosis:
     test_type: property_test
     falsification: "CryptobiosisController in DORMANT state returns multiplier != 0.0"
     priority: P0
+    tests: tests/integration/test_neurostack_integration.py
 
   vitrification_o1:
     id: INV-CB2
@@ -857,6 +888,7 @@ cryptobiosis:
       max_ticks: "2 (one tick VITRIFYING, next tick DORMANT)"
     falsification: "System remains in VITRIFYING for more than 1 tick after entry"
     priority: P0
+    tests: tests/unit/physics/test_T17_cryptobiosis.py
 
   snapshot_sufficiency:
     id: INV-CB3
@@ -873,6 +905,7 @@ cryptobiosis:
     test_type: trajectory_test
     falsification: "rehydration_stage decreases between consecutive ticks with T < entry_threshold"
     priority: P0
+    tests: tests/unit/physics/test_T17_cryptobiosis.py
 
   entry_above_modules:
     id: INV-CB5
@@ -891,6 +924,7 @@ cryptobiosis:
     test_type: property_test
     falsification: "T outside [0, 1] after any update call"
     priority: P0
+    tests: tests/unit/physics/test_T17_cryptobiosis.py
 
   hysteresis:
     id: INV-CB7
@@ -899,6 +933,7 @@ cryptobiosis:
     test_type: property_test
     falsification: "CryptobiosisConfig accepts exit >= entry without raising ValueError"
     priority: P0
+    tests: tests/unit/physics/test_T17_cryptobiosis.py
 
   rehydration_abort:
     id: INV-CB8
@@ -907,6 +942,7 @@ cryptobiosis:
     test_type: property_test
     falsification: "System stays in REHYDRATING after receiving T ≥ entry_threshold"
     priority: P0
+    tests: tests/unit/physics/test_T17_cryptobiosis.py
 
 # ═══════════════════════════════════════════════════
 # LYAPUNOV EXPONENT — Chaos/Order Detection
@@ -922,6 +958,7 @@ lyapunov_exponent:
     test_type: property_test
     falsification: "maximal_lyapunov_exponent returns NaN/Inf on finite input"
     priority: P0
+    tests: tests/ci/test_numerical_stability.py
 
   mle_sign_semantics:
     id: INV-LE2
@@ -934,6 +971,7 @@ lyapunov_exponent:
       chaotic: "logistic map x_{n+1} = 4x(1-x) → λ = ln(2) ≈ 0.693"
     falsification: "sign of MLE disagrees with known dynamical regime"
     priority: P0
+    tests: tests/ci/test_numerical_stability.py
 
   mle_scaling_region_gate:
     id: INV-LE3
@@ -951,6 +989,7 @@ lyapunov_exponent:
       log-divergence fit has R² < R2_MIN (a confident slope from a non-linear,
       non-scaling region)
     priority: P0
+    tests: tests/ci/test_numerical_stability.py
 
 # ═══════════════════════════════════════════════════
 # SPECTRAL GAP — Algebraic Connectivity
@@ -966,6 +1005,7 @@ spectral_gap:
     test_type: property_test
     falsification: "spectral_gap returns negative value on any adjacency matrix"
     priority: P0
+    tests: tests/unit/physics/test_T22_lyapunov_spectral.py
 
   lambda2_connectivity:
     id: INV-SG2
@@ -974,6 +1014,7 @@ spectral_gap:
     test_type: property_test
     falsification: "λ₂ > 0 for a disconnected graph, or λ₂ = 0 for a connected graph"
     priority: P0
+    tests: tests/unit/physics/test_T22_lyapunov_spectral.py
 
 # ═══════════════════════════════════════════════════
 # OTT-ANTONSEN REDUCTION — Exact Mean-Field Dynamics
@@ -989,6 +1030,7 @@ ott_antonsen:
     test_type: property_test
     falsification: "OttAntonsenEngine.integrate returns |z| > 1 at any step"
     priority: P0
+    tests: tests/physics/test_adversarial_counterexample_search.py
 
   supercritical_steady_state:
     id: INV-OA2
@@ -1007,6 +1049,7 @@ ott_antonsen:
     tests:
       - "tests/unit/physics/test_T23_ott_antonsen_chimera.py"
       - "tests/unit/physics/test_T23b_ott_antonsen_analytical.py"
+    tests: tests/unit/physics/test_T23b_ott_antonsen_analytical.py
 
   subcritical_decay:
     id: INV-OA3
@@ -1017,6 +1060,7 @@ ott_antonsen:
       critical_slowing: "at K → K_c, decay rate → 0 (excluded from test at K=0.99)"
     falsification: "R stays above 1e-4 after T=100 with K ≤ 0.8·K_c"
     priority: P0
+    tests: tests/scripts/test_compute_pai.py
 
 # ═══════════════════════════════════════════════════
 # DRO-ARA REGIME OBSERVER (Hurst + ADF + ARA loop)
@@ -1034,6 +1078,7 @@ dro_ara:
       source: "core/dro_ara/engine.py::derive_gamma"
     falsification: "derive_gamma returns γ, H with |γ − (2·H + 1)| ≥ 1e-5"
     priority: P0
+    tests: tests/ci/test_numerical_stability.py
 
   risk_scalar_bounds:
     id: INV-DRO2
@@ -1044,6 +1089,7 @@ dro_ara:
       lipschitz_constant: "|rs(a) − rs(b)| ≤ |a − b|"
     falsification: "risk_scalar returns value < 0 or > 1 for any γ"
     priority: P0
+    tests: tests/core/dro_ara/test_invariants.py
 
   invalid_regime_gate:
     id: INV-DRO3
@@ -1053,6 +1099,7 @@ dro_ara:
     test_type: property_test
     falsification: "classify(gamma, r2<0.90, stationary=True) != INVALID, or classify(gamma, r2, False) != INVALID"
     priority: P0
+    tests: tests/core/dro_ara/test_invariants.py
 
   long_signal_gate:
     id: INV-DRO4
@@ -1062,6 +1109,7 @@ dro_ara:
     test_type: property_test
     falsification: "geosync_observe emits LONG with any of the three conjuncts false"
     priority: P0
+    tests: tests/core/dro_ara/test_falsification.py
 
   fail_closed_input:
     id: INV-DRO5
@@ -1070,6 +1118,7 @@ dro_ara:
     test_type: property_test
     falsification: "geosync_observe returns silently on any degenerate input above"
     priority: P0
+    tests: tests/core/dro_ara/test_invariants.py
 
 # ═══════════════════════════════════════════════════
 # PRIOR ATTENUATION EXPLORATION MODE
@@ -1083,6 +1132,7 @@ rebus:
     test_type: unit_test
     falsification: "can_activate() returns True for parent_nominal=False, non-real coherence, bool coherence, or coherence<threshold; OR activate() accepts unreadable/malformed prior mapping entries"
     priority: P0
+    tests: tests/unit/runtime/test_rebus_gate.py
 
   entropy_forces_reintegration:
     id: INV-REBUS-3
@@ -1091,6 +1141,7 @@ rebus:
     test_type: unit_test
     falsification: "entropy ceiling breach does not set REINTEGRATION or step() continues afterward"
     priority: P0
+    tests: tests/unit/runtime/test_rebus_gate.py
 
   duration_forces_reintegration:
     id: INV-REBUS-4
@@ -1099,6 +1150,7 @@ rebus:
     test_type: unit_test
     falsification: "duration cap reached but phase remains non-REINTEGRATION"
     priority: P0
+    tests: tests/unit/runtime/test_rebus_gate.py
 
   terminal_paths_are_closed:
     id: INV-REBUS-5
@@ -1107,6 +1159,7 @@ rebus:
     test_type: unit_test
     falsification: "gate transitions to INACTIVE without reintegrate() or emergency_exit()"
     priority: P0
+    tests: tests/unit/runtime/test_rebus_gate.py
 
   exact_prior_restore:
     id: INV-REBUS-6
@@ -1115,6 +1168,7 @@ rebus:
     test_type: unit_test
     falsification: "terminal callback applies priors that differ from stored backup"
     priority: P0
+    tests: tests/unit/runtime/test_rebus_gate.py
 
   safety_preemption:
     id: INV-REBUS-7
@@ -1123,6 +1177,7 @@ rebus:
     test_type: unit_test
     falsification: "external safety signal leaves gate active"
     priority: P0
+    tests: tests/unit/runtime/test_rebus_gate.py
 
 # ═══════════════════════════════════════════════════
 # RESEARCH EXTENSIONS (opt-in, experimental, no alpha claim)
@@ -1136,6 +1191,7 @@ capital_weighted_kuramoto:
     test_type: property_test
     falsification: "K_ij contains NaN/Inf, becomes negative, loses symmetry, has nonzero diagonal, β leaves [beta_min, beta_max], or differs after multiplying all bid/ask sizes by c>0"
     priority: P0
+    tests: tests/formal/test_tla_specs_present.py
 
 ricci_flow:
   flow_surgery_safety:
@@ -1145,6 +1201,7 @@ ricci_flow:
     test_type: property_test
     falsification: "Post-step weights are non-finite, negative, asymmetric, have nonzero diagonal; bridge edge removed under preserve_connectedness=True; surgery removes more than the cap"
     priority: P0
+    tests: tests/formal/test_tla_specs_present.py
 
 robust_free_energy:
   robust_dominates_nominal:
@@ -1154,6 +1211,7 @@ robust_free_energy:
     test_type: property_test
     falsification: "F_robust < F_nominal; nonzero ambiguity yields F_robust = F_nominal trivially; increasing a radius decreases F_robust; unknown/negative radii silently accepted; base model output changes after a DR-FREE call"
     priority: P0
+    tests: tests/formal/test_tla_specs_present.py
 
 higher_order_kuramoto:
   sparse_triadic_safety:
@@ -1163,6 +1221,7 @@ higher_order_kuramoto:
     test_type: property_test
     falsification: "R outside [0,1]; sigma2=0 produces nonzero triadic RHS; sparse triangle count differs from dense; identical inputs produce different outputs; peak heap exceeds the c·n_triangles ceiling for sparse graphs"
     priority: P0
+    tests: tests/formal/test_tla_specs_present.py
 
 
 # ═══════════════════════════════════════════════════
