@@ -26,14 +26,14 @@ import argparse
 import hashlib
 import json
 import os
-import re
 import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from tools.evidence_protocol import SCHEMA_VERSION
+from tools.evidence_protocol import SCHEMA_VERSION, attest
+from tools.evidence_protocol import falsifier as falsifier_mod
 from tools.evidence_protocol.config import (
     CandidateSpec,
     ClaimSpec,
@@ -45,6 +45,7 @@ from tools.evidence_protocol.config import (
 from tools.evidence_protocol.freeze import render_report, verify_report
 from tools.evidence_protocol.injection import InjectionAction, decide, scan_text
 from tools.evidence_protocol.ledger import GateLedger, GateStatus, Role
+from tools.evidence_protocol.metrics import MetricLocation, locate
 from tools.evidence_protocol.reconcile import (
     CandidateReconciliation,
     GitFacts,
@@ -93,22 +94,23 @@ def _format_number(value: float) -> list[str]:
     return sorted(shapes)
 
 
-def locate_metrics(artifact_text: str, claim: ClaimSpec) -> tuple[str, ...]:
-    """Names of claimed metrics whose value does not occur in the artifact.
+def bind_metrics(artifact_text: str, claim: ClaimSpec) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """Return (unlocated, contradicted) metric names for one claim.
 
-    This is the cut in the false-ANCHORED chain: a report that does not contain
-    the number cannot be the evidence for the number, no matter how green the
-    command that produced it exited.
+    Delegates to :mod:`metrics`, which resolves a claimed number *structurally*
+    (JSON key or same-line adjacency) instead of searching for its digits. The
+    v2.0 digit search accepted `{"tests_failed": 257, "tests_run": 3}` as
+    evidence for `tests_run == 257`; that is the hole this closes.
     """
     unlocated: list[str] = []
+    contradicted: list[str] = []
     for metric in claim.metrics:
-        found = any(
-            re.search(rf"(?<![0-9.]){re.escape(shape)}(?![0-9])", artifact_text)
-            for shape in _format_number(metric.value)
-        )
-        if not found:
+        finding = locate(artifact_text, metric.name, metric.value, pointer=metric.pointer)
+        if finding.location is MetricLocation.CONTRADICTED:
+            contradicted.append(f"{metric.name}({finding.observed}!={metric.value})")
+        elif not finding.supports:
             unlocated.append(metric.name)
-    return tuple(unlocated)
+    return tuple(unlocated), tuple(contradicted)
 
 
 @dataclass(frozen=True)
@@ -121,6 +123,7 @@ class CandidateResult:
     injection: tuple[str, ...]
     excluded_by: str | None
     local_run: LocalRun | None
+    reproduction_source: str | None
     assessments: tuple[ClaimAssessment, ...]
 
     @property
@@ -159,6 +162,8 @@ def _to_claim(spec: ClaimSpec) -> Claim:
             Metric(name=metric.name, value=metric.value, metric_type=metric.metric_type)
             for metric in spec.metrics
         ),
+        mechanism_ref=spec.mechanism_ref,
+        falsifier_id=spec.falsifier,
     )
 
 
@@ -193,7 +198,11 @@ def run_protocol(
     """Execute G0..G9 and return (markdown report, ledger, results)."""
     tick = clock if clock is not None else _now_iso
     ledger = GateLedger(tick)
-    now = utc_now()
+    # Every timestamp in the artifact comes from one clock. With
+    # SOURCE_DATE_EPOCH set (Reproducible Builds convention: "this IS the
+    # current time"), two runs on the same commit produce byte-identical
+    # reports — which is what makes the payload digest worth publishing.
+    now = tick()
 
     ledger.record(
         "G0",
@@ -336,6 +345,7 @@ def run_protocol(
 
     # --- G5 claim boundary ------------------------------------------------
     results: list[CandidateResult] = []
+    resolutions: dict[tuple[str | None, str | None], falsifier_mod.FalsifierResolution] = {}
     for spec in config.repositories:
         for candidate in spec.candidates:
             key = (spec.id, candidate.path)
@@ -349,6 +359,14 @@ def run_protocol(
             searchable = text if run is None else text + "\n" + run.stdout_excerpt
             assessments: list[ClaimAssessment] = []
             for claim_spec in candidate.claims:
+                unlocated, contradicted = bind_metrics(searchable, claim_spec)
+                resolution_key = (claim_spec.mechanism_ref, claim_spec.falsifier)
+                if resolution_key not in resolutions:
+                    resolutions[resolution_key] = falsifier_mod.resolve(
+                        spec.local_root,
+                        falsifier_id=claim_spec.falsifier,
+                        mechanism_ref=claim_spec.mechanism_ref,
+                    )
                 facts = ProvenanceFacts(
                     commit_sha=reconciliation.git.local_commit_sha,
                     artifact_sha256=artifact_sha,
@@ -357,9 +375,12 @@ def run_protocol(
                     local_run=run,
                     path_escape=reconciliation.path_escape,
                     injection_suspected=bool(injection_patterns),
-                    unlocated_metrics=locate_metrics(searchable, claim_spec),
+                    unlocated_metrics=unlocated,
+                    contradicted_metrics=contradicted,
                 )
-                assessments.append(assess(_to_claim(claim_spec), facts))
+                assessments.append(
+                    assess(_to_claim(claim_spec), facts, resolutions[resolution_key])
+                )
             results.append(
                 CandidateResult(
                     repo_id=spec.id,
@@ -370,6 +391,9 @@ def run_protocol(
                     injection=injection_patterns,
                     excluded_by=_excluded_by(candidate, config.exclusion_filter),
                     local_run=run,
+                    reproduction_source=(
+                        candidate.reproduction.source if candidate.reproduction else None
+                    ),
                     assessments=tuple(assessments),
                 )
             )
@@ -459,12 +483,27 @@ def rank(results: list[CandidateResult]) -> list[CandidateResult]:
     )
 
 
+def policy_digest() -> str:
+    """sha256 of the decision rules themselves.
+
+    DEMM-Bench asks which policy applied to a decision. Naming a version is a
+    label; digesting the module that computes the verdicts is a fact, and it
+    moves the moment anyone edits the rules.
+    """
+    rules = Path(__file__).with_name("status.py")
+    try:
+        return hashlib.sha256(rules.read_bytes()).hexdigest()
+    except OSError:  # pragma: no cover - the module is installed with the tool
+        return "unavailable"
+
+
 def render_header(config: ProtocolConfig, results: list[CandidateResult]) -> str:
     return "\n".join(
         [
             "# EVIDENCE REPORT",
             "",
             f"schema: {SCHEMA_VERSION}",
+            f"policy: status-algebra sha256:{policy_digest()}",
             f"repositories: {len(config.repositories)}",
             f"candidates: {len(results)}",
             "",
@@ -477,7 +516,7 @@ def render_body(
     config: ProtocolConfig,
     facts_by_repo: dict[str, GitFacts],
     results: list[CandidateResult],
-    now: datetime,
+    now: str,
 ) -> str:
     lines: list[str] = [
         "## RECONCILIATION",
@@ -508,6 +547,26 @@ def render_body(
         )
     lines += [
         "",
+        "## REPRODUCTION",
+        "",
+        "| repo | path | command | source | exit | timed_out | worktree | network | stdout_sha256 | stderr_sha256 | env_sha256 |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    reproduced = [item for item in results if item.local_run is not None]
+    for item in reproduced:
+        run = item.local_run
+        assert run is not None  # narrowed by the filter above
+        lines.append(
+            f"| {item.repo_id} | {item.path} | `{run.command}` | {item.reproduction_source or '—'} | "
+            f"{run.exit_code} | {'yes' if run.timed_out else 'no'} | "
+            f"{'isolated' if run.isolated_worktree else 'checkout'} | "
+            f"{'unreachable(verified)' if run.network_isolated else 'reachable-or-unverified'} | "
+            f"{run.stdout_sha256[:16]} | {run.stderr_sha256[:16]} | {run.environment_sha256[:16]} |"
+        )
+    if not reproduced:
+        lines.append("| — | — | no reproduction was requested or none was permitted | — | — | — | — | — | — | — | — |")
+    lines += [
+        "",
         "## CLAIMS",
         "",
         "| repo | path | claim | evidence_status | claim_boundary | reproduction | independence | publishable | reasons |",
@@ -531,7 +590,7 @@ def render_body(
         "  pipeline, the tests and the thresholds share an author with the code.",
         "  Independent replication requires a validator outside that authority.",
         "* One runtime produced every gate row; role separation is declarative.",
-        f"* Wall-clock reference: {now.isoformat()}",
+        f"* Clock reference: {now}",
         "",
     ]
     return "\n" + "\n".join(lines) + "\n"
@@ -545,10 +604,22 @@ def main(argv: list[str] | None = None) -> int:
         "--verify", type=Path, help="verify the payload digest of an existing report"
     )
     parser.add_argument("--no-fetch", action="store_true", help="skip git fetch (offline)")
+    parser.add_argument("--attest", type=Path, help="write an in-toto Statement v1 for the report")
+    parser.add_argument("--log", type=Path, help="append that statement to a hash-chained log")
+    parser.add_argument("--verify-log", type=Path, help="verify a chained attestation log")
     parser.add_argument(
         "--reproduce", action="store_true", help="run declared reproduction commands"
     )
     args = parser.parse_args(argv)
+
+    if args.verify_log is not None:
+        try:
+            entries, head = attest.verify_chain(args.verify_log)
+        except attest.ChainError as exc:
+            _emit(f"CHAIN_INVALID: {exc}")
+            return EXIT_VERIFY_FAILED
+        _emit(f"chain: {entries} entry(ies)\nhead: {head}\nvalid: True")
+        return EXIT_OK
 
     if args.verify is not None:
         try:
@@ -579,6 +650,37 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_HALT
 
     args.out.write_text(report, encoding="utf-8")
+
+    if args.attest is not None or args.log is not None:
+        commits = {
+            spec.id: (repository_facts(spec, fetch=False).local_commit_sha or "")
+            for spec in config.repositories
+        }
+        builder = attest.BuilderIdentity(
+            id=os.environ.get("CI_JOB_URL") or f"local:{os.uname().nodename}",
+            runtime="gitlab-ci" if os.environ.get("GITLAB_CI") else "workstation",
+            independent_validator=False,
+        )
+        entry_statement = attest.statement(
+            report_name=args.out.name,
+            report_sha256=hashlib.sha256(args.out.read_bytes()).hexdigest(),
+            builder=builder,
+            config_sha256=hashlib.sha256(args.config.read_bytes()).hexdigest(),
+            repositories=commits,
+            gate_ledger_sha256=hashlib.sha256(
+                ledger.render_markdown().encode("utf-8")
+            ).hexdigest(),
+            generated_at=_now_iso(),
+            tool_version=SCHEMA_VERSION,
+        )
+        if args.attest is not None:
+            args.attest.write_text(
+                json.dumps(entry_statement, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+        if args.log is not None:
+            row = attest.append(args.log, entry_statement)
+            _emit(f"chain head: {row['entry_sha256']}")
     anchored = sum(
         1 for item in results for assessment in item.assessments if publishable(assessment)
     )

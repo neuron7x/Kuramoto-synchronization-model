@@ -45,6 +45,8 @@ class MetricSpec:
     name: str
     value: float
     metric_type: str | None = None
+    pointer: str | None = None
+    """Dotted path into a JSON artifact, when the key name alone is ambiguous."""
 
 
 @dataclass(frozen=True)
@@ -56,6 +58,10 @@ class ClaimSpec:
     mechanism: str | None = None
     fail_mode: str | None = None
     metrics: tuple[MetricSpec, ...] = ()
+    mechanism_ref: str | None = None
+    """Path or command the mechanism refers to — resolved, not just read."""
+    falsifier: str | None = None
+    """pytest node id that must be collectible for the claim to be COMPLETE."""
 
 
 @dataclass(frozen=True)
@@ -197,11 +203,15 @@ def _build_metrics(raw: Any, *, field: str) -> tuple[MetricSpec, ...]:
         metric_type = mapping.get("metric_type")
         if metric_type is not None and not isinstance(metric_type, str):
             raise ConfigError(f"INVALID_FIELD: {field}.metrics[{index}].metric_type")
+        pointer = mapping.get("pointer")
+        if pointer is not None and not isinstance(pointer, str):
+            raise ConfigError(f"INVALID_FIELD: {field}.metrics[{index}].pointer")
         metrics.append(
             MetricSpec(
                 name=_require_str(mapping, "name", field=f"{field}.metrics[{index}]"),
                 value=float(value),
                 metric_type=metric_type,
+                pointer=pointer,
             )
         )
     return tuple(metrics)
@@ -215,6 +225,8 @@ def _build_claims(raw: Any, *, field: str) -> tuple[ClaimSpec, ...]:
         mapping = _require_mapping(entry, field=f"{field}.claims[{index}]")
         mechanism = mapping.get("mechanism")
         fail_mode = mapping.get("fail_mode")
+        mechanism_ref = mapping.get("mechanism_ref")
+        falsifier = mapping.get("falsifier")
         claims.append(
             ClaimSpec(
                 id=_require_str(mapping, "id", field=f"{field}.claims[{index}]"),
@@ -224,6 +236,8 @@ def _build_claims(raw: Any, *, field: str) -> tuple[ClaimSpec, ...]:
                 metrics=_build_metrics(
                     mapping.get("metrics", []), field=f"{field}.claims[{index}]"
                 ),
+                mechanism_ref=mechanism_ref if isinstance(mechanism_ref, str) else None,
+                falsifier=falsifier if isinstance(falsifier, str) else None,
             )
         )
     return tuple(claims)
@@ -306,11 +320,23 @@ def build_config(raw: dict[str, Any]) -> ProtocolConfig:
             RepositorySpec(
                 id=repo_id,
                 local_root=local_root.resolve(),
-                gitlab_project=_require_str(
-                    mapping, "gitlab_project", field=f"repositories[{index}]"
+                gitlab_project=_expand(
+                    _require_str(mapping, "gitlab_project", field=f"repositories[{index}]"),
+                    field=f"repositories[{index}].gitlab_project",
                 ),
-                remote_name=_require_str(mapping, "remote_name", field=f"repositories[{index}]"),
-                remote_ref=_require_str(mapping, "remote_ref", field=f"repositories[{index}]"),
+                # Every environment-substituted field goes through _expand. An
+                # earlier version expanded only local_root, so "${EP_REMOTE}"
+                # reached git verbatim and the whole repository reconciled as
+                # UNKNOWN with a misleading "remote unreachable" — fail-closed,
+                # but for the wrong reason, which is its own kind of lie.
+                remote_name=_expand(
+                    _require_str(mapping, "remote_name", field=f"repositories[{index}]"),
+                    field=f"repositories[{index}].remote_name",
+                ),
+                remote_ref=_expand(
+                    _require_str(mapping, "remote_ref", field=f"repositories[{index}]"),
+                    field=f"repositories[{index}].remote_ref",
+                ),
                 candidates=_build_candidates(
                     mapping.get("candidates", []), field=f"repositories[{index}]"
                 ),

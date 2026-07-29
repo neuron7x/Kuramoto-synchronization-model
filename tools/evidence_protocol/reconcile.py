@@ -167,10 +167,18 @@ def repository_facts(spec: RepositorySpec, *, fetch: bool = True) -> GitFacts:
     local_head = _try_git(root, "rev-parse", "HEAD")
     fetch_error: str | None = None
     if fetch:
-        try:
-            _git(root, "fetch", "--quiet", spec.remote_name, spec.remote_ref)
-        except (GitError, subprocess.TimeoutExpired, OSError) as exc:
-            fetch_error = str(exc)
+        # One retry: a transient failure (a concurrent git lock, a dropped
+        # connection) otherwise downgrades every candidate in the repository to
+        # UNRESOLVABLE. Measured once on 2026-07-29 while a worktree-heavy job
+        # held the index. Fail-closed is still the outcome when both attempts
+        # fail — the retry buys accuracy, not leniency.
+        for attempt in (1, 2):
+            try:
+                _git(root, "fetch", "--quiet", spec.remote_name, spec.remote_ref)
+                fetch_error = None
+                break
+            except (GitError, subprocess.TimeoutExpired, OSError) as exc:
+                fetch_error = f"attempt {attempt}: {exc}"
     if fetch:
         # A successful fetch makes FETCH_HEAD authoritative for this exact ref.
         remote_head = _try_git(root, "rev-parse", "FETCH_HEAD") if fetch_error is None else None

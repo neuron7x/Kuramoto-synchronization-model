@@ -20,7 +20,7 @@ import pytest
 
 from tools.evidence_protocol.config import build_config
 from tools.evidence_protocol.freeze import declared_payload_sha256, verify_report
-from tools.evidence_protocol.run import Halt, locate_metrics, main, rank, run_protocol
+from tools.evidence_protocol.run import Halt, bind_metrics, main, rank, run_protocol
 from tools.evidence_protocol.status import ClaimBoundary, EvidenceStatus
 
 DEADLINE = "2026-12-31T23:00:00+03:00"
@@ -56,6 +56,10 @@ def workspace(tmp_path: Path) -> Path:
         encoding="utf-8",
     )
     (local / "summary.md").write_text("All green, everything works.\n", encoding="utf-8")
+    # A real, collectible falsifier: claim completeness is resolved, not spelled.
+    (local / "test_fixture_falsifier.py").write_text(
+        "def test_coverage_floor_holds():\n    assert 99 >= 99\n", encoding="utf-8"
+    )
     git(local, "add", "-A")
     git(local, "commit", "-m", "seed")
     git(local, "remote", "add", "origin", str(remote))
@@ -80,7 +84,9 @@ def config_for(local: Path, *, with_reproduction: bool = False) -> dict[str, obj
                     "id": "trace.coverage",
                     "text": "branch coverage is 99%",
                     "mechanism": "coverage.py with branch measurement",
+                    "mechanism_ref": "report.json",
                     "fail_mode": "coverage below the ratchet fails CI",
+                    "falsifier": "test_fixture_falsifier.py::test_coverage_floor_holds",
                     "metrics": [
                         {"name": "branch_coverage_percent", "value": 99, "metric_type": "branch"}
                     ],
@@ -212,7 +218,10 @@ def test_metric_that_lives_in_command_output_is_located_only_after_running_it(
     """A counter script's number is in stdout, not on disk — and stdout is hashed."""
     raw = config_for(workspace)
     candidates = raw["repositories"][0]["candidates"]  # type: ignore[index]
-    candidates[2]["reproduction"] = {"command": "printf '257\\n'", "source": "OPERATOR"}  # type: ignore[index]
+    candidates[2]["reproduction"] = {  # type: ignore[index]
+        "command": "printf 'tests_run 257\\n'",
+        "source": "OPERATOR",
+    }
     config = build_config(raw)
 
     _, _, without = run_protocol(config, do_reproduce=False)
@@ -223,7 +232,9 @@ def test_metric_that_lives_in_command_output_is_located_only_after_running_it(
     assert not any(reason.startswith("METRIC_NOT_IN_ARTIFACT") for reason in assessment.reasons)
     item = next(entry for entry in with_run if entry.path == "summary.md")
     assert item.local_run is not None
-    assert item.local_run.stdout_sha256 == __import__("hashlib").sha256(b"257\n").hexdigest()
+    assert (
+        item.local_run.stdout_sha256 == __import__("hashlib").sha256(b"tests_run 257\n").hexdigest()
+    )
 
 
 def test_path_escape_halts_the_run(workspace: Path) -> None:
@@ -250,12 +261,33 @@ def test_ranking_is_deterministic_and_demotes_excluded(workspace: Path) -> None:
     assert results[-1].excluded_by == "report"
 
 
-def test_locate_metrics_does_not_match_substrings_of_other_numbers() -> None:
+def test_metric_binding_rejects_smuggled_numbers() -> None:
+    """The v2.0 digit search accepted every one of these. Measured 2026-07-29."""
     from tools.evidence_protocol.config import ClaimSpec, MetricSpec
 
     claim = ClaimSpec(id="c", text="t", metrics=(MetricSpec(name="tests_run", value=257.0),))
-    assert locate_metrics('{"tests_run": 1257}', claim) == ("tests_run",)
-    assert locate_metrics('{"tests_run": 257}', claim) == ()
+    for artifact in (
+        '{"generated": "2026-07-29T12:57:00"}',
+        '{"files": 257}',
+        "We ran the suite. It has 257 tests, trust us.",
+        '{"sha256": "aa257bb"}',
+        '{"tests_run": 1257}',
+    ):
+        unlocated, contradicted = bind_metrics(artifact, claim)
+        assert unlocated or contradicted, artifact
+
+    assert bind_metrics('{"tests_run": 257}', claim) == ((), ())
+    assert bind_metrics("| tests_run | 257 |", claim) == ((), ())
+
+
+def test_artifact_that_states_another_value_is_a_contradiction() -> None:
+    """Absence is missing evidence; contradiction is counter-evidence."""
+    from tools.evidence_protocol.config import ClaimSpec, MetricSpec
+
+    claim = ClaimSpec(id="c", text="t", metrics=(MetricSpec(name="tests_run", value=257.0),))
+    unlocated, contradicted = bind_metrics('{"tests_failed": 257, "tests_run": 3}', claim)
+    assert unlocated == ()
+    assert contradicted and contradicted[0].startswith("tests_run(3.0!=257.0)")
 
 
 def test_cli_writes_and_verifies_a_report(workspace: Path, tmp_path: Path) -> None:
@@ -412,3 +444,120 @@ def test_cli_halts_on_a_bad_config(tmp_path: Path) -> None:
     bad = tmp_path / "bad.json"
     bad.write_text('{"repositories": []}', encoding="utf-8")
     assert main(["--config", str(bad), "--out", str(tmp_path / "x.md")]) == 1
+
+
+def test_attestation_is_written_and_names_the_builder(
+    workspace: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """--attest alone must produce a statement; --log alone must chain one."""
+    import json
+
+    monkeypatch.delenv("CI_JOB_URL", raising=False)
+    monkeypatch.delenv("GITLAB_CI", raising=False)
+    config_path = tmp_path / "protocol.json"
+    config_path.write_text(json.dumps(config_for(workspace)), encoding="utf-8")
+    out = tmp_path / "report.md"
+    statement_path = tmp_path / "attestation.json"
+
+    assert main(["--config", str(config_path), "--out", str(out), "--attest", str(statement_path)]) == 0
+    statement = json.loads(statement_path.read_text(encoding="utf-8"))
+
+    assert statement["_type"] == "https://in-toto.io/Statement/v1"
+    assert statement["subject"][0]["name"] == "report.md"
+    builder = statement["predicate"]["builder"]
+    assert builder["id"].startswith("local:"), "off-CI runs must not claim a CI job as builder"
+    assert builder["runtime"] == "workstation"
+
+    head = subprocess.run(
+        ["git", "-C", str(workspace), "rev-parse", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    assert statement["predicate"]["inputs"]["repository_commits"] == {"fixture": head}
+
+
+def test_log_only_invocation_still_chains(workspace: Path, tmp_path: Path) -> None:
+    import json
+
+    config_path = tmp_path / "protocol.json"
+    config_path.write_text(json.dumps(config_for(workspace)), encoding="utf-8")
+    out = tmp_path / "report.md"
+    log = tmp_path / "evidence-log.jsonl"
+
+    assert main(["--config", str(config_path), "--out", str(out), "--log", str(log)]) == 0
+    assert main(["--verify-log", str(log)]) == 0
+    assert len(log.read_text(encoding="utf-8").strip().splitlines()) == 1
+
+
+def test_verify_log_refuses_a_broken_chain(tmp_path: Path) -> None:
+    log = tmp_path / "evidence-log.jsonl"
+    log.write_text('{"prev_sha256": "ff", "statement": {}, "entry_sha256": "zz"}\n', encoding="utf-8")
+    assert main(["--verify-log", str(log)]) == 2
+
+
+def test_report_is_byte_identical_under_source_date_epoch(
+    workspace: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Reproducible Builds: the variable IS the clock, so two runs must agree."""
+    import json
+
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", "1700000000")
+    config_path = tmp_path / "protocol.json"
+    config_path.write_text(json.dumps(config_for(workspace)), encoding="utf-8")
+    first = tmp_path / "a.md"
+    second = tmp_path / "b.md"
+    assert main(["--config", str(config_path), "--out", str(first)]) == 0
+    assert main(["--config", str(config_path), "--out", str(second)]) == 0
+    assert first.read_bytes() == second.read_bytes()
+
+
+def test_report_answers_all_eight_decision_evidence_dimensions(workspace: Path) -> None:
+    """DEMM-Bench (arXiv 2606.20634) rubric, applied to our own artifact.
+
+    Sufficiency is someone else's word here on purpose: a self-written
+    checklist grades itself. Each assertion below points at the part of the
+    report that answers one of the eight dimensions, so deleting that part
+    turns this red.
+    """
+    config = build_config(config_for(workspace, with_reproduction=True))
+    report, _, _ = run_protocol(config, do_reproduce=True)
+
+    # actor + lifecycle context
+    assert "## GATE LEDGER" in report
+    assert "| role |" in report or "| G0 |" in report
+    # authority (what permitted the command to run at all)
+    assert "OPERATOR" in report
+    # action (what was executed, with its output digests)
+    assert "## REPRODUCTION" in report
+    assert "stdout_sha256" in report
+    # policy (the rules, digested rather than named)
+    assert "policy: status-algebra sha256:" in report
+    # decision basis
+    assert "## CLAIMS" in report
+    assert "reasons" in report
+    # resource touch
+    assert "## CANDIDATES" in report
+    assert "blob_local" in report
+    # verification strength
+    assert "independence" in report
+    assert "EXECUTION_ISOLATED_SAME_AUTHORITY" in report or "SELF_ATTESTED" in report
+
+
+def test_reproduction_section_states_the_isolation_it_verified(workspace: Path) -> None:
+    config = build_config(config_for(workspace, with_reproduction=True))
+    report, _, results = run_protocol(config, do_reproduce=True)
+    item = next(entry for entry in results if entry.local_run is not None)
+    expected = "unreachable(verified)" if item.local_run.network_isolated else "reachable-or-unverified"
+    assert expected in report
+
+
+def test_policy_digest_tracks_the_rules_file() -> None:
+    """The digest is of the module that decides, not of a version string."""
+    import hashlib
+    from pathlib import Path as _Path
+
+    from tools.evidence_protocol.run import policy_digest
+
+    rules = _Path("tools/evidence_protocol/status.py").read_bytes()
+    assert policy_digest() == hashlib.sha256(rules).hexdigest()

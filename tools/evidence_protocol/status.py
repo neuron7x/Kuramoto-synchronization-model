@@ -36,6 +36,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
 
+from tools.evidence_protocol.falsifier import FalsifierResolution, Resolution
+
 
 class EvidenceStatus(Enum):
     """How well the artifact's provenance is pinned. Nothing about content."""
@@ -166,6 +168,13 @@ class ProvenanceFacts:
     local_run: LocalRun | None = None
     path_escape: bool = False
     injection_suspected: bool = False
+    contradicted_metrics: tuple[str, ...] = ()
+    """Metrics whose value the artifact states DIFFERENTLY from the claim.
+
+    Absence is missing evidence; contradiction is counter-evidence. Collapsing
+    the two would let an artifact that refutes a claim read like one that is
+    merely silent about it.
+    """
     unlocated_metrics: tuple[str, ...] = ()
     """Metric names the claim asserts that the artifact's bytes do not contain.
 
@@ -199,6 +208,10 @@ class Claim:
     mechanism: str | None = None
     fail_mode: str | None = None
     metrics: tuple[Metric, ...] = ()
+    mechanism_ref: str | None = None
+    """Path or command the mechanism prose refers to — checked, not read."""
+    falsifier_id: str | None = None
+    """pytest node id that must be collectible for the claim to be COMPLETE."""
 
 
 @dataclass(frozen=True)
@@ -228,6 +241,10 @@ def assign_evidence_status(facts: ProvenanceFacts) -> tuple[EvidenceStatus, tupl
         return EvidenceStatus.SPECULATIVE, ("INJECTION_SUSPECTED",)
     if not facts.commit_sha:
         return EvidenceStatus.UNKNOWN, ("NO_COMMIT_BINDING",)
+    if facts.contradicted_metrics:
+        return EvidenceStatus.SPECULATIVE, (
+            "METRIC_CONTRADICTED:" + ",".join(sorted(facts.contradicted_metrics)),
+        )
     if facts.unlocated_metrics:
         return EvidenceStatus.SPECULATIVE, (
             "METRIC_NOT_IN_ARTIFACT:" + ",".join(sorted(facts.unlocated_metrics)),
@@ -264,8 +281,16 @@ def assign_evidence_status(facts: ProvenanceFacts) -> tuple[EvidenceStatus, tupl
     return EvidenceStatus.SPECULATIVE, tuple(reasons)
 
 
-def assign_claim_boundary(claim: Claim) -> tuple[ClaimBoundary, tuple[str, ...]]:
-    """Grade content only. A commit SHA is not an input and cannot be one."""
+def assign_claim_boundary(
+    claim: Claim, resolution: FalsifierResolution | None = None
+) -> tuple[ClaimBoundary, tuple[str, ...]]:
+    """Grade content only. A commit SHA is not an input and cannot be one.
+
+    ``resolution`` carries the outcome of resolving the claim's mechanism
+    reference and falsifier node (see :mod:`falsifier`). It is content-side
+    evidence — whether the claim is *decomposed into something runnable* — and
+    never says whether that runnable thing passed.
+    """
     missing: list[str] = []
     if not (claim.mechanism or "").strip():
         missing.append("NO_MECHANISM")
@@ -277,6 +302,13 @@ def assign_claim_boundary(claim: Claim) -> tuple[ClaimBoundary, tuple[str, ...]]
             missing.append("UNTYPED_METRIC:" + ",".join(sorted(untyped)))
     if not (claim.fail_mode or "").strip():
         missing.append("NO_FAIL_MODE")
+    if resolution is None:
+        missing.append("FALSIFIER_UNRESOLVED")
+    else:
+        if resolution.falsifier is not Resolution.RESOLVED:
+            missing.append(f"FALSIFIER_{resolution.falsifier.value}")
+        if resolution.mechanism is not Resolution.RESOLVED:
+            missing.append(f"MECHANISM_REF_{resolution.mechanism.value}")
     if missing:
         return ClaimBoundary.INCOMPLETE, tuple(missing)
     return ClaimBoundary.COMPLETE, ()
@@ -305,10 +337,12 @@ def assign_independence(facts: ProvenanceFacts) -> Independence:
     return Independence.SELF_ATTESTED
 
 
-def assess(claim: Claim, facts: ProvenanceFacts) -> ClaimAssessment:
+def assess(
+    claim: Claim, facts: ProvenanceFacts, resolution: FalsifierResolution | None = None
+) -> ClaimAssessment:
     """Compose the axes without letting either overwrite the other."""
     evidence_status, evidence_reasons = assign_evidence_status(facts)
-    boundary, boundary_reasons = assign_claim_boundary(claim)
+    boundary, boundary_reasons = assign_claim_boundary(claim, resolution)
     return ClaimAssessment(
         claim_id=claim.id,
         evidence_status=evidence_status,

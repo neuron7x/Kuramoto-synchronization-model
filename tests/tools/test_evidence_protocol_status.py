@@ -14,6 +14,7 @@ import itertools
 
 import pytest
 
+from tools.evidence_protocol.falsifier import FalsifierResolution, Resolution
 from tools.evidence_protocol.status import (
     CIRecord,
     Claim,
@@ -34,6 +35,19 @@ from tools.evidence_protocol.status import (
 )
 
 COMMIT = "a" * 40
+
+RESOLVED = FalsifierResolution(
+    falsifier_id="tests/x.py::test_y",
+    falsifier=Resolution.RESOLVED,
+    mechanism_ref="tools/x.py",
+    mechanism=Resolution.RESOLVED,
+)
+DANGLING = FalsifierResolution(
+    falsifier_id="tests/gone.py::test_y",
+    falsifier=Resolution.DANGLING,
+    mechanism_ref="tools/x.py",
+    mechanism=Resolution.RESOLVED,
+)
 
 
 def usable_local_run(**overrides: object) -> LocalRun:
@@ -120,7 +134,7 @@ def test_boundary_ignores_provenance_inputs() -> None:
         fail_mode="coverage below the ratchet fails CI",
         metrics=(Metric("branch_coverage_percent", 99.0, metric_type="branch"),),
     )
-    boundary, reasons = assign_claim_boundary(complete)
+    boundary, reasons = assign_claim_boundary(complete, RESOLVED)
     assert boundary is ClaimBoundary.COMPLETE
     assert reasons == ()
 
@@ -229,7 +243,7 @@ def test_untyped_coverage_number_is_incomplete() -> None:
         fail_mode="below ratchet fails",
         metrics=(Metric("coverage_percent", 99.0),),
     )
-    boundary, reasons = assign_claim_boundary(claim)
+    boundary, reasons = assign_claim_boundary(claim, RESOLVED)
     assert boundary is ClaimBoundary.INCOMPLETE
     assert any(reason.startswith("UNTYPED_METRIC:") for reason in reasons)
 
@@ -242,7 +256,7 @@ def test_typed_coverage_number_is_complete() -> None:
         fail_mode="below ratchet fails",
         metrics=(Metric("coverage_percent", 99.0, metric_type="branch"),),
     )
-    assert assign_claim_boundary(claim)[0] is ClaimBoundary.COMPLETE
+    assert assign_claim_boundary(claim, RESOLVED)[0] is ClaimBoundary.COMPLETE
 
 
 # --- D11 + aggregation ----------------------------------------------------
@@ -289,3 +303,63 @@ def test_reproduction_axis_reports_blocked_separately() -> None:
     )
     assert assessment.reproduction_status is ReproductionStatus.BLOCKED
     assert assessment.evidence_status is EvidenceStatus.EXTRAPOLATED
+
+
+# --- substance of the completeness axis (A6, measured 2026-07-29) ---------
+
+
+def test_placeholder_prose_no_longer_reads_as_complete() -> None:
+    """v2.0 called mechanism='x', fail_mode='y' COMPLETE. That was shape, not substance."""
+    claim = Claim(
+        id="C",
+        text="t",
+        mechanism="x",
+        fail_mode="y",
+        metrics=(Metric("n", 1.0),),
+    )
+    boundary, reasons = assign_claim_boundary(claim, None)
+    assert boundary is ClaimBoundary.INCOMPLETE
+    assert "FALSIFIER_UNRESOLVED" in reasons
+
+
+def test_dangling_falsifier_blocks_completeness() -> None:
+    claim = Claim(
+        id="C",
+        text="t",
+        mechanism="pytest run",
+        fail_mode="a failing test fails the gate",
+        metrics=(Metric("n", 1.0),),
+        falsifier_id="tests/gone.py::test_y",
+        mechanism_ref="tools/x.py",
+    )
+    boundary, reasons = assign_claim_boundary(claim, DANGLING)
+    assert boundary is ClaimBoundary.INCOMPLETE
+    assert "FALSIFIER_DANGLING" in reasons
+
+
+def test_unresolved_mechanism_reference_blocks_completeness() -> None:
+    claim = Claim(
+        id="C",
+        text="t",
+        mechanism="pytest run",
+        fail_mode="a failing test fails the gate",
+        metrics=(Metric("n", 1.0),),
+        falsifier_id="tests/x.py::test_y",
+    )
+    resolution = FalsifierResolution(
+        falsifier_id="tests/x.py::test_y",
+        falsifier=Resolution.RESOLVED,
+        mechanism_ref=None,
+        mechanism=Resolution.NOT_DECLARED,
+    )
+    boundary, reasons = assign_claim_boundary(claim, resolution)
+    assert boundary is ClaimBoundary.INCOMPLETE
+    assert "MECHANISM_REF_NOT_DECLARED" in reasons
+
+
+def test_contradicted_metric_is_counter_evidence_not_silence() -> None:
+    status, reasons = assign_evidence_status(
+        facts(ci_record=usable_ci_record(), contradicted_metrics=("tests_run(3.0!=257.0)",))
+    )
+    assert status is EvidenceStatus.SPECULATIVE
+    assert reasons[0].startswith("METRIC_CONTRADICTED")
