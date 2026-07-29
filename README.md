@@ -14,7 +14,7 @@
 
 <br/>
 
-[<img src="https://gitlab.com/neuron7x/GeoSync/badges/main/pipeline.svg" />](https://gitlab.com/neuron7x/GeoSync/-/pipelines)
+[<img src="https://gitlab.com/neuron7x-group/GeoSync/badges/main/pipeline.svg" />](https://gitlab.com/neuron7x-group/GeoSync/-/pipelines)
 
 <br/><br/>
 
@@ -78,7 +78,7 @@ GeoSync treats research as engineered infrastructure, not as a decorative chart 
 Python 3.11–3.12. All dependencies are installed from pinned locks — the same way CI does it.
 
 ```bash
-git clone https://gitlab.com/neuron7x/GeoSync.git
+git clone https://gitlab.com/neuron7x-group/GeoSync.git
 cd GeoSync
 make dev-install        # dev + runtime deps, from the lock files
 make golden-path        # demo workflow: data → analysis → backtest
