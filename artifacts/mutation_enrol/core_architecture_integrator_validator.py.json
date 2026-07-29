@@ -1,0 +1,24 @@
+{
+  "module": "core/architecture_integrator/validator.py",
+  "tests": "tests/unit/architecture_integrator/test_validator.py",
+  "total": 6,
+  "killed": 3,
+  "kill_rate": 0.5,
+  "survivors": [
+    {
+      "lineno": 172,
+      "kind": "compare",
+      "detail": "Eq->NotEq"
+    },
+    {
+      "lineno": 204,
+      "kind": "boolop",
+      "detail": "And->Or"
+    },
+    {
+      "lineno": 233,
+      "kind": "boolop",
+      "detail": "And->Or"
+    }
+  ]
+}

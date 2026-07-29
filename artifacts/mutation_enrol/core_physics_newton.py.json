@@ -1,0 +1,19 @@
+{
+  "module": "core/physics/newton.py",
+  "tests": "tests/unit/physics/test_newton.py",
+  "total": 4,
+  "killed": 2,
+  "kill_rate": 0.5,
+  "survivors": [
+    {
+      "lineno": 99,
+      "kind": "compare",
+      "detail": "Lt->GtE"
+    },
+    {
+      "lineno": 163,
+      "kind": "compare",
+      "detail": "Lt->GtE"
+    }
+  ]
+}

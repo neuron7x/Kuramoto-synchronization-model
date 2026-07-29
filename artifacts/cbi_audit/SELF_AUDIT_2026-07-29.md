@@ -60,7 +60,7 @@ Decide whether the NEURON7X Cognitive Decision Intelligence offer, as published 
 | G2 | P_BUSINESS_TRANSLATION | **HIGH** | a written statement of work behind the rewritten offer | the copy now describes the facilitated pilot and says the platform does not exist, so the expectation gap is closed at the point of sale; what remains is that no signed scope document exists to hold either side to it | write the two-page T1 statement of work |
 | G3 | H_CALIBRATION | **HIGH** | any prospective accuracy measurement | 'accuracy is measured, not asserted' is itself asserted; zero predictions have been registered outside the test suite | run the first pilot on our own sales pipeline and publish the ledger |
 | G4 | L_RESOURCE_RATIONALITY | **HIGH** | a baseline comparison | if one written sentence of expectation captures most of the gain, the hypothesis board is unjustified cost | run Arm B first — it is cheaper than the product it might refute |
-| G5 | N_GOVERNANCE | **HIGH** | a technical control against out-of-scope use | nothing prevents a customer pointing CDI at candidates or borrowers, where the protected-attribute refusal is necessary but not sufficient | an explicit prohibited-use clause plus a named decision-domain field |
+| G5 | N_GOVERNANCE | **MEDIUM** | contract language behind the now-enforced domain scope | build_packet now demands a named decision domain and refuses a BLOCKED one, so a hiring-shaped case cannot be produced by accident — the residual risk is a customer who names a permitted domain and applies the output elsewhere, which code cannot see | write the prohibited-use clause into the T1 statement of work |
 | G6 | D_IDENTIFIABILITY | **MEDIUM** | a link from benchmark score to decision outcome | a strong benchmark result is being used as evidence for a different claim | label the finding as an engineering result, not product evidence |
 
 ## 7. COMPETING EXPLANATIONS
@@ -153,7 +153,7 @@ Decide whether the NEURON7X Cognitive Decision Intelligence offer, as published 
 - G2 (HIGH): write the two-page T1 statement of work
 - G3 (HIGH): run the first pilot on our own sales pipeline and publish the ledger
 - G4 (HIGH): run Arm B first — it is cheaper than the product it might refute
-- G5 (HIGH): an explicit prohibited-use clause plus a named decision-domain field
+- G5 (MEDIUM): write the prohibited-use clause into the T1 statement of work
 - G6 (MEDIUM): label the finding as an engineering result, not product evidence
 
 ## 14. EVIDENCE REQUIRED
@@ -197,7 +197,7 @@ Decide whether the NEURON7X Cognitive Decision Intelligence offer, as published 
 - G2: a written statement of work for T1
 - G3: registered predictions from a real engagement
 - G4: Arm B results
-- G5: contract language
+- G5: prohibited-use clause
 - G6: paired decision-quality measurements
 - PricingInvariant: delivery_hours_cost
 - PricingInvariant: sales_cost_per_won_deal
@@ -246,7 +246,6 @@ Decide whether the NEURON7X Cognitive Decision Intelligence offer, as published 
 - G2: HIGH — the copy now describes the facilitated pilot and says the platform does not exist, so the expectation gap is closed at the point of sale; what remains is that no signed scope document exists to hold either side to it
 - G3: HIGH — 'accuracy is measured, not asserted' is itself asserted; zero predictions have been registered outside the test suite
 - G4: HIGH — if one written sentence of expectation captures most of the gain, the hypothesis board is unjustified cost
-- G5: HIGH — nothing prevents a customer pointing CDI at candidates or borrowers, where the protected-attribute refusal is necessary but not sufficient
 
 **Verdict census:** PARTIALLY_SUPPORTED=1, SUPPORTED=1, UNKNOWN=3, UNTESTED=1
 

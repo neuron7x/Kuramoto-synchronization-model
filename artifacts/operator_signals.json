@@ -1,0 +1,262 @@
+{
+  "schema_version": "1.0",
+  "overall": "WARN",
+  "counts": {
+    "RED": 0,
+    "WARN": 11,
+    "OK": 14
+  },
+  "attention_floor": 0.5,
+  "signals": [
+    {
+      "level": "OK",
+      "source": "ten_axes",
+      "metric": "symbol_complexity_budget",
+      "observed": 0.971141,
+      "floor": 0.971141,
+      "headroom": 0.0,
+      "direction": "OK",
+      "detail": "axis=elegance"
+    },
+    {
+      "level": "OK",
+      "source": "ten_axes",
+      "metric": "public_docstrings",
+      "observed": 0.730323,
+      "floor": 0.730323,
+      "headroom": 0.0,
+      "direction": "OK",
+      "detail": "axis=aesthetics"
+    },
+    {
+      "level": "WARN",
+      "source": "ten_axes",
+      "metric": "waiver_free_gates",
+      "observed": 0.25,
+      "floor": 0.25,
+      "headroom": 0.0,
+      "direction": "WEAK_ABSOLUTE",
+      "detail": "axis=beauty"
+    },
+    {
+      "level": "OK",
+      "source": "ten_axes",
+      "metric": "file_size_budget",
+      "observed": 0.959311,
+      "floor": 0.959311,
+      "headroom": 0.0,
+      "direction": "OK",
+      "detail": "axis=simplicity"
+    },
+    {
+      "level": "WARN",
+      "source": "ten_axes",
+      "metric": "namespace_singularity",
+      "observed": 0.235294,
+      "floor": 0.235294,
+      "headroom": 0.0,
+      "direction": "WEAK_ABSOLUTE",
+      "detail": "axis=simplicity"
+    },
+    {
+      "level": "OK",
+      "source": "ten_axes",
+      "metric": "type_escape_density",
+      "observed": 0.932048,
+      "floor": 0.932048,
+      "headroom": 0.0,
+      "direction": "OK",
+      "detail": "axis=precision"
+    },
+    {
+      "level": "OK",
+      "source": "ten_axes",
+      "metric": "import_architecture",
+      "observed": 0.888889,
+      "floor": 0.888889,
+      "headroom": 0.0,
+      "direction": "OK",
+      "detail": "axis=adaptability"
+    },
+    {
+      "level": "OK",
+      "source": "ten_axes",
+      "metric": "broad_except_density",
+      "observed": 0.798122,
+      "floor": 0.798122,
+      "headroom": 0.0,
+      "direction": "OK",
+      "detail": "axis=resistance"
+    },
+    {
+      "level": "OK",
+      "source": "ten_axes",
+      "metric": "silent_procedure_density",
+      "observed": 0.997473,
+      "floor": 0.997473,
+      "headroom": 0.0,
+      "direction": "OK",
+      "detail": "axis=resistance"
+    },
+    {
+      "level": "OK",
+      "source": "ten_axes",
+      "metric": "rtm_direct_traceability",
+      "observed": 1.0,
+      "floor": 1.0,
+      "headroom": 0.0,
+      "direction": "OK",
+      "detail": "axis=coherence"
+    },
+    {
+      "level": "OK",
+      "source": "ten_axes",
+      "metric": "golden_path_integrity",
+      "observed": 0.715385,
+      "floor": 0.715385,
+      "headroom": 0.0,
+      "direction": "OK",
+      "detail": "axis=coherence"
+    },
+    {
+      "level": "OK",
+      "source": "ten_axes",
+      "metric": "gate_health",
+      "observed": 0.954023,
+      "floor": 0.954023,
+      "headroom": 0.0,
+      "direction": "OK",
+      "detail": "axis=coherence"
+    },
+    {
+      "level": "WARN",
+      "source": "ten_axes",
+      "metric": "invariant_witness_binding",
+      "observed": 0.401515,
+      "floor": 0.401515,
+      "headroom": 0.0,
+      "direction": "WEAK_ABSOLUTE",
+      "detail": "axis=completeness [VERDICT AXIS]"
+    },
+    {
+      "level": "WARN",
+      "source": "ten_axes",
+      "metric": "mutation_calibration",
+      "observed": 0.176839,
+      "floor": 0.176839,
+      "headroom": 0.0,
+      "direction": "WEAK_ABSOLUTE",
+      "detail": "axis=completeness [VERDICT AXIS]"
+    },
+    {
+      "level": "OK",
+      "source": "ten_axes",
+      "metric": "assertion_bearing_tests",
+      "observed": 0.99337,
+      "floor": 0.99337,
+      "headroom": 0.0,
+      "direction": "OK",
+      "detail": "axis=completeness [VERDICT AXIS]"
+    },
+    {
+      "level": "OK",
+      "source": "ten_axes",
+      "metric": "skip_free_tests",
+      "observed": 0.994006,
+      "floor": 0.994006,
+      "headroom": 0.0,
+      "direction": "OK",
+      "detail": "axis=completeness [VERDICT AXIS]"
+    },
+    {
+      "level": "OK",
+      "source": "ten_axes",
+      "metric": "ambient_determinism",
+      "observed": 0.7277,
+      "floor": 0.7277,
+      "headroom": 0.0,
+      "direction": "OK",
+      "detail": "axis=reproducibility"
+    },
+    {
+      "level": "OK",
+      "source": "ten_axes",
+      "metric": "runtime_print_free",
+      "observed": 0.982786,
+      "floor": 0.982786,
+      "headroom": 0.0,
+      "direction": "OK",
+      "detail": "axis=reproducibility"
+    },
+    {
+      "level": "WARN",
+      "source": "mutation_kill",
+      "metric": "core/data/asset_catalog.py",
+      "observed": 0.92,
+      "floor": 1.0,
+      "headroom": -0.08,
+      "direction": "THIN_HEADROOM",
+      "detail": "claim rides reduced floor (12/13 logic sites killed)"
+    },
+    {
+      "level": "WARN",
+      "source": "mutation_kill",
+      "metric": "core/data/leakage.py",
+      "observed": 0.85,
+      "floor": 1.0,
+      "headroom": -0.15,
+      "direction": "THIN_HEADROOM",
+      "detail": "claim rides reduced floor (6/7 logic sites killed)"
+    },
+    {
+      "level": "WARN",
+      "source": "mutation_kill",
+      "metric": "core/data/normalization_pipeline.py",
+      "observed": 0.77,
+      "floor": 1.0,
+      "headroom": -0.23,
+      "direction": "THIN_HEADROOM",
+      "detail": "claim rides reduced floor (7/9 logic sites killed)"
+    },
+    {
+      "level": "WARN",
+      "source": "mutation_kill",
+      "metric": "core/kuramoto/second_order.py",
+      "observed": 0.76,
+      "floor": 1.0,
+      "headroom": -0.24,
+      "direction": "THIN_HEADROOM",
+      "detail": "claim rides reduced floor (16/21 logic sites killed)"
+    },
+    {
+      "level": "WARN",
+      "source": "mutation_kill",
+      "metric": "core/physics/gravitational_coupling.py",
+      "observed": 0.75,
+      "floor": 1.0,
+      "headroom": -0.25,
+      "direction": "THIN_HEADROOM",
+      "detail": "claim rides reduced floor (6/8 logic sites killed)"
+    },
+    {
+      "level": "WARN",
+      "source": "mutation_kill",
+      "metric": "geosync/dp3_test.py",
+      "observed": 0.9,
+      "floor": 1.0,
+      "headroom": -0.1,
+      "direction": "THIN_HEADROOM",
+      "detail": "claim rides reduced floor (10/11 logic sites killed)"
+    },
+    {
+      "level": "WARN",
+      "source": "mutation_kill",
+      "metric": "geosync/estimators/gamma_estimator.py",
+      "observed": 0.85,
+      "floor": 1.0,
+      "headroom": -0.15,
+      "direction": "THIN_HEADROOM",
+      "detail": "claim rides reduced floor (13/15 logic sites killed)"
+    }
+  ]
+}

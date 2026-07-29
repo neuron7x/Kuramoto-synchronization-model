@@ -1,0 +1,34 @@
+{
+  "module": "core/physics/maxwell.py",
+  "tests": "tests/unit/physics/test_maxwell.py",
+  "total": 6,
+  "killed": 1,
+  "kill_rate": 0.16666666666666666,
+  "survivors": [
+    {
+      "lineno": 46,
+      "kind": "compare",
+      "detail": "Lt->GtE"
+    },
+    {
+      "lineno": 56,
+      "kind": "compare",
+      "detail": "Gt->LtE"
+    },
+    {
+      "lineno": 100,
+      "kind": "compare",
+      "detail": "Lt->GtE"
+    },
+    {
+      "lineno": 109,
+      "kind": "compare",
+      "detail": "Gt->LtE"
+    },
+    {
+      "lineno": 115,
+      "kind": "compare",
+      "detail": "Gt->LtE"
+    }
+  ]
+}

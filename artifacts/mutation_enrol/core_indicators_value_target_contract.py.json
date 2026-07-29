@@ -1,0 +1,14 @@
+{
+  "module": "core/indicators/value_target_contract.py",
+  "tests": "tests/unit/indicators/test_value_target_contract.py",
+  "total": 5,
+  "killed": 4,
+  "kill_rate": 0.8,
+  "survivors": [
+    {
+      "lineno": 329,
+      "kind": "compare",
+      "detail": "NotEq->Eq"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "module": "core/physics/gravitational_coupling.py",
+  "tests": "tests/unit/physics/test_T1_gravitational_coupling.py",
+  "total": 8,
+  "killed": 5,
+  "kill_rate": 0.625,
+  "survivors": [
+    {
+      "lineno": 59,
+      "kind": "compare",
+      "detail": "Lt->GtE"
+    },
+    {
+      "lineno": 132,
+      "kind": "compare",
+      "detail": "Gt->LtE"
+    },
+    {
+      "lineno": 134,
+      "kind": "compare",
+      "detail": "Gt->LtE"
+    }
+  ]
+}

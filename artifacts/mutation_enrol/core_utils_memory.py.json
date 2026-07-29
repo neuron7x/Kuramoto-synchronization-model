@@ -1,0 +1,8 @@
+{
+  "module": "core/utils/memory.py",
+  "tests": "tests/unit/test_utils_memory.py",
+  "total": 0,
+  "killed": 0,
+  "kill_rate": 1.0,
+  "survivors": []
+}

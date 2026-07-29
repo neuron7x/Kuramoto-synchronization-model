@@ -212,6 +212,7 @@ class TestPacket:
             hypotheses=[a, b],
             predictions=[],
             questions=[],
+            vertical="negotiation",
         )
         body = packet.to_dict()
         assert decision.mode is Mode.ABSTAIN
@@ -229,6 +230,7 @@ class TestPacket:
             hypotheses=[a],
             predictions=[_prediction("P1", "H1", "procurement joins")],
             questions=[],
+            vertical="negotiation",
             candidate=_recommendation(),
         )
         body = json.loads(packet.to_json())
@@ -260,6 +262,7 @@ class TestPacket:
             hypotheses=[_hypothesis("H1")],
             predictions=[_prediction("P1", "H1", "procurement joins")],
             questions=[],
+            vertical="negotiation",
         )
         assert decision.mode is Mode.ABSTAIN
         assert packet.to_dict()["unknowns"] == []
@@ -278,6 +281,7 @@ class TestPacket:
             hypotheses=[a, b],
             predictions=[],
             questions=[q],
+            vertical="negotiation",
         )
         assert decision.mode is Mode.ASK
         assert packet.to_dict()["unknowns"] == []
@@ -291,6 +295,7 @@ class TestPacket:
             hypotheses=[_hypothesis("H1")],
             predictions=[],
             questions=[],
+            vertical="negotiation",
         )
         assert packet.recommendation is None
         assert packet.blocked is False
@@ -305,6 +310,7 @@ class TestPacket:
             hypotheses=[a],
             predictions=[_prediction("P1", "H1", "procurement joins")],
             questions=[],
+            vertical="negotiation",
             candidate=_recommendation(Reversibility.COSTLY_TO_REVERSE),
         )
         assert decision.mode is Mode.RECOMMEND
@@ -320,10 +326,54 @@ class TestPacket:
             hypotheses=[_hypothesis("H1", confidence=Confidence.EXTRAPOLATED)],
             predictions=[_prediction("P1", "H1", "procurement joins")],
             questions=[],
+            vertical="negotiation",
             candidate=_recommendation(),
         )
         assert packet.blocked is False
 
+class TestDomainScope:
+    """The HIGH gap the self-audit named: nothing stopped this being pointed at a
+    hiring or lending decision, where a refusal that matches variable NAMES is
+    necessary and not sufficient. These tests are the control, not the policy."""
+
+    def _packet(self, vertical: str) -> None:
+        build_packet(
+            decision_id="D1",
+            account_id="ACC1",
+            generated_at=T0,
+            observation_ids=("O1",),
+            hypotheses=[_hypothesis("H1")],
+            predictions=[],
+            questions=[],
+            vertical=vertical,
+        )
+
+    def test_a_packet_with_no_named_domain_is_refused(self) -> None:
+        with pytest.raises(CDIError, match="UNSCOPED_DECISION"):
+            self._packet("")
+
+    def test_an_unknown_domain_is_refused_rather_than_accepted_as_generic(self) -> None:
+        with pytest.raises(CDIError, match="NO_SUCH_VERTICAL"):
+            self._packet("lending")
+
+    def test_the_blocked_hiring_domain_cannot_produce_a_packet_at_all(self) -> None:
+        """Not 'discouraged'. Unreachable."""
+        with pytest.raises(CDIError, match="BLOCKED_DOMAIN"):
+            self._packet("hiring")
+
+    def test_the_refusal_names_what_would_have_to_close_first(self) -> None:
+        with pytest.raises(CDIError) as excinfo:
+            self._packet("hiring")
+        assert "legal review" in str(excinfo.value)
+
+    def test_every_sellable_domain_can_still_produce_a_packet(self) -> None:
+        from services.cdi.verticals import sellable
+
+        for pack in sellable():
+            self._packet(pack.key)
+
+
+class TestPacketTail:
     def test_surviving_excludes_the_dead_but_the_packet_still_carries_them(self) -> None:
         a, b = _hypothesis("H1"), _hypothesis("H2", "blocked on budget")
         b.tombstone("refuted by the signed order")
@@ -335,6 +385,7 @@ class TestPacket:
             hypotheses=[a, b],
             predictions=[],
             questions=[],
+            vertical="negotiation",
         )
         assert len(packet.surviving()) == 1
         assert len(packet.to_dict()["hypotheses"]) == 2

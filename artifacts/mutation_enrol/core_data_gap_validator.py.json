@@ -1,0 +1,24 @@
+{
+  "module": "core/data/gap_validator.py",
+  "tests": "tests/unit/data/test_gap_validator.py",
+  "total": 7,
+  "killed": 4,
+  "kill_rate": 0.5714285714285714,
+  "survivors": [
+    {
+      "lineno": 199,
+      "kind": "compare",
+      "detail": "GtE->Lt"
+    },
+    {
+      "lineno": 199,
+      "kind": "compare",
+      "detail": "GtE->Lt"
+    },
+    {
+      "lineno": 199,
+      "kind": "boolop",
+      "detail": "And->Or"
+    }
+  ]
+}

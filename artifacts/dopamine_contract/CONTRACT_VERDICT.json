@@ -1,0 +1,18 @@
+{
+  "artifact_complete": false,
+  "blocking_reasons": [
+    "missing artifact: artifacts/dopamine_config/CONFIG_VALIDATION_REPORT.json",
+    "missing artifact: artifacts/dopamine_schema/SCHEMA_RUNTIME_PARITY.json",
+    "missing artifact: artifacts/dopamine_properties/PROPERTY_FALSIFICATION_REPORT.json",
+    "missing artifact: artifacts/dopamine_backtest/BACKTEST_PARITY_REPORT.json",
+    "missing artifact: artifacts/dopamine_slo/SLO_VERDICT.json",
+    "missing artifact: artifacts/dopamine_security/SECURITY_VERDICT.json",
+    "missing artifact: artifacts/dopamine_performance/PERFORMANCE_REPORT.json",
+    "missing artifact: artifacts/dopamine_release/DOPAMINE_COMPONENT_VERDICT.json"
+  ],
+  "component": "geosync.dopamine",
+  "gate": "dopamine_contract",
+  "generated_at_utc": "1970-01-01T00:00:00Z",
+  "semantic_count": 5,
+  "status": "BLOCKED"
+}

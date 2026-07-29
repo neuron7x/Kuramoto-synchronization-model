@@ -74,7 +74,14 @@ Blocking conditions, all four of which must close before it is offered:
 3. no retention or deletion policy for candidate inferences;
 4. no technical control stops the packet being read as a ranking.
 
-`sellable()` excludes it. This is enforced by a test, not by a note.
+`sellable()` excludes it, and `build_packet()` refuses it: every packet must name
+its decision domain, an unknown domain raises `NO_SUCH_VERTICAL`, and a BLOCKED one
+raises `BLOCKED_DOMAIN` listing what would have to close first. Hiring is not
+discouraged — it is unreachable.
+
+The residual risk is named rather than claimed closed: a customer who names a
+permitted domain and applies the output to a hiring decision is invisible to code.
+That is a contract problem, and the prohibited-use clause is still unwritten.
 
 ## 4. Per-vertical falsifiers
 

@@ -305,16 +305,21 @@ def build() -> Audit:
             gap_id="G5",
             gap_class=GapClass.GOVERNANCE,
             affected_claim="C2",
-            missing_construct="a technical control against out-of-scope use",
-            missing_data=("contract language",),
+            missing_construct="contract language behind the now-enforced domain scope",
+            missing_data=("prohibited-use clause",),
             consequence=(
-                "nothing prevents a customer pointing CDI at candidates or borrowers, "
-                "where the protected-attribute refusal is necessary but not sufficient"
+                "build_packet now demands a named decision domain and refuses a BLOCKED "
+                "one, so a hiring-shaped case cannot be produced by accident — the "
+                "residual risk is a customer who names a permitted domain and applies "
+                "the output elsewhere, which code cannot see"
             ),
             business_impact="regulatory exposure the pricing does not carry",
-            falsification_test="attempt a hiring-shaped case; observe that nothing blocks it",
-            minimal_delta="an explicit prohibited-use clause plus a named decision-domain field",
-            severity=Severity.HIGH,
+            falsification_test=(
+                "attempt a hiring-shaped case: build_packet raises BLOCKED_DOMAIN "
+                "(tests/services/cdi/test_cdi_policy.py::TestDomainScope)"
+            ),
+            minimal_delta="write the prohibited-use clause into the T1 statement of work",
+            severity=Severity.MEDIUM,
         ),
         GapRecord(
             gap_id="G6",

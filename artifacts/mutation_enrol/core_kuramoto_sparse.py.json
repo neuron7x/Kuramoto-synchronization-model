@@ -1,0 +1,14 @@
+{
+  "module": "core/kuramoto/sparse.py",
+  "tests": "tests/unit/core/test_kuramoto_modules.py",
+  "total": 1,
+  "killed": 0,
+  "kill_rate": 0.0,
+  "survivors": [
+    {
+      "lineno": 89,
+      "kind": "compare",
+      "detail": "Gt->LtE"
+    }
+  ]
+}

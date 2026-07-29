@@ -36,6 +36,7 @@ from services.cdi.model import (
 )
 from services.cdi.packet import DecisionPacket, Recommendation
 from services.cdi.registry import Prediction, Question, classify, select_question
+from services.cdi.verticals import Readiness, by_key
 
 
 class Mode(Enum):
@@ -162,10 +163,33 @@ def build_packet(
     questions: Sequence[Question],
     candidate: Recommendation | None = None,
     unknowns: Sequence[str] = (),
+    vertical: str = "",
 ) -> tuple[DecisionPacket, Decision]:
-    """Assemble the deliverable. The decision drives the packet, not the reverse."""
+    """Assemble the deliverable. The decision drives the packet, not the reverse.
+
+    `vertical` names the decision domain and is mandatory. The self-audit recorded
+    it as a HIGH gap that nothing stopped a customer pointing this at candidates
+    or borrowers, where the protected-attribute refusal — which matches variable
+    NAMES, not meanings — is necessary and not sufficient. A domain field that a
+    caller may omit is a policy; one the constructor demands, and refuses when the
+    domain is BLOCKED, is a control.
+
+    It does not make the product safe for hiring. It makes hiring impossible to
+    reach by accident, which is the part that can be enforced here.
+    """
     if generated_at.tzinfo is None:
         raise CDIError("NAIVE_TIMESTAMP: a packet needs an explicit offset")
+
+    if not vertical.strip():
+        raise CDIError(
+            "UNSCOPED_DECISION: every packet must name its decision domain. An "
+            "unscoped packet is one nobody can refuse on domain grounds"
+        )
+    pack = by_key(vertical)  # raises NO_SUCH_VERTICAL on an unknown domain
+    if pack.readiness is Readiness.BLOCKED:
+        raise CDIError(
+            f"BLOCKED_DOMAIN: '{vertical}' is not deliverable — " + "; ".join(pack.unresolved)
+        )
 
     decision = decide(hypotheses, predictions, questions, candidate)
     alive = _alive(hypotheses)

@@ -1,0 +1,29 @@
+{
+  "module": "core/physics/gravity.py",
+  "tests": "tests/unit/physics/test_gravity.py",
+  "total": 5,
+  "killed": 1,
+  "kill_rate": 0.2,
+  "survivors": [
+    {
+      "lineno": 110,
+      "kind": "compare",
+      "detail": "Eq->NotEq"
+    },
+    {
+      "lineno": 118,
+      "kind": "compare",
+      "detail": "NotEq->Eq"
+    },
+    {
+      "lineno": 127,
+      "kind": "compare",
+      "detail": "NotEq->Eq"
+    },
+    {
+      "lineno": 174,
+      "kind": "compare",
+      "detail": "Eq->NotEq"
+    }
+  ]
+}

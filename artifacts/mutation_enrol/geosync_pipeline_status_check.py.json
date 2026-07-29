@@ -1,0 +1,24 @@
+{
+  "module": "geosync/pipeline_status_check.py",
+  "tests": "tests/scripts/test_pipeline_status_check.py",
+  "total": 8,
+  "killed": 5,
+  "kill_rate": 0.625,
+  "survivors": [
+    {
+      "lineno": 89,
+      "kind": "compare",
+      "detail": "Lt->GtE"
+    },
+    {
+      "lineno": 95,
+      "kind": "compare",
+      "detail": "Eq->NotEq"
+    },
+    {
+      "lineno": 138,
+      "kind": "compare",
+      "detail": "Gt->LtE"
+    }
+  ]
+}

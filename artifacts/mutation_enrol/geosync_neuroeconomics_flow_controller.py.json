@@ -1,0 +1,44 @@
+{
+  "module": "geosync/neuroeconomics/flow_controller.py",
+  "tests": "tests/test_flow_controller.py",
+  "total": 9,
+  "killed": 2,
+  "kill_rate": 0.2222222222222222,
+  "survivors": [
+    {
+      "lineno": 253,
+      "kind": "compare",
+      "detail": "Lt->GtE"
+    },
+    {
+      "lineno": 300,
+      "kind": "compare",
+      "detail": "Eq->NotEq"
+    },
+    {
+      "lineno": 301,
+      "kind": "compare",
+      "detail": "Eq->NotEq"
+    },
+    {
+      "lineno": 311,
+      "kind": "compare",
+      "detail": "Eq->NotEq"
+    },
+    {
+      "lineno": 311,
+      "kind": "compare",
+      "detail": "Gt->LtE"
+    },
+    {
+      "lineno": 311,
+      "kind": "boolop",
+      "detail": "And->Or"
+    },
+    {
+      "lineno": 315,
+      "kind": "compare",
+      "detail": "Gt->LtE"
+    }
+  ]
+}

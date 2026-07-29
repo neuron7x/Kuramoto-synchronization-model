@@ -1,0 +1,8 @@
+{
+  "module": "coherence_bridge/kafka_producer.py",
+  "tests": "tests/test_kafka_producer.py",
+  "total": 1,
+  "killed": 1,
+  "kill_rate": 1.0,
+  "survivors": []
+}

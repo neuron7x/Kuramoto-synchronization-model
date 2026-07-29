@@ -1,0 +1,8 @@
+{
+  "module": "physics_contracts/manifold/builders.py",
+  "tests": "tests/physics_contracts/test_market_causal_graph_builder.py",
+  "total": 4,
+  "killed": 4,
+  "kill_rate": 1.0,
+  "survivors": []
+}

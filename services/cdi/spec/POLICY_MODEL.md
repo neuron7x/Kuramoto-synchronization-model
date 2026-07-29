@@ -66,6 +66,19 @@ is emitted verbatim into `packet.contradictions`. It is **not** resolved, weight
 averaged away. Tombstoned and refuted hypotheses stop generating contradictions, because a
 dead model disagreeing with a live one is not a live disagreement.
 
+## 4.1 Domain scope
+
+`build_packet()` takes a mandatory `vertical`. Three refusals:
+
+| Refusal | When |
+|---|---|
+| `UNSCOPED_DECISION` | no domain named — an unscoped packet is one nobody can refuse on domain grounds |
+| `NO_SUCH_VERTICAL` | a domain outside the seven, e.g. `lending` |
+| `BLOCKED_DOMAIN` | a domain marked BLOCKED, listing its open dependencies |
+
+A domain field a caller may omit is a policy. One the constructor demands is a
+control. See [VERTICALS.md](VERTICALS.md) §3 for why hiring is the blocked case.
+
 ## 5. What the gate cannot do
 
 - It cannot rank two actionable hypotheses without a question — by construction (R3).
