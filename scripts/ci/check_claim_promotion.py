@@ -46,10 +46,50 @@ Exit codes:
 from __future__ import annotations
 
 import argparse
+
+# Run-as-a-file bootstrap. sys.path[0] is this script's directory, so a bare
+# `import geosync` only works when the package happens to be installed or
+# PYTHONPATH happens to be set. In CI it was neither: the gate died with
+# ModuleNotFoundError and run_all_gates counted it as red — a gate that
+# cannot import is a gate that measures nothing. This mirrors the file-location
+# bootstrap already used by check_physics_inference_readiness.py rather than
+# mutating sys.path, which check_import_architecture forbids.
+import importlib.util as _ilu
 import json
 import sys
+import sys as _sys
 from pathlib import Path
+from pathlib import Path as _Path
 from typing import Callable
+
+
+def _ensure_pkg(_name: str, _pkg_dir: "_Path") -> None:
+    _existing = _sys.modules.get(_name)
+    if _existing is None:
+        try:
+            _existing = __import__(_name)
+        except ModuleNotFoundError:
+            _existing = None
+    if _existing is not None:
+        _existing_path = next(iter(getattr(_existing, "__path__", [])), "")
+        if _Path(_existing_path).resolve() == _pkg_dir.resolve():
+            return
+        # An alien same-named package is importable (e.g. a stale editable
+        # install of another repo). Trusting it means running foreign code —
+        # shadow it with THIS repo's package for this process.
+        _sys.modules.pop(_name, None)
+    _spec = _ilu.spec_from_file_location(
+        _name, _pkg_dir / "__init__.py", submodule_search_locations=[str(_pkg_dir)]
+    )
+    assert _spec and _spec.loader
+    _mod = _ilu.module_from_spec(_spec)
+    _sys.modules[_name] = _mod
+    _spec.loader.exec_module(_mod)
+
+
+_GS_REPO_ROOT = _Path(__file__).resolve().parents[2]
+_GS_REPO_ROOT = _Path(__file__).resolve().parents[2]
+_ensure_pkg("geosync", _GS_REPO_ROOT / "geosync")
 
 from geosync.proof.audit import (
     _SEVERITY,
