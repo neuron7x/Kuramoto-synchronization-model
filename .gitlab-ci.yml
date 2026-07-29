@@ -53,7 +53,12 @@ cache:
 
 lint:
   stage: lint
-  timeout: 15m
+  # 30m, not 15m: the dependency install alone (torch + CUDA wheels) eats most of
+  # a 15-minute budget before mypy starts on 4178 files, so the job reported
+  # failure about the clock rather than about the code. Measured 2026-07-29:
+  # ruff finished, mypy was still running when the wall hit. The shared pip cache
+  # volume on the runners shortens the install; the budget covers the rest.
+  timeout: 30m
   before_script: *install_deps
   script:
     - python -m ruff check .
@@ -304,10 +309,14 @@ integrity-gates:
 # "Results Reproduced" bar rather than "Artifact Available".
 # Fail-closed by construction: no attestation, foreign commit, swapped JUnit, or
 # all-skipped file => zero coverage, and --require-accepted exits 2.
-# ADVISORY today (allow_failure: true) because P0 declaration coverage is
-# measured at ~0.40: 59 of 98 P0 invariants declare no test carrier at all.
-# Flip to allow_failure:false once p0_green_coverage clears the 0.90 threshold
-# already enforced as BLOCK-INV-EXEC-002 inside tools/physics_score.py.
+# BLOCKING since 2026-07-29. The advisory note it replaces read: "59 of 98 P0
+# invariants declare no test carrier at all; flip to allow_failure:false once
+# p0_green_coverage clears the 0.90 threshold". Measured now:
+# p0_declaration_coverage 1.0 (98/98), p0_green_coverage 1.0 (98 executed, 98
+# green). All 59 already HAD tests naming them in an assert message — the gap
+# was the registry, not the physics, and the carriers were verified substantive
+# before being declared. The digest binding is a live control: tampering with
+# one byte of the JUnit report drops p0_green_coverage from 1.0 to 0.0.
 invariant-execution-evidence:
   stage: test
   timeout: 30m
@@ -316,7 +325,7 @@ invariant-execution-evidence:
     - python tools/invariant_execution_evidence.py --run --write --require-accepted
     - python tools/physics_score.py --write
     - python -m pytest tests/tools/test_invariant_execution_evidence.py -q
-  allow_failure: true
+  allow_failure: false
   artifacts:
     when: always
     paths:

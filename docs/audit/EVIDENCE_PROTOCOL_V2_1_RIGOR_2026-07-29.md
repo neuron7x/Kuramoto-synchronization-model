@@ -238,9 +238,55 @@ other two are backed by resolutions instead of adjectives.
 
 ## 7 · Still open
 
-* No signature on the attestation (DSSE) and no external witness; both are
-  implementable, neither is implemented.
-* `ANCHORED_CI` still needs a job record supplied by the operator; fetching it
-  live from GitLab is not wired in.
+* ~~No signature on the attestation (DSSE)~~ — **closed 2026-07-29**:
+  `attest.sign_statement` / `verify_envelope` implement DSSE v1 with ed25519.
+  The signature covers the Pre-Authentication Encoding
+  (`DSSEv1 <len(type)> <type> <len(body)> <body>`, verified against the spec
+  example byte for byte), so a payload cannot be re-labelled with a different
+  `predicateType` and keep its signature — a passing test asserts exactly that.
+  The statement's own `limitations` field now switches with the fact: signed
+  runs say "establishes WHO ISSUED the statement, not who independently checked
+  it", unsigned runs keep saying they are unsigned.
+* **No external witness** — still open, and it is the one that matters. A
+  signature answers *who says*; independence answers *who checked*. Every report
+  and every attestation keeps stating `independent_validator: false`.
+* ~~`ANCHORED_CI` needs a job record supplied by the operator~~ — **closed
+  2026-07-29**: `tools/evidence_protocol/gitlab.py` fetches the job from GitLab
+  and emits the `ci_record` block (`--ci-record PROJECT JOB_ID COMMAND`). The
+  fetch and the grading stay separated: `record_from_job` is pure and offline,
+  so the rules that decide whether a record anchors remain in `status.py`. The
+  artifact digest is never invented — without `--ci-artifact` the record says
+  `artifact_inspected: false` and cannot anchor, and the CLI says so.
 * Independent replication remains the one axis this design cannot self-serve.
   Naming that in every report is the most honest thing the protocol does.
+
+## 8 · Using it on a repository that is not this one
+
+The protocol is registered as a console script, so it does not require a clone
+of GeoSync to run:
+
+```bash
+pip install -e .            # or install the built wheel
+geosync-evidence --config my-protocol.json --out evidence-report.md --reproduce
+geosync-evidence --verify evidence-report.md
+sed '/^## FREEZE$/,$d' evidence-report.md | sha256sum   # third-party check
+```
+
+A minimal config needs one repository (absolute `local_root`, its GitLab
+project, `remote_name`, `remote_ref`), one `target_needs` entry, a `budget` with
+an RFC 3339 deadline carrying an explicit offset, and one candidate with at
+least one claim. `tools/evidence_protocol/examples/geosync.json` is a working
+example; `${VAR}` in `local_root`, `gitlab_project`, `remote_name` and
+`remote_ref` is expanded from the environment and an unresolved variable is a
+parse error rather than a literal directory name.
+
+To reach `ANCHORED_CI`, produce the record from the job itself rather than
+typing it:
+
+```bash
+geosync-evidence --ci-record <namespace/project> <job-id> "<the command the job ran>" \
+                 --ci-artifact ./downloaded-artifact.json
+```
+
+Without `--ci-artifact` the record honestly reports `artifact_inspected: false`
+and cannot anchor.

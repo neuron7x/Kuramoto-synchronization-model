@@ -1,5 +1,5 @@
 {
-  "S_total": 75.11,
+  "S_total": 78.72,
   "blockers": [
     {
       "id": "BLOCK-CI-001",
@@ -14,12 +14,6 @@
       "severity": "HIGH"
     },
     {
-      "id": "BLOCK-INV-EXEC-002",
-      "reason": "P0 invariant green coverage 0.398 < 0.90 (59 P0 invariants declare no test, 0 have failing tests)",
-      "required_action": "declare a falsifying test for every P0 invariant and keep it green",
-      "severity": "HIGH"
-    },
-    {
       "id": "BLOCK-RICCI-001",
       "reason": "Ricci bridge has smoke tests but no full market graph provenance audit",
       "required_action": "validate graph construction, curvature estimator, and matched nulls",
@@ -30,16 +24,10 @@
       "reason": "BN-Syn and MFN+ source trees are not present in this GeoSync branch",
       "required_action": "attach immutable source refs before validating those subsystems",
       "severity": "HIGH"
-    },
-    {
-      "id": "BLOCK-WEAKEST-AXIS-001",
-      "reason": "weakest axis S_traceability scores 39.8 < floor 70.0; a weighted total cannot outrank its weakest supporting evidence axis",
-      "required_action": "raise S_traceability to at least 70.0",
-      "severity": "HIGH"
     }
   ],
-  "branch": "main",
-  "commit": "f6181768eec2e8830aec00aba382086698bbb96c",
+  "branch": "feat/converge-validator-blind-spot",
+  "commit": "c10fb5f7b914af105daff0e106ecb658617231d9",
   "metrics": [
     {
       "evidence": [
@@ -192,11 +180,11 @@
       "id": "S_traceability",
       "measurement_fn": "tools/invariant_execution_evidence.py --run --write (attested to HEAD)",
       "metric": "fraction of P0 invariants whose declared tests actually ran green",
-      "score": 39.8,
+      "score": 100.0,
       "status": "MEASURED_EXECUTION_EVIDENCE",
       "threshold": ">= 85 for final rank",
       "weight": 0.06,
-      "weighted_score": 2.388
+      "weighted_score": 6.0
     }
   ],
   "schema_version": "2026.06.18",
@@ -209,10 +197,10 @@
   "verdict": "FAIL_BELOW_TARGET_BLOCKED_FOR_VALIDATION",
   "weakest_axis": {
     "floor": 70.0,
-    "id": "S_traceability",
-    "meets_floor": false,
-    "score": 39.8,
-    "status": "MEASURED_EXECUTION_EVIDENCE"
+    "id": "S_dimensional_consistency",
+    "meets_floor": true,
+    "score": 70.0,
+    "status": "PARTIAL_PASS_NO_TYPED_UNITS"
   },
   "weights_sum": 1.0
 }

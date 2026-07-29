@@ -39,8 +39,14 @@ def build(payload: str = "# EVIDENCE REPORT\n\nbody with 257 and 99\n") -> str:
 
 def test_external_tools_reproduce_the_declared_digest(tmp_path: Path) -> None:
     """BLOCKER-1 is dead only if a third party can recompute the value."""
-    if shutil.which("sed") is None or shutil.which("sha256sum") is None:
-        pytest.skip("sed/sha256sum unavailable")
+    # A skip here would delete the only test that proves a THIRD PARTY can
+    # recompute the digest — the claim would silently become unverified while
+    # the suite stayed green. Missing tools are a broken environment, not a
+    # reason to stop checking (cf. project_geosync_unrunnable_tests).
+    assert shutil.which("sed") and shutil.which("sha256sum"), (
+        "sed and sha256sum are required: this test exists to prove the frozen "
+        "digest is reproducible with tools this repository did not write"
+    )
     report = tmp_path / "evidence-report.md"
     report.write_text(build(), encoding="utf-8")
 

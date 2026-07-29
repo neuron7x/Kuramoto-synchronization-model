@@ -605,12 +605,58 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--no-fetch", action="store_true", help="skip git fetch (offline)")
     parser.add_argument("--attest", type=Path, help="write an in-toto Statement v1 for the report")
+    parser.add_argument("--sign-key", type=Path, help="ed25519 private key (PEM) to DSSE-sign the attestation")
+    parser.add_argument("--key-id", default="operator", help="keyid recorded in the DSSE envelope")
+    parser.add_argument("--verify-attestation", nargs=2, metavar=("ENVELOPE", "PUBLIC_KEY_PEM"),
+                        help="verify a DSSE envelope and print the statement it carries")
     parser.add_argument("--log", type=Path, help="append that statement to a hash-chained log")
     parser.add_argument("--verify-log", type=Path, help="verify a chained attestation log")
+    parser.add_argument(
+        "--ci-record",
+        nargs=3,
+        metavar=("PROJECT", "JOB_ID", "COMMAND"),
+        help="fetch a GitLab job and print the ci_record block for a config",
+    )
+    parser.add_argument(
+        "--ci-artifact", type=Path, help="artifact downloaded from that job, digested for the record"
+    )
     parser.add_argument(
         "--reproduce", action="store_true", help="run declared reproduction commands"
     )
     args = parser.parse_args(argv)
+
+    if args.verify_attestation is not None:
+        envelope_path, key_path = (Path(p) for p in args.verify_attestation)
+        try:
+            statement = attest.verify_envelope(
+                json.loads(envelope_path.read_text(encoding="utf-8")),
+                key_path.read_bytes(),
+            )
+        except (attest.ChainError, OSError, json.JSONDecodeError) as exc:
+            _emit(f"ATTESTATION_INVALID: {exc}")
+            return EXIT_VERIFY_FAILED
+        _emit(json.dumps(statement, indent=2, sort_keys=True))
+        _emit("signature: VALID — this proves WHO SIGNED, not who independently checked.")
+        return EXIT_OK
+
+    if args.ci_record is not None:
+        from tools.evidence_protocol import gitlab
+
+        project, job_id, command = args.ci_record
+        try:
+            block = gitlab.record_for_candidate(
+                project, int(job_id), command=command, artifact_path=args.ci_artifact
+            )
+        except (gitlab.GitLabError, ValueError) as exc:
+            _emit(f"CI_RECORD_UNAVAILABLE: {exc}")
+            return EXIT_HALT
+        _emit(json.dumps({"ci_record": block}, indent=2, sort_keys=True))
+        if not block["artifact_inspected"]:
+            _emit(
+                "note: no --ci-artifact given, so artifact_inspected=false and this record "
+                "cannot reach ANCHORED_CI. Download the job artifact and pass it."
+            )
+        return EXIT_OK
 
     if args.verify_log is not None:
         try:
@@ -672,10 +718,16 @@ def main(argv: list[str] | None = None) -> int:
             ).hexdigest(),
             generated_at=_now_iso(),
             tool_version=SCHEMA_VERSION,
+            signed=args.sign_key is not None,
         )
         if args.attest is not None:
+            document: dict[str, Any] = entry_statement
+            if args.sign_key is not None:
+                document = attest.sign_statement(
+                    entry_statement, args.sign_key.read_bytes(), key_id=args.key_id
+                )
             args.attest.write_text(
-                json.dumps(entry_statement, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
+                json.dumps(document, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
                 encoding="utf-8",
             )
         if args.log is not None:

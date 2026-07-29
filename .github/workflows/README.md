@@ -71,7 +71,7 @@ for reproducible CI.
 Every third-party action reference **must** be pinned to a 40-character commit
 SHA (`uses: owner/repo@<sha> # vX.Y`). The `repo-policy` job in `pr-gate.yml`
 fails the build if any unpinned reference is introduced. Re-pinning happens
-via the vetted [Renovate rules](../dependabot.yml) or explicit maintainer commits.
+via explicit maintainer commits. (The Dependabot configuration was removed in f6181768 when the GitHub mirror was retired; this sentence pointed at it and was the repository's only broken internal link.)
 
 ## Adding a new workflow
 

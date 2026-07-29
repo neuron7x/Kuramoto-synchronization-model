@@ -289,3 +289,196 @@ def test_canonical_serialization_is_stable_across_key_order(tmp_path: Path) -> N
     left = attest.digest({"b": 1, "a": {"d": 2, "c": 3}})
     right = attest.digest({"a": {"c": 3, "d": 2}, "b": 1})
     assert left == right
+
+
+# --- ANCHORED_CI is now reachable in practice, not only in the type system ---
+
+
+def _job(**overrides: object) -> dict:
+    job = {
+        "id": 4242,
+        "status": "success",
+        "sha": COMMIT,
+        "pipeline": {"id": 99, "sha": COMMIT},
+        "commit": {"id": COMMIT},
+    }
+    job.update(overrides)
+    return job
+
+
+def test_job_payload_becomes_a_record_that_can_anchor() -> None:
+    from tools.evidence_protocol.gitlab import record_from_job
+
+    record = record_from_job(
+        _job(), command="pytest -q", artifact_sha256="a" * 64, artifact_inspected=True
+    )
+    assert record.is_usable() is True
+    status, reasons = assign_evidence_status(
+        ProvenanceFacts(
+            commit_sha=COMMIT, artifact_sha256="a" * 64,
+            reconcile_verdict=ReconcileVerdict.RESOLVED, ci_record=record,
+        )
+    )
+    assert status is EvidenceStatus.ANCHORED_CI
+    assert reasons == ("CI_JOB_BOUND_TO_COMMIT",)
+
+
+def test_an_uninspected_artifact_is_never_invented() -> None:
+    """No download, no digest — the record must not fill the field for us."""
+    from tools.evidence_protocol.gitlab import record_from_job
+
+    record = record_from_job(_job(), command="pytest -q")
+    assert record.artifact_sha256 is None
+    assert record.artifact_inspected is False
+    assert record.is_usable() is False
+
+
+def test_a_failed_job_cannot_pass_as_evidence() -> None:
+    from tools.evidence_protocol.gitlab import record_from_job
+
+    record = record_from_job(
+        _job(status="failed"), command="pytest -q", artifact_sha256="a" * 64, artifact_inspected=True
+    )
+    assert record.exit_code == 1
+    assert record.is_usable() is False
+
+
+def test_an_explicit_exit_code_beats_the_status_string() -> None:
+    """A retry policy can mark a job 'success'; the exit code is the fact."""
+    from tools.evidence_protocol.gitlab import record_from_job
+
+    record = record_from_job(
+        _job(exit_code=7), command="pytest -q", artifact_sha256="a" * 64, artifact_inspected=True
+    )
+    assert record.exit_code == 7
+    assert record.is_usable() is False
+
+
+def test_ci_records_stay_same_authority_unless_told_otherwise() -> None:
+    from tools.evidence_protocol.gitlab import record_from_job
+
+    default = record_from_job(_job(), command="x", artifact_sha256="a" * 64, artifact_inspected=True)
+    assert assign_independence(
+        ProvenanceFacts(commit_sha=COMMIT, artifact_sha256=None,
+                        reconcile_verdict=ReconcileVerdict.RESOLVED, ci_record=default)
+    ) is Independence.EXECUTION_ISOLATED_SAME_AUTHORITY
+
+    external = record_from_job(
+        _job(), command="x", artifact_sha256="a" * 64, artifact_inspected=True,
+        validator="external-lab",
+    )
+    assert assign_independence(
+        ProvenanceFacts(commit_sha=COMMIT, artifact_sha256=None,
+                        reconcile_verdict=ReconcileVerdict.RESOLVED, ci_record=external)
+    ) is Independence.INDEPENDENT_REPLICATION
+
+
+def test_missing_artifact_file_is_an_error_not_a_zero_digest(tmp_path: Path) -> None:
+    from tools.evidence_protocol.gitlab import GitLabError, digest_artifact
+
+    with pytest.raises(GitLabError, match="artifact not present"):
+        digest_artifact(tmp_path / "absent.json")
+
+
+def test_digest_matches_sha256sum(tmp_path: Path) -> None:
+    import hashlib
+
+    from tools.evidence_protocol.gitlab import digest_artifact
+
+    payload = tmp_path / "report.json"
+    payload.write_bytes(b'{"tests_run": 257}\n')
+    assert digest_artifact(payload) == hashlib.sha256(payload.read_bytes()).hexdigest()
+
+
+# --- DSSE: identity, and the exact thing it does not buy ------------------
+
+
+def test_signed_envelope_round_trips() -> None:
+    private, public = attest.generate_keypair()
+    envelope = attest.sign_statement(_statement(), private, key_id="operator-1")
+    assert envelope["payloadType"] == attest.PAYLOAD_TYPE
+    recovered = attest.verify_envelope(envelope, public)
+    assert recovered["subject"][0]["name"] == "evidence-report.md"
+
+
+def test_a_tampered_payload_fails_verification() -> None:
+    import base64
+    import json as _json
+
+    private, public = attest.generate_keypair()
+    envelope = attest.sign_statement(_statement(), private, key_id="operator-1")
+    body = _json.loads(base64.b64decode(envelope["payload"]))
+    body["subject"][0]["digest"]["sha256"] = "f" * 64
+    envelope["payload"] = base64.b64encode(attest.canonical(body)).decode("ascii")
+    with pytest.raises(attest.ChainError, match="SIGNATURE_INVALID"):
+        attest.verify_envelope(envelope, public)
+
+
+def test_relabelling_the_payload_type_breaks_the_signature() -> None:
+    """This is what PAE buys: the type is signed, not just the bytes."""
+    private, public = attest.generate_keypair()
+    envelope = attest.sign_statement(_statement(), private, key_id="operator-1")
+    envelope["payloadType"] = "application/vnd.something-else+json"
+    with pytest.raises(attest.ChainError, match="SIGNATURE_INVALID"):
+        attest.verify_envelope(envelope, public)
+
+
+def test_another_key_cannot_verify() -> None:
+    private, _ = attest.generate_keypair()
+    _, other_public = attest.generate_keypair()
+    envelope = attest.sign_statement(_statement(), private, key_id="operator-1")
+    with pytest.raises(attest.ChainError, match="SIGNATURE_INVALID"):
+        attest.verify_envelope(envelope, other_public)
+
+
+def test_an_unsigned_envelope_is_refused_not_accepted() -> None:
+    private, public = attest.generate_keypair()
+    envelope = attest.sign_statement(_statement(), private, key_id="operator-1")
+    envelope["signatures"] = []
+    with pytest.raises(attest.ChainError, match="ENVELOPE_UNSIGNED"):
+        attest.verify_envelope(envelope, public)
+
+
+def test_pae_matches_the_specification_example() -> None:
+    """DSSE spec example, byte for byte."""
+    assert attest.pae("http://example.com/HelloWorld", b"hello world") == (
+        b"DSSEv1 29 http://example.com/HelloWorld 11 hello world"
+    )
+
+
+def test_signing_does_not_make_the_attestation_independent() -> None:
+    """A signature answers WHO SAYS, never WHO CHECKED.
+
+    The statement keeps saying so in its own limitations, because a signed
+    self-attestation reads more authoritative than an unsigned one while
+    proving exactly as much about the claims.
+    """
+    private, public = attest.generate_keypair()
+    envelope = attest.sign_statement(_statement(), private, key_id="operator-1")
+    recovered = attest.verify_envelope(envelope, public)
+    assert recovered["predicate"]["builder"]["independent_validator"] is False
+    joined = " ".join(recovered["predicate"]["limitations"]).lower()
+    assert "no independent witness" in joined
+
+
+def test_limitations_do_not_claim_unsigned_when_signed() -> None:
+    """An attestation that misstates its own limits is the defect it exists to prevent."""
+    unsigned = attest.statement(
+        report_name="r.md", report_sha256="0" * 64,
+        builder=attest.BuilderIdentity(id="local:test", runtime="workstation"),
+        config_sha256="1" * 64, repositories={"g": COMMIT}, gate_ledger_sha256="2" * 64,
+        generated_at="2026-07-29T09:00:00+00:00", tool_version="test",
+    )
+    signed = attest.statement(
+        report_name="r.md", report_sha256="0" * 64,
+        builder=attest.BuilderIdentity(id="local:test", runtime="workstation"),
+        config_sha256="1" * 64, repositories={"g": COMMIT}, gate_ledger_sha256="2" * 64,
+        generated_at="2026-07-29T09:00:00+00:00", tool_version="test", signed=True,
+    )
+    assert any("not signed" in x.lower() for x in unsigned["predicate"]["limitations"])
+    assert not any("not signed" in x.lower() for x in signed["predicate"]["limitations"])
+    assert any("who independently checked" in x for x in signed["predicate"]["limitations"])
+    # Independence is unchanged by a signature, in both variants.
+    for doc in (unsigned, signed):
+        assert doc["predicate"]["builder"]["independent_validator"] is False
+        assert any("no independent witness" in x.lower() for x in doc["predicate"]["limitations"])
