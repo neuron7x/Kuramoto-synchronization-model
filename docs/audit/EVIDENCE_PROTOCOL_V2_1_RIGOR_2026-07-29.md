@@ -249,3 +249,34 @@ other two are backed by resolutions instead of adjectives.
   `artifact_inspected: false` and cannot anchor, and the CLI says so.
 * Independent replication remains the one axis this design cannot self-serve.
   Naming that in every report is the most honest thing the protocol does.
+
+## 8 · Using it on a repository that is not this one
+
+The protocol is registered as a console script, so it does not require a clone
+of GeoSync to run:
+
+```bash
+pip install -e .            # or install the built wheel
+geosync-evidence --config my-protocol.json --out evidence-report.md --reproduce
+geosync-evidence --verify evidence-report.md
+sed '/^## FREEZE$/,$d' evidence-report.md | sha256sum   # third-party check
+```
+
+A minimal config needs one repository (absolute `local_root`, its GitLab
+project, `remote_name`, `remote_ref`), one `target_needs` entry, a `budget` with
+an RFC 3339 deadline carrying an explicit offset, and one candidate with at
+least one claim. `tools/evidence_protocol/examples/geosync.json` is a working
+example; `${VAR}` in `local_root`, `gitlab_project`, `remote_name` and
+`remote_ref` is expanded from the environment and an unresolved variable is a
+parse error rather than a literal directory name.
+
+To reach `ANCHORED_CI`, produce the record from the job itself rather than
+typing it:
+
+```bash
+geosync-evidence --ci-record <namespace/project> <job-id> "<the command the job ran>" \
+                 --ci-artifact ./downloaded-artifact.json
+```
+
+Without `--ci-artifact` the record honestly reports `artifact_inspected: false`
+and cannot anchor.

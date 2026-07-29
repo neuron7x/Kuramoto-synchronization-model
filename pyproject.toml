@@ -135,6 +135,9 @@ geosync-server = "geosync.runtime.server:main"
 geosync-proof = "geosync.proof.run:main"
 geosync-audit = "geosync.proof.audit:main"
 geosync-weighting = "geosync.proof.weighting:main"
+# Evidence protocol v2.1 — usable outside this checkout, so a reader can run
+# the protocol against their own repositories instead of cloning ours.
+geosync-evidence = "tools.evidence_protocol.run:main"
 tp-kuramoto = "geosync.kuramoto.cli:main"
 geosync-research = "tools.research.research_cli:main"
 mfn = "geosync.mfn.cli:main"
