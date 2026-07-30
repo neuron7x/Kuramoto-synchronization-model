@@ -934,6 +934,7 @@
 1f785e2da803b5d45f7a785765961069b39c28602aef1d52296dc74469df099f  ./.claude/commit_acceptors/kuramoto-coupling-config-guard.yaml
 1f7fea78ea4c7c886b3bc6268832fb8b9e197c2af8a9bca4179e810701c51adf  ./.claude/commit_acceptors/x10r-d002j-financial-benchmark-prereg.yaml
 1f9509861714e8e90a8253761bae2c1ac1fbc9ef0ceeaebdc1b3ab37cffd9dfa  ./data/physics_boundary_report.json
+1f95aa8a972164b38de61bab83d74431bf1986be4b0fc3f752896d7bf75d2e4d  ./.gitlab-ci.yml
 1fb38a4d744e853687432b13abbb019549ce3241c28b230965c741375910b2c4  ./tests/ci/test_remediation_ledger.py
 1fb541878c1210b84f1b6ff5959aa512f06a0bad0551c027aa16676e3904418e  ./tests/unit/physics/test_arrow_of_time.py
 1fb62269f48eaf842a9e30f07fece2fa50f795791cfff663d0da75a10e7f726b  ./.claude/commit_acceptors/law-T2-lyapunov-spectrum.yaml
@@ -2554,7 +2555,6 @@
 593accf1c3d616dec075d37e184d7fca2b0e65793d2f30431837eb61f219daa0  ./physics_contracts/market_limits.yaml
 5942dca563fed6cf485cf9860fc89136c4f53ac8022a93465b9b68ea3a8b9c15  ./src/ebsvap/claim_compiler.py
 5946ea0de67be374c84c18e74609a405e8ed50568e1cfc636d629954ce09e1e1  ./tests/systemic_risk/test_d002j_preregistration.py
-59496181428f9fab9f9ef24aba24bd27af1188d2136de452048380a9d27648ec  ./.gitlab-ci.yml
 594c4da5ca24eaba5609af39888f887d8826a4c86e696db84e48d5f806f0c2aa  ./audit/schema/mutation.schema.json
 5954e9d2d310980393e64280c45c3a28188a58e7f4039ae1df561c8ba6eb2bc7  ./tools/mutation/__init__.py
 5957b46175530947a7c58a76b16ac067afe79a8165f8045ffc5f80fc508f60b5  ./geosync_pro/tests/test_all.py
