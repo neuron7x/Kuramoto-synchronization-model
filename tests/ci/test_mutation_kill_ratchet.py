@@ -297,3 +297,27 @@ def test_the_default_falls_back_to_the_canonical_candidate(
     monkeypatch.setattr(gate, "_ref_resolvable", lambda ref: False)
     monkeypatch.setattr(gate, "_has_merge_base", lambda ref: False)
     assert gate.resolve_base_ref(None) == gate._BASE_REF_CANDIDATES[0]
+
+
+@pytest.mark.parametrize(
+    ("returncode", "stdout", "expected"),
+    [
+        (0, "0b5f1c9\n", True),
+        (1, "", False),
+        # Both halves must hold. A git that exits 0 while printing nothing has told
+        # us nothing about shared history, and a commit id printed alongside a
+        # non-zero exit is not an answer either.
+        (0, "", False),
+        (1, "0b5f1c9\n", False),
+    ],
+)
+def test_merge_base_requires_both_a_clean_exit_and_an_answer(
+    monkeypatch: pytest.MonkeyPatch, returncode: int, stdout: str, expected: bool
+) -> None:
+    class _Proc:
+        def __init__(self) -> None:
+            self.returncode = returncode
+            self.stdout = stdout
+
+    monkeypatch.setattr(gate.subprocess, "run", lambda *a, **k: _Proc())
+    assert gate._has_merge_base("some/ref") is expected

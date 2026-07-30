@@ -700,8 +700,8 @@
     },
     "scripts/ci/check_mutation_kill_ratchet.py": {
       "floor": 1.0,
-      "killed": 13,
-      "total": 13,
+      "killed": 16,
+      "total": 16,
       "tests": "tests/ci/test_mutation_kill_ratchet.py"
     },
     "scripts/ci/emit_metric_signals.py": {

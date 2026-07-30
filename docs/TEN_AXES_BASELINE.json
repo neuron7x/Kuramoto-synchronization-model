@@ -401,8 +401,8 @@
       "procedure": "1 - (assertion-free test functions) / (all test functions under tests/)",
       "state": "MEASURED",
       "debt": 125,
-      "population": 19135,
-      "score": 0.993467
+      "population": 19136,
+      "score": 0.993468
     },
     {
       "id": "skip_free_tests",
@@ -410,7 +410,7 @@
       "procedure": "1 - (skip/skipif/xfail markers) / (all test functions under tests/) -- markers are a LOWER bound on disabled tests",
       "state": "MEASURED",
       "debt": 113,
-      "population": 19135,
+      "population": 19136,
       "score": 0.994095
     },
     {
