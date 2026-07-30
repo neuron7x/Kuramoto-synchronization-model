@@ -22,9 +22,12 @@ Three deliberate refusals, each of which would be easy to fake and worthless:
   configured, and the response says in the same breath that a signature answers
   *who says*, never *who checked*.
 
-Determinism: the same request produces the same verdict and the same digest.
-Nothing here reads a clock except the response envelope's ``generated_at``,
-which is excluded from the verdict digest for that reason.
+Determinism: the same request produces the same bytes. The envelope carries no
+wall-clock stamp — an earlier draft returned ``generated_at``, which made two
+identical requests differ in a field nobody could verify. A caller who needs the
+time of an answer reads the HTTP ``Date`` header, which the server sets and the
+caller can compare against their own clock. The only time this module reads is a
+monotonic counter, used to enforce the latency budget and never returned.
 """
 
 from __future__ import annotations
@@ -34,7 +37,6 @@ import os
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timezone
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
@@ -102,10 +104,13 @@ class MetricFindingOut(BaseModel):
 
 
 class VerifyResponse(BaseModel):
-    """The verdict, its digests, and the ceiling this service cannot exceed."""
+    """The verdict, its digests, and the ceiling this service cannot exceed.
+
+    Deliberately carries no timestamp: the same request must produce the same
+    bytes. Read the HTTP ``Date`` header for when the answer was produced.
+    """
 
     service: str
-    generated_at: str
     artifact_sha256: str
     verdict_sha256: str
     evidence_status: str
@@ -119,25 +124,18 @@ class VerifyResponse(BaseModel):
 
 @dataclass(frozen=True)
 class Clock:
-    """Injected time source (``docs/DETERMINISM_POLICY.md``).
+    """Injected elapsed-time source (``docs/DETERMINISM_POLICY.md``).
 
-    Two readings leave this service — ``generated_at`` in the envelope and the
-    latency budget check — and neither may reach into the ambient process from
-    the handler, or a replay of the same request stops being comparable to the
-    original. ``_SYSTEM_CLOCK`` is the single reviewed ambient site, recorded in
-    ``docs/CODE_DEBT_BASELINE.json``; tests substitute their own.
+    A monotonic counter, not a wall clock: it bounds how long a verification may
+    run and never reaches the response. Injecting it is what makes the budget
+    branch reachable from a test — a guard nobody can trigger is a guard nobody
+    has measured.
     """
 
     elapsed_seconds: Callable[[], float]
-    now: Callable[[], datetime]
 
 
-def _ambient_now() -> datetime:
-    """The one wall-clock read in this service. See ``Clock``."""
-    return datetime.now(tz=timezone.utc)
-
-
-_SYSTEM_CLOCK = Clock(elapsed_seconds=time.monotonic, now=_ambient_now)
+_SYSTEM_CLOCK = Clock(elapsed_seconds=time.monotonic)
 
 _clock: Clock = _SYSTEM_CLOCK
 
@@ -254,7 +252,6 @@ def verify(request: VerifyRequest) -> VerifyResponse:
 
     return VerifyResponse(
         service=SERVICE_VERSION,
-        generated_at=_clock.now().isoformat(),
         artifact_sha256=facts.artifact_sha256,
         verdict_sha256=_digest(verdict_body),
         evidence_status=status.value,
