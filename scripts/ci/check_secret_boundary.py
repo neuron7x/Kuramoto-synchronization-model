@@ -139,21 +139,38 @@ def _is_wordy(value: str) -> bool:
     return all(s.isalpha() or len(s) <= 3 for s in segments)
 
 
-def _gitleaksignore_prefixes() -> tuple[str, ...]:
+def _gitleaksignore_prefixes(path: Path | None = None) -> tuple[str, ...]:
     """Path globs the repo already excludes from gitleaks, applied to the fallback too.
 
     Without this the two backends disagree by construction: ``audit/artifacts/*`` is
     excluded for gitleaks and scanned by the fallback, so the same commit is GREEN on
     the author's machine and RED in CI. One exclusion list, both scanners.
+
+    An entry that normalises to the EMPTY prefix is dropped, not honoured. ``*``,
+    ``/`` and ``**`` each strip down to ``""``, and ``rel.startswith("")`` is true
+    for every path — one such line would have silenced the whole scanner while it
+    still reported PASS. Measured: with ``*`` in the file, a planted
+    ``api_key = "AKfycbx…"`` produced zero findings. Ignoring an ignore-rule is
+    the fail-closed direction; the cost is a scan that is too broad, never one
+    that is silently empty.
     """
-    path = REPO_ROOT / ".gitleaksignore"
+    path = path if path is not None else REPO_ROOT / ".gitleaksignore"
     if not path.exists():
         return ()
     out: list[str] = []
     for line in path.read_text(encoding="utf-8").splitlines():
         entry = line.strip()
-        if entry and not entry.startswith("#"):
-            out.append(entry.rstrip("*").rstrip("/"))
+        if not entry or entry.startswith("#"):
+            continue
+        prefix = _norm_rel(entry).rstrip("*").rstrip("/")
+        if not prefix:
+            print(
+                f"[SEC-006] refusing repo-wide ignore entry {entry!r} in {path.name}: "
+                "it would exclude every path from the scan",
+                file=sys.stderr,
+            )
+            continue
+        out.append(prefix)
     return tuple(out)
 
 

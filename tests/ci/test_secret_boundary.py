@@ -221,3 +221,44 @@ def test_the_ci_backend_and_the_local_backend_reach_the_same_verdict(
             with_gitleaks["totals"]["high_confidence"]
             == with_fallback["totals"]["high_confidence"]
         ), {"fallback": with_fallback["findings"], "gitleaks": with_gitleaks["findings"]}
+
+
+# --- destruction stage: the exclusion list must not become a blindfold ----------
+
+@pytest.mark.parametrize("entry", ["*", "/", "**", "./", "   *   "])
+def test_a_repo_wide_ignore_entry_is_refused_not_honoured(
+    tmp_path: Path, entry: str
+) -> None:
+    """Every one of these normalises to the empty prefix, and `startswith("")` is
+    true for every path — one such line would have silenced the whole scanner while
+    it still printed PASS. Measured before the fix: a planted key produced zero
+    findings with `*` in the file."""
+    ignore = tmp_path / ".gitleaksignore"
+    ignore.write_text(entry + "\n", encoding="utf-8")
+    assert sec._gitleaksignore_prefixes(ignore) == ()
+
+    (tmp_path / "leak.py").write_text(
+        'api_key = "AKfycbx9Q2mZ7pL4vR8tN1wJ3hK6sD0gY5uC"\n', encoding="utf-8"
+    )
+    assert sec.scan_with_regex(tmp_path), "the scanner went blind on a wildcard ignore entry"
+
+
+def test_a_real_ignore_entry_still_excludes_its_subtree(tmp_path: Path) -> None:
+    """The fix must not cost the feature it was added for."""
+    ignore = tmp_path / ".gitleaksignore"
+    ignore.write_text("# comment\naudit/artifacts/*\n", encoding="utf-8")
+    assert sec._gitleaksignore_prefixes(ignore) == ("audit/artifacts",)
+
+
+@pytest.mark.parametrize(
+    ("name", "content"),
+    [
+        ("binary.py", b"\x00\xff\xfe api_key = 'AKfycbx9Q2mZ7pL4vR8tN1wJ3hK6sD0gY5uC'\n"),
+        ("crlf.py", b'api_key = "AKfycbx9Q2mZ7pL4vR8tN1wJ3hK6sD0gY5uC"\r\n'),
+    ],
+)
+def test_the_scanner_survives_malformed_bytes_without_losing_the_secret(
+    tmp_path: Path, name: str, content: bytes
+) -> None:
+    (tmp_path / name).write_bytes(content)
+    assert sec.scan_with_regex(tmp_path), f"{name}: planted key not reported"

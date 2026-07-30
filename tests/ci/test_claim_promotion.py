@@ -369,3 +369,34 @@ def test_an_unreadable_optional_declaration_grants_no_exemption(tmp_path) -> Non
 def test_the_installed_optional_declaration_is_read() -> None:
     """The real file, not a fixture: the exemption must be anchored to repo data."""
     assert OPTIONAL_NODE in gate.optional_dep_nodes()
+
+
+# --- destruction stage: a corrupt registry must not become a blanket pardon -----
+
+def test_a_blank_registry_key_pardons_nothing(tmp_path) -> None:
+    """A report row without `test_id` resolves to "" too, so one blank entry would
+    have exempted every such claim from the stale-pardon rule. Measured before the
+    fix: {"allow": {"": ...}} returned ok=True with zero violations on a pardon
+    that had already gone stale."""
+    reg = tmp_path / "nodes.json"
+    reg.write_text('{"allow": {"": "blank", "   ": "whitespace", "tests/a.py::t": "real"}}')
+    assert gate.optional_dep_nodes(reg) == frozenset({"tests/a.py::t"})
+
+
+@pytest.mark.parametrize("registry", [frozenset({""}), frozenset({"   "}), frozenset()])
+def test_a_claim_without_a_test_id_never_earns_the_exemption(monkeypatch, registry) -> None:
+    monkeypatch.setattr(gate, "optional_dep_nodes", lambda *a, **k: registry)
+    res = gate.evaluate(
+        POLICY_AL, _report([_row("ANCHORED", "SUPPORTED", CID)]), _claims((CID, "ANCHORED", [])), _always
+    )
+    assert res["ok"] is False
+    assert any("STALE-ALLOWLIST" in v for v in res["violations"])
+
+
+@pytest.mark.parametrize(
+    "payload", ['{"allow": null}', '{"allow": []}', "{}", "not json at all", ""]
+)
+def test_a_malformed_registry_grants_no_exemption(tmp_path, payload: str) -> None:
+    reg = tmp_path / "nodes.json"
+    reg.write_text(payload)
+    assert gate.optional_dep_nodes(reg) == frozenset()

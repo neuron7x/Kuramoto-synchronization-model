@@ -51,6 +51,35 @@ FIRST_PARTY = [
 #: Loader names that make ``yaml.load`` safe. Anything else (or no Loader at all) is code-exec.
 SAFE_LOADERS = frozenset({"SafeLoader", "CSafeLoader", "BaseLoader", "CBaseLoader"})
 
+#: Call targets that hand a string to a shell or a deserialiser. ``os.system`` was the
+#: only one the line-regex named; the AST pass can carry the rest at no extra cost.
+FORBIDDEN_CALLS: dict[str, str] = {
+    "os.system": "os.system( — forbidden (use subprocess list-argv)",
+    "os.popen": "os.popen( — forbidden (use subprocess list-argv)",
+    "yaml.unsafe_load": "yaml.unsafe_load( — use yaml.safe_load",
+}
+
+#: Substrings that make a string passed to exec()/eval() a smuggled primitive.
+#: Moving to the AST deliberately stopped reading prose — which also stopped reading
+#: ``exec("os.system('...')")``, a case the line-regex DID catch. Executing a string
+#: is not prose: the literal is checked, the docstring beside it is not.
+SMUGGLED_IN_EXEC = (
+    "os.system",
+    "os.popen",
+    "subprocess.",
+    "pickle.load",
+    "yaml.load",
+    "__import__",  # `eval("__import__('os').popen('id')")` names no module statically
+)
+
+#: Stated boundary, so nobody reads this gate as more than it is. A static AST pass
+#: sees call TARGETS. It does not see a primitive reached dynamically —
+#: ``getattr(os, "system")(...)``, or a module rebound through an intermediate name
+#: (``import os as a; b = a; b.system(...)``). Neither did the line-regex this
+#: replaced, so nothing regressed; both remain out of reach of any detector that does
+#: not execute the code. The isolation in tools/evidence_protocol/sandbox.py is the
+#: boundary; this corpus is the ratchet on what is written plainly.
+
 
 def _iter_py() -> list[Path]:
     # exclude this gate itself: it names every primitive it detects, and a
@@ -154,8 +183,18 @@ def scan_source(rel: str, source: str) -> tuple[list[str], set[str], set[str]]:
             continue
         target = _resolve(_dotted(node.func), aliases)
 
-        if target == "os.system":
-            viol.append(f"{rel}:{node.lineno}  os.system( — forbidden (use subprocess list-argv)")
+        if target in FORBIDDEN_CALLS:
+            viol.append(f"{rel}:{node.lineno}  {FORBIDDEN_CALLS[target]}")
+
+        if target in ("exec", "eval", "builtins.exec", "builtins.eval"):
+            for arg in node.args:
+                if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+                    hit = next((p for p in SMUGGLED_IN_EXEC if p in arg.value), None)
+                    if hit is not None:
+                        viol.append(
+                            f"{rel}:{node.lineno}  {hit} smuggled through "
+                            f"{target}( — the string IS the code"
+                        )
 
         if target in ("yaml.load", "ruamel.yaml.load") and not _yaml_load_is_safe(node):
             viol.append(f"{rel}:{node.lineno}  unsafe yaml.load( — use yaml.safe_load")

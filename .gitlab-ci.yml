@@ -182,9 +182,24 @@ ten-axes-composition:
 gates-all-meta:
   stage: test
   timeout: 60m
+  # Full history, same reason ten-axes-composition needs it. Twelve of the gates
+  # resolve a merge_commit recorded in governance/INSTRUMENTS.yaml, and those
+  # commits sit ~2110 commits behind HEAD. Under GitLab's shallow clone
+  # `git cat-file -e <sha>^{commit}` fails for every one of them, so
+  # check_instrument_evidence_chain reported "12/12 instruments have a dangling
+  # evidence reference" — a statement about the clone depth, not about the
+  # evidence. Measured on pipeline #243.
+  variables:
+    GIT_DEPTH: "0"
   before_script: *install_deps
   script:
-    - python scripts/ci/run_all_gates.py
+    # check_claim_promotion is a THIN CONSUMER of the audit report; without one
+    # it fails closed with "REPORT not found", which is correct behaviour and the
+    # wrong input. The claim-promotion job produces it in its own workspace, so
+    # this job produces its own rather than depending on another job's artifact:
+    # one less ordering constraint, one less way for the meta-gate to be skipped.
+    - PYTHONPATH=$CI_PROJECT_DIR python -m geosync.proof.audit
+    - PYTHONPATH=$CI_PROJECT_DIR python scripts/ci/run_all_gates.py
   allow_failure: false
 
 # False-confidence detector (tools/audit/, NOT a scripts/ci/check_* gate, so the

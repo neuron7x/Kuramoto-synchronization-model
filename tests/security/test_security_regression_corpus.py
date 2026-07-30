@@ -60,6 +60,13 @@ FIRING = {
         "import pickle, io\ndef go(b):\n    return pickle.Unpickler(io.BytesIO(b)).load()\n"
     ),
     "unparseable file": "def go(:\n",
+    # Moving to the AST stopped reading prose — and stopped reading a primitive
+    # smuggled through a string that IS executed. These close that back.
+    "exec of a shell string": "import os\ndef go():\n    exec(\"os.system('echo x')\")\n",
+    "eval of an import chain": "def go():\n    return eval(\"__import__('os').popen('id')\")\n",
+    "os.popen": "import os\ndef go():\n    return os.popen('id').read()\n",
+    "aliased os.popen": "import os as o\ndef go():\n    return o.popen('id').read()\n",
+    "yaml.unsafe_load": "import yaml\ndef go(t):\n    return yaml.unsafe_load(t)\n",
 }
 
 
@@ -84,6 +91,8 @@ QUIET = {
     "yaml.safe_load": "import yaml\ndef go(t):\n    return yaml.safe_load(t)\n",
     "shell=False": "import subprocess\ndef go(c):\n    subprocess.run(c, shell=False)\n",
     "pickle.dumps": "import pickle\ndef go(o):\n    return pickle.dumps(o)\n",
+    "exec of harmless code": "def go():\n    exec('x = 1')\n",
+    "prose naming os.popen": '\"\"\"os.popen and os.system are forbidden here.\"\"\"\n',
 }
 
 

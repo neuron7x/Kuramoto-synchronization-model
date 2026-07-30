@@ -155,7 +155,13 @@ def optional_dep_nodes(path: Path = _OPTIONAL_NODES) -> frozenset[str]:
         # Fail-closed: an unreadable declaration grants no exemption.
         return frozenset()
     allow = payload.get("allow", {})
-    return frozenset(str(k) for k in allow) if isinstance(allow, dict) else frozenset()
+    if not isinstance(allow, dict):
+        return frozenset()
+    # A blank key is dropped, not honoured: a report row carrying no `test_id`
+    # resolves to "" too, so one empty entry would silently exempt every such claim
+    # from the stale-pardon rule. Measured — with {"allow": {"": ...}} a pardon for
+    # a claim already earning SUPPORTED came back ok=True with zero violations.
+    return frozenset(str(k).strip() for k in allow if str(k).strip())
 
 
 # ---------------------------------------------------------------------------
@@ -332,7 +338,9 @@ def evaluate(
         # optional-dependency node is retired when the dependency becomes standard
         # (the node leaves .github/falsifier_node_allowlist.json), not when the
         # machine running the gate happens to have it installed.
-        on_optional_node = str(row.get("test_id", "")) in optional_nodes
+        node_id = str(row.get("test_id", "")).strip()
+        # An absent test_id can never match the registry: no node, no exemption.
+        on_optional_node = bool(node_id) and node_id in optional_nodes
         if (
             entry is not None
             and tier_floor_name is not None
