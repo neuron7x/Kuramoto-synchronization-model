@@ -52,12 +52,13 @@ def _probe_module() -> ModuleType:
     if cached is not None:
         return cached
     spec = importlib.util.spec_from_file_location("mutation_probe", PROBE)
-    if spec is None or spec.loader is None:  # pragma: no cover - unreachable for a real file
+    loader = getattr(spec, "loader", None)
+    if loader is None:  # pragma: no cover - unreachable for a real file
         raise ImportError(f"cannot load the mutation probe from {PROBE}")
     module = importlib.util.module_from_spec(spec)
     sys.modules["mutation_probe"] = module
     try:
-        spec.loader.exec_module(module)
+        loader.exec_module(module)
     except BaseException:
         del sys.modules["mutation_probe"]
         raise

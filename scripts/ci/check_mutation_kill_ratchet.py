@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -132,6 +133,46 @@ def _base_ledger(base_ref: str) -> dict[str, dict[str, Any]]:
     return _load_ledger(proc.stdout)
 
 
+def _has_merge_base(base_ref: str) -> bool:
+    """True when ``base_ref`` and HEAD share history."""
+    proc = subprocess.run(
+        ["git", "merge-base", base_ref, "HEAD"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return proc.returncode == 0 and bool(proc.stdout.strip())
+
+
+#: Candidate base refs, most canonical first. GeoSync's canonical remote is GitLab;
+#: ``origin`` still points at a GitHub repository that has been re-rooted since, and
+#: `origin/main` therefore resolves while sharing NO history with HEAD.
+_BASE_REF_CANDIDATES: tuple[str, ...] = ("grp/main", "origin/main", "main")
+
+
+def resolve_base_ref(explicit: str | None = None) -> str:
+    """Pick the base ref to diff against, preferring an explicit one.
+
+    A ref can fail in three ways, and only two were handled. Unresolvable was
+    fail-closed; sharing no history with HEAD was not — ``git diff a...b`` errors
+    out, the changed-file set comes back EMPTY, and the base ledger comes from an
+    unrelated tree, so `newly_enrolled` swells to every module added since the
+    fork. The gate then re-probes the whole ledger and reports a module nobody
+    touched. Measured here on `origin/main`, which resolves but has no merge base
+    with the current branch.
+    """
+    if explicit is not None:
+        return explicit
+    env = os.environ.get("MUTATION_BASE_REF")
+    if env:
+        return env
+    for candidate in _BASE_REF_CANDIDATES:
+        if _ref_resolvable(candidate) and _has_merge_base(candidate):
+            return candidate
+    return _BASE_REF_CANDIDATES[0]
+
+
 def _changed_files(base_ref: str) -> set[str]:
     proc = subprocess.run(
         ["git", "diff", "--name-only", f"{base_ref}...HEAD"],
@@ -145,8 +186,25 @@ def _changed_files(base_ref: str) -> set[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Mutation-kill ratchet.")
-    parser.add_argument("--base-ref", default="origin/main")
+    parser.add_argument(
+        "--base-ref",
+        default=None,
+        help=(
+            "ref to diff against; defaults to $MUTATION_BASE_REF, else the first of "
+            f"{'/'.join(_BASE_REF_CANDIDATES)} that resolves AND shares history with HEAD"
+        ),
+    )
     args = parser.parse_args(argv)
+    args.base_ref = resolve_base_ref(args.base_ref)
+    if _ref_resolvable(args.base_ref) and not _has_merge_base(args.base_ref):
+        print(
+            f"ERROR: base ref {args.base_ref!r} resolves but shares no history with HEAD; "
+            "the changed-file set would be empty and every ledger entry would look "
+            "newly enrolled. Name a base ref on this branch's history "
+            "(--base-ref / $MUTATION_BASE_REF).",
+            file=sys.stderr,
+        )
+        return 1
 
     ledger = _load_ledger()
     try:

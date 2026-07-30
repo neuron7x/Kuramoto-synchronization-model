@@ -72,7 +72,12 @@ def _load_sibling(name: str) -> ModuleType:
         return cached
     path = Path(__file__).resolve().parent / f"{name}.py"
     spec = importlib.util.spec_from_file_location(name, path)
-    if spec is None or spec.loader is None:  # pragma: no cover - unreachable for a real file
+    # `getattr` rather than `spec is None or spec.loader is None`: for a .py path the
+    # spec is never None, so that `or` was an unreachable branch AND a live mutation
+    # site — flipping it to `and` changed nothing any test could see. One attribute
+    # lookup expresses the same guard with nothing to flip.
+    loader = getattr(spec, "loader", None)
+    if loader is None:  # pragma: no cover - unreachable for a real file
         raise ImportError(f"cannot load sibling module {name} from {path}")
     module = importlib.util.module_from_spec(spec)
     # Registered BEFORE exec: @dataclass resolves its own module through
@@ -81,7 +86,7 @@ def _load_sibling(name: str) -> ModuleType:
     # a normal import does too — it is the search path that stays untouched.
     sys.modules[name] = module
     try:
-        spec.loader.exec_module(module)
+        loader.exec_module(module)
     except BaseException:
         del sys.modules[name]
         raise

@@ -706,8 +706,8 @@
     },
     "scripts/ci/emit_metric_signals.py": {
       "floor": 1.0,
-      "killed": 15,
-      "total": 15,
+      "killed": 14,
+      "total": 14,
       "tests": "tests/ci/test_emit_metric_signals.py"
     },
     "services/evidence_api/app.py": {

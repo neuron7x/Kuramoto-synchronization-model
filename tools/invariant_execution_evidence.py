@@ -71,7 +71,8 @@ def _load_validator() -> ModuleType:
     if cached is not None:
         return cached
     spec = importlib.util.spec_from_file_location("validate_tests", _VALIDATOR_PATH)
-    if spec is None or spec.loader is None:  # pragma: no cover - unreachable for a real file
+    loader = getattr(spec, "loader", None)
+    if loader is None:  # pragma: no cover - unreachable for a real file
         raise ImportError(f"cannot load the physics validator from {_VALIDATOR_PATH}")
     module = importlib.util.module_from_spec(spec)
     # Registered BEFORE exec: decorators such as @dataclass resolve their own
@@ -80,7 +81,7 @@ def _load_validator() -> ModuleType:
     # stays untouched here is the search path.
     sys.modules["validate_tests"] = module
     try:
-        spec.loader.exec_module(module)
+        loader.exec_module(module)
     except BaseException:
         del sys.modules["validate_tests"]
         raise
