@@ -27,8 +27,18 @@ stages:
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
 
+# Keyed on the lock files, not the branch. requirements.lock pins torch, which
+# drags ~1.5 GB of nvidia-* CUDA wheels (cublas 423 MB, cudnn 366 MB, cufft
+# 214 MB). Under a per-branch key every new branch downloaded all of it from
+# scratch and jobs died mid-pip: measured on pipeline #242, test-fast-unit was
+# killed at the 15m timeout while fetching nvidia-curand, and claim-promotion at
+# 20m. Keyed on the locks, the download happens once per dependency change and
+# every branch that shares those locks reuses it.
 cache:
-  key: "$CI_COMMIT_REF_SLUG"
+  key:
+    files:
+      - requirements.lock
+      - requirements-dev.lock
   paths:
     - .cache/pip
 
@@ -67,7 +77,7 @@ lint:
 
 test-fast-unit:
   stage: test
-  timeout: 15m
+  timeout: 45m
   before_script: *install_deps
   script:
     # Bounded to tests/unit/utils/ — a small, verified-safe, pure-logic
@@ -86,7 +96,7 @@ test-fast-unit:
 # (the claim gates lived only in suspended GitHub Actions).
 claim-falsifier-nodes:
   stage: test
-  timeout: 15m
+  timeout: 45m
   before_script: *install_deps
   script:
     - python scripts/ci/check_falsifier_nodes.py
@@ -100,7 +110,7 @@ claim-falsifier-nodes:
 # witness nodes imports numpy. The executing tiers (default/--deep) run in the nightly lane.
 claim-audit-resolve:
   stage: test
-  timeout: 15m
+  timeout: 45m
   before_script: *install_deps
   script:
     - python -m geosync.proof.audit --resolve-only
@@ -115,7 +125,7 @@ claim-audit-resolve:
 # over-promotion; the policy is pinned by sha256 in the gate output.
 claim-promotion:
   stage: test
-  timeout: 20m
+  timeout: 45m
   before_script: *install_deps
   script:
     - python -m geosync.proof.audit
@@ -144,7 +154,7 @@ claim-promotion:
 # docs/TEN_AXES_BASELINE.json. Profile: docs/audit/TEN_AXES_COMPOSITION_2026-07-22.md.
 ten-axes-composition:
   stage: test
-  timeout: 10m
+  timeout: 45m
   before_script: *install_deps
   # Full history: --against-ref reads the baseline as COMMITTED at another ref, which a shallow
   # clone cannot resolve. Without this the historical check fails closed on every run.
@@ -171,7 +181,7 @@ ten-axes-composition:
 # rewriting mutation/ratchet probes. Full deps: some gates import numpy/core. ~4min local.
 gates-all-meta:
   stage: test
-  timeout: 20m
+  timeout: 60m
   before_script: *install_deps
   script:
     - python scripts/ci/run_all_gates.py
