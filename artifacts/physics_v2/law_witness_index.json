@@ -693,8 +693,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/core/neuro/serotonin/test_serotonin_controller.py"
+      ]
     },
     {
       "falsifier": "",
@@ -702,8 +704,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/core/neuro/serotonin/test_serotonin_controller.py"
+      ]
     },
     {
       "falsifier": "",
@@ -720,8 +724,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/core/neuro/serotonin/test_serotonin_controller.py"
+      ]
     },
     {
       "falsifier": "",
@@ -738,8 +744,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/core/neuro/serotonin/test_serotonin_controller.py"
+      ]
     },
     {
       "falsifier": "veto = False when stress ≥ 1.0 or |drawdown| ≥ 0.5",
@@ -747,8 +755,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/core/neuro/serotonin/test_serotonin_controller.py"
+      ]
     },
     {
       "falsifier": "should_isolate_node returns False for κ_node < κ_critical, OR isolates a node with κ_node ≥ κ_critical; OR a non-finite/singular input is silently admitted instead of isolated; OR aggregate_excluding_isolated returns a value when every node is isolated.",
@@ -844,8 +854,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/integration/test_neurostack_integration.py"
+      ]
     },
     {
       "falsifier": "System remains in VITRIFYING for more than 1 tick after entry",
@@ -853,8 +865,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/unit/physics/test_T17_cryptobiosis.py"
+      ]
     },
     {
       "falsifier": "snapshot is None while in DORMANT state",
@@ -871,8 +885,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/unit/physics/test_T17_cryptobiosis.py"
+      ]
     },
     {
       "falsifier": "entry_threshold ≤ any individual module's crisis threshold",
@@ -889,8 +905,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/unit/physics/test_T17_cryptobiosis.py"
+      ]
     },
     {
       "falsifier": "CryptobiosisConfig accepts exit >= entry without raising ValueError",
@@ -898,8 +916,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/unit/physics/test_T17_cryptobiosis.py"
+      ]
     },
     {
       "falsifier": "System stays in REHYDRATING after receiving T ≥ entry_threshold",
@@ -907,8 +927,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/unit/physics/test_T17_cryptobiosis.py"
+      ]
     },
     {
       "falsifier": "validate_physics_contract returns VALID for a signal with R∉[0,1], a negative/non-finite gamma, or an Ollivier κ>1+ε; OR it returns INVALID for an augmented-Forman value >1 whose R, gamma and Ollivier κ are all in-band; OR an INVALID verdict carries a non-zero safe_risk_scalar.",
@@ -949,8 +971,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/integration/test_neurostack_integration.py"
+      ]
     },
     {
       "falsifier": "",
@@ -967,8 +991,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/core/neuro/dopamine/test_dopamine_invariants_properties.py"
+      ]
     },
     {
       "falsifier": "",
@@ -1003,8 +1029,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/physics/test_dopamine_laws.py"
+      ]
     },
     {
       "falsifier": "DopamineExecutionAdapter.compute_rpe returns |δ| > 1, or a non-finite δ, for some finite (realized_pnl, predicted_return, slippage) input.",
@@ -1056,8 +1084,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/ci/test_numerical_stability.py"
+      ]
     },
     {
       "falsifier": "risk_scalar returns value < 0 or > 1 for any γ",
@@ -1065,8 +1095,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/core/dro_ara/test_invariants.py"
+      ]
     },
     {
       "falsifier": "classify(gamma, r2<0.90, stationary=True) != INVALID, or classify(gamma, r2, False) != INVALID",
@@ -1074,8 +1106,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/core/dro_ara/test_invariants.py"
+      ]
     },
     {
       "falsifier": "geosync_observe emits LONG with any of the three conjuncts false",
@@ -1083,8 +1117,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/core/dro_ara/test_falsification.py"
+      ]
     },
     {
       "falsifier": "geosync_observe returns silently on any degenerate input above",
@@ -1092,8 +1128,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/core/dro_ara/test_invariants.py"
+      ]
     },
     {
       "falsifier": "Negative hysteresis width",
@@ -1101,8 +1139,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/unit/physics/test_T20_misc_p1.py"
+      ]
     },
     {
       "falsifier": "R grows continuously through transition with ES-prone topology",
@@ -1119,8 +1159,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/formal/test_tla_specs_present.py"
+      ]
     },
     {
       "falsifier": "F(t+1) > F(t) + ε where ε accounts for numerical precision",
@@ -1128,8 +1170,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/physics/test_energy_contract.py"
+      ]
     },
     {
       "falsifier": "core.physics.free_energy_trading_gate.FreeEnergyTradingGate.check returns U_before or U_after < 0, or T_LOB < 0, or S_q_before or S_q_after < 0 on any valid input",
@@ -1137,8 +1181,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/physics/test_cognitive_core_admissibility.py"
+      ]
     },
     {
       "falsifier": "For any step taken from a state with V_before > 1e-12, V_after > V_before — i.e. the post-hoc binary-search correction (core/neuro/ecs_lyapunov.py) failed to enforce descent or the α=0 no-move fallback.",
@@ -1146,8 +1192,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/physics_contracts/test_ecs_lyapunov_descent_witness.py"
+      ]
     },
     {
       "falsifier": "",
@@ -1155,8 +1203,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/physics/test_cognitive_core_admissibility.py"
+      ]
     },
     {
       "falsifier": "",
@@ -1164,8 +1214,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/integration/test_neurostack_integration.py"
+      ]
     },
     {
       "falsifier": "effective_position > raw_position for any volatility",
@@ -1173,8 +1225,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/integration/test_neurostack_integration.py"
+      ]
     },
     {
       "falsifier": "",
@@ -1211,8 +1265,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/formal/test_tla_specs_present.py"
+      ]
     },
     {
       "falsifier": "re_adaptation_to_baseline returns post_reset_energy > pre_reset_energy + ε for a common-mode error within max_phase_error; OR a contract violation does not raise; OR an over-threshold error does not safety_lock.",
@@ -1231,8 +1287,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/core/neuro/serotonin/test_serotonin_properties.py"
+      ]
     },
     {
       "falsifier": "any finite input within spec yields NaN/Inf or cond(A) > kappa_max",
@@ -1240,8 +1298,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/core/neuro/serotonin/test_serotonin_runtime_safety.py"
+      ]
     },
     {
       "falsifier": "Any (fill, qty, fee, mark) sequence within the int64 envelope where conservation_holds() returns False, OR where sequential apply_fill is non-commutative under permutation of independent fills.",
@@ -1304,8 +1364,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/audit/test_neuro_symbolic_audit.py"
+      ]
     },
     {
       "falsifier": "A non-symplectic step (explicit Euler) gives an O(dt²) ≈ 1e-4 symplectic-form residual |MᵀJM − J| and det(M) ≠ 1, versus the velocity-Verlet machine-ε ≈ 2e-16 — a 12-order separation. Verified residual 2.22e-16, det(M) = 1.000000000000000; undamped OA-analogue linear-stability and damped Liouville contraction (det = exp(−(Σd/m)dt) to O(dt²)) cross-checked. Symplecticity is strictly more fundamental than the energy-drift signatures it implies.",
@@ -1324,8 +1386,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/integration/test_neurostack_integration.py"
+      ]
     },
     {
       "falsifier": "R → 0 with K = 2·K_c after sufficient time",
@@ -1333,8 +1397,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/physics/test_kuramoto_critical_scaling.py"
+      ]
     },
     {
       "falsifier": "",
@@ -1400,8 +1466,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/formal/test_tla_specs_present.py"
+      ]
     },
     {
       "falsifier": "computed f* deviates from μ/σ² by more than one grid step on analytic inputs",
@@ -1409,8 +1477,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/physics/test_kelly_optimal_fraction.py"
+      ]
     },
     {
       "falsifier": "engine returns f_applied > f_max for any input",
@@ -1418,8 +1488,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/physics/test_cognitive_core_admissibility.py"
+      ]
     },
     {
       "falsifier": "argmax of empirical E[log(1+fX)] differs from μ/σ² by more than grid_step + one MC sigma",
@@ -1469,8 +1541,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/physics/test_ricci_semantics_split.py"
+      ]
     },
     {
       "falsifier": "Any pair of irreversible/reversible actions with identical (token, latency, entropy) where C_irr < C_rev",
@@ -1489,8 +1563,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/ci/test_numerical_stability.py"
+      ]
     },
     {
       "falsifier": "sign of MLE disagrees with known dynamical regime",
@@ -1498,8 +1574,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/ci/test_numerical_stability.py"
+      ]
     },
     {
       "falsifier": "maximal_lyapunov_exponent returns a non-zero λ for an input whose log-divergence fit has R² < R2_MIN (a confident slope from a non-linear, non-scaling region)",
@@ -1507,8 +1585,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/ci/test_numerical_stability.py"
+      ]
     },
     {
       "falsifier": "sort_desc(spectrum) deviates from sort_desc(Re(eigvals(A))) by more than 1e-3 for a linear flow integrated to T = 50.",
@@ -1571,8 +1651,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/physics/test_adversarial_counterexample_search.py"
+      ]
     },
     {
       "falsifier": "|R_numerical² - (1 − K_c/K)| > 1e-10, OR fitted β deviates from 1/2 by > 0.06, OR N-body R deviates from mean-field by > 3/√N",
@@ -1580,10 +1662,9 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "core/kuramoto/ott_antonsen.py",
-      "status": "MISSING",
+      "status": "COVERED",
       "test_witnesses": [
-        "['tests/unit/physics/test_T23_ott_antonsen_chimera.py',",
-        "'tests/unit/physics/test_T23b_ott_antonsen_analytical.py']"
+        "tests/unit/physics/test_T23b_ott_antonsen_analytical.py"
       ]
     },
     {
@@ -1592,8 +1673,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/scripts/test_compute_pai.py"
+      ]
     },
     {
       "falsifier": "A measured observer-system pair where Γ > Σ̇ in well-isolated conditions, with the observer's bandwidth independently characterized.",
@@ -1612,8 +1695,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/unit/physics/test_T14_portfolio_energy_conservation.py"
+      ]
     },
     {
       "falsifier": "second submission of the same client_order_id changes book state",
@@ -1621,8 +1706,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/physics_contracts/test_oms_idempotency_causal_witnesses.py"
+      ]
     },
     {
       "falsifier": "t_{k+1} < t_k observed in lifecycle.history(order_id) sequence",
@@ -1630,8 +1717,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/integration/test_oms_reservation_terminal_paths.py"
+      ]
     },
     {
       "falsifier": "A returned set P reports success while λ_2(L + Γ_P) ≤ ε_pin, or an uncontrollable configuration returns success instead of INSUFFICIENT.",
@@ -1694,8 +1783,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/formal/test_tla_specs_present.py"
+      ]
     },
     {
       "falsifier": "ricci_curvature_edge returns κ > 1 for any edge of any connected graph",
@@ -1703,8 +1794,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/ci/test_evidence_integrity_gate.py"
+      ]
     },
     {
       "falsifier": "",
@@ -1730,8 +1823,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/unit/runtime/test_rebus_gate.py"
+      ]
     },
     {
       "falsifier": "entropy ceiling breach does not set REINTEGRATION or step() continues afterward",
@@ -1739,8 +1834,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/unit/runtime/test_rebus_gate.py"
+      ]
     },
     {
       "falsifier": "duration cap reached but phase remains non-REINTEGRATION",
@@ -1748,8 +1845,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/unit/runtime/test_rebus_gate.py"
+      ]
     },
     {
       "falsifier": "gate transitions to INACTIVE without reintegrate() or emergency_exit()",
@@ -1757,8 +1856,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/unit/runtime/test_rebus_gate.py"
+      ]
     },
     {
       "falsifier": "terminal callback applies priors that differ from stored backup",
@@ -1766,8 +1867,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/unit/runtime/test_rebus_gate.py"
+      ]
     },
     {
       "falsifier": "external safety signal leaves gate active",
@@ -1775,8 +1878,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/unit/runtime/test_rebus_gate.py"
+      ]
     },
     {
       "falsifier": "1000 random reversible actions where rollback(trace.audit_hash).state_bytes != pre_state",
@@ -1806,8 +1911,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/physics_contracts/test_signalbus_fanout_witnesses.py"
+      ]
     },
     {
       "falsifier": "two fresh bus instances receiving the same publish sequence yield different snapshot values",
@@ -1815,8 +1922,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/physics_contracts/test_signalbus_fanout_witnesses.py"
+      ]
     },
     {
       "falsifier": "spectral_gap returns negative value on any adjacency matrix",
@@ -1824,8 +1933,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/unit/physics/test_T22_lyapunov_spectral.py"
+      ]
     },
     {
       "falsifier": "λ₂ > 0 for a disconnected graph, or λ₂ = 0 for a connected graph",
@@ -1833,8 +1944,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/unit/physics/test_T22_lyapunov_spectral.py"
+      ]
     },
     {
       "falsifier": "Any positive detection at or above a registered signature's threshold without independent corroboration is rejected; a productive ladder must have at least one entry with a published null bound (NOT_OBSERVED) within current instrument reach.",
@@ -1970,8 +2083,10 @@
       "priority": "P0",
       "provenance": "UNSPECIFIED",
       "source_module": "",
-      "status": "WARN_ONLY",
-      "test_witnesses": []
+      "status": "COVERED",
+      "test_witnesses": [
+        "tests/physics_contracts/test_thermo_landauer_floor_witness.py"
+      ]
     },
     {
       "falsifier": "Any operating window in which ΔV ≤ 0 OR dΔV/dt ≡ 0 over a non-empty interval while the system claims live cognitive computation.",
@@ -1991,6 +2106,6 @@
     "blocking_laws": 32,
     "catalog_laws": 42,
     "invariants": 132,
-    "invariants_covered": 53
+    "invariants_covered": 112
   }
 }

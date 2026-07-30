@@ -159,3 +159,56 @@ def test_http_and_library_agree_on_the_same_input() -> None:
     )
     assert http["evidence_status"] == library_status.value
     assert http["reasons"][0] == library_reasons[0]
+
+
+def test_the_clock_is_injected_so_a_replayed_request_is_comparable() -> None:
+    """A substituted clock must reach the envelope — otherwise the injection is decoration.
+
+    The handler reads time twice (envelope stamp, latency budget). If either
+    read went to the ambient process instead of ``Clock``, this test still sees
+    a wall-clock ``generated_at`` and fails, which is the point: it measures the
+    substitution rather than asserting that the seam exists.
+    """
+    from datetime import datetime, timezone
+
+    from services.evidence_api import app as app_module
+
+    frozen = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    ticks = iter([10.0, 10.25])
+    original = app_module._clock
+    app_module.set_clock(
+        app_module.Clock(elapsed_seconds=lambda: next(ticks), now=lambda: frozen)
+    )
+    try:
+        first = client.post("/verify", json=_body()).json()
+        ticks = iter([99.0, 99.5])
+        second = client.post("/verify", json=_body()).json()
+    finally:
+        app_module.set_clock(original)
+
+    assert first["generated_at"] == frozen.isoformat()
+    # Same request, same stamp, same verdict digest: replay stays comparable.
+    assert second["generated_at"] == first["generated_at"]
+    assert second["verdict_sha256"] == first["verdict_sha256"]
+
+
+def test_the_latency_budget_is_enforced_through_the_injected_clock() -> None:
+    """503 above the budget — reachable only because the elapsed read is injected."""
+    from datetime import datetime, timezone
+
+    from services.evidence_api import app as app_module
+
+    ticks = iter([0.0, 6.0])  # 6 s > the 5 s budget
+    original = app_module._clock
+    app_module.set_clock(
+        app_module.Clock(
+            elapsed_seconds=lambda: next(ticks),
+            now=lambda: datetime(2026, 1, 1, tzinfo=timezone.utc),
+        )
+    )
+    try:
+        response = client.post("/verify", json=_body())
+    finally:
+        app_module.set_clock(original)
+
+    assert response.status_code == 503

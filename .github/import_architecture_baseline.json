@@ -7,7 +7,6 @@
     "application/api/service.py",
     "application/api/system_access.py",
     "application/configuration/secure_store.py",
-    "application/risk/risk_manager.py",
     "application/secrets/hashicorp.py",
     "application/secrets/manager.py",
     "application/secrets/vault.py",

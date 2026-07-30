@@ -48,13 +48,45 @@ positive and negative controls.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts" / "ci"))
+
+
+def _load_sibling(name: str) -> ModuleType:
+    """Import a scripts/ci sibling by path, without mutating ``sys.path``.
+
+    ``sys.path.insert`` is process-global: it changes how EVERY later import in
+    the interpreter resolves, including imports made by code that never asked
+    for it. The import-architecture ratchet (G-IMPORT-ARCH) fails closed on new
+    path mutations for exactly that reason. A file-location spec gives this
+    module the one import it needs and nothing else.
+    """
+    cached = sys.modules.get(name)
+    if cached is not None:
+        return cached
+    path = Path(__file__).resolve().parent / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:  # pragma: no cover - unreachable for a real file
+        raise ImportError(f"cannot load sibling module {name} from {path}")
+    module = importlib.util.module_from_spec(spec)
+    # Registered BEFORE exec: @dataclass resolves its own module through
+    # sys.modules[cls.__module__], so a module executed while unregistered
+    # raises AttributeError on the first decorated class. Registration is what
+    # a normal import does too — it is the search path that stays untouched.
+    sys.modules[name] = module
+    try:
+        spec.loader.exec_module(module)
+    except BaseException:
+        del sys.modules[name]
+        raise
+    return module
+
 
 TEN_AXES_BASELINE = ROOT / "docs" / "TEN_AXES_BASELINE.json"
 MUTATION_BASELINE = ROOT / "docs" / "MUTATION_KILL_BASELINE.json"
@@ -272,7 +304,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     # Cheap: re-runs the file-count / ledger-read probes, never a mutation probe.
-    from check_ten_axes import build_report
+    build_report = _load_sibling("check_ten_axes").build_report
 
     current = build_report()
     baseline = _load(TEN_AXES_BASELINE)

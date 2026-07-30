@@ -124,3 +124,93 @@ def test_full_gate_passes_on_clean_tree() -> None:
     # The committed artifact must never carry a raw secret: high-confidence findings
     # are empty, and any entry would be redacted (sha256 fingerprint) by construction.
     assert audit["findings"] == []
+
+
+# --- BACKEND PARITY: the two scanners must not disagree on the same tree --------
+
+def test_a_bare_python_name_is_not_a_secret(tmp_path: Path) -> None:
+    """The regression that made the fallback CI-only-RED.
+
+    ``correlation_token = _CORRELATION_ID_VAR.set(...)`` matches the assignment
+    shape. gitleaks never reported it, so the gate was green for whoever had the
+    binary and red for everyone else — a gate nobody can reproduce is a gate
+    that gets waived.
+    """
+    f = tmp_path / "tracing.py"
+    f.write_text(
+        "def scope(context):\n"
+        "    correlation_token = _CORRELATION_ID_VAR.set(context.correlation_id)\n"
+        "    return correlation_token\n",
+        encoding="utf-8",
+    )
+    assert sec.scan_with_regex(tmp_path) == []
+
+
+def test_a_quoted_credential_in_python_still_fires(tmp_path: Path) -> None:
+    """The quote requirement must not cost teeth: a written-down secret is quoted."""
+    f = tmp_path / "leak.py"
+    f.write_text('api_key = "AKfycbx9Q2mZ7pL4vR8tN1wJ3hK6sD0gY5uC"\n', encoding="utf-8")
+    assert [x["rule"] for x in sec.scan_with_regex(tmp_path)] == ["generic-api-key"]
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "rejected_invalid_token",
+        "latency-budget-ci-audit-secret-not-real",
+        "wp3-issuer-secret-AUTH_PUBLISH",
+        "ghp_local_act_token",
+    ],
+)
+def test_a_wordy_constant_is_a_name_not_a_credential(tmp_path: Path, value: str) -> None:
+    """Entropy cannot separate these — ``wp3-issuer-secret-AUTH_PUBLISH`` scores 4.23
+    against 4.14 for a real ``ghp_`` token. Structure can."""
+    (tmp_path / "constants.py").write_text(f'SECRET = "{value}"\n', encoding="utf-8")
+    assert sec.scan_with_regex(tmp_path) == []
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "ghp_16C7e42F292c6912E7710c838347Ae178B4a",
+        "sk_live_4eC39HqLyjWDarjtT1zdp7dc",
+        "wJalrXUtnFEMI/K7MDENG/bPxRfiCYnQ8sT2vZ",
+    ],
+)
+def test_a_generated_credential_is_not_mistaken_for_a_name(tmp_path: Path, value: str) -> None:
+    """The other direction of the same boundary: the wordy skip must not swallow these."""
+    (tmp_path / "leak.py").write_text(f'api_key = "{value}"\n', encoding="utf-8")
+    assert sec.scan_with_regex(tmp_path), f"the fallback lost its teeth on {value!r}"
+
+
+def test_inline_suppression_is_honoured_like_the_other_scanners(tmp_path: Path) -> None:
+    (tmp_path / "ci.yml").write_text(
+        "  GEOSYNC_AUDIT_SECRET: A9f2K7pQ1zX4mR8t  # pragma: allowlist secret\n",
+        encoding="utf-8",
+    )
+    assert sec.scan_with_regex(tmp_path) == []
+
+
+def test_both_backends_agree_on_the_repository_tree(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The parity claim itself, measured — not asserted in a comment.
+
+    Same gate runner, same tree, both backends: the verdict and the
+    high-confidence count must match. Before the fallback learned about
+    ``.gitleaksignore``, inline suppressions and wordy constants, this
+    comparison was PASS/FAIL — which is exactly how CI went red on a tree the
+    author had just measured as clean.
+    """
+    if not sec.gitleaks_available():
+        pytest.skip("gitleaks not installed — nothing to compare the fallback against")
+    _, with_gitleaks = sec.run_gate(write=False)
+
+    monkeypatch.setattr(sec, "gitleaks_available", lambda: False)
+    _, with_fallback = sec.run_gate(write=False)
+
+    assert with_fallback["scanner"].startswith("regex")
+    assert with_fallback["verdict"] == with_gitleaks["verdict"] == "PASS"
+    assert (
+        with_fallback["totals"]["high_confidence"]
+        == with_gitleaks["totals"]["high_confidence"]
+        == 0
+    ), {"fallback": with_fallback["findings"], "gitleaks": with_gitleaks["findings"]}

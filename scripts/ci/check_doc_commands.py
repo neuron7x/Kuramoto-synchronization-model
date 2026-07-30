@@ -55,11 +55,48 @@ MAKE = re.compile(r"(?:^|[;&|]\s*|\$\s*)make\s+([a-z][a-z0-9_.-]*)")
 #: `make no claim` is English, not a build target. Backticked prose is still prose.
 MAKE_STOPWORDS = frozenset(
     {
-        "no", "not", "sure", "sense", "the", "it", "this", "that", "them", "such",
-        "any", "one", "a", "an", "for", "you", "your", "our", "us", "me", "him",
-        "her", "these", "those", "trading", "informed", "irreversible", "complex",
-        "payment", "modifications", "or", "and", "final", "up", "system", "after",
-        "optional", "repository", "law", "hashes", "targets", "observability",
+        "no",
+        "not",
+        "sure",
+        "sense",
+        "the",
+        "it",
+        "this",
+        "that",
+        "them",
+        "such",
+        "any",
+        "one",
+        "a",
+        "an",
+        "for",
+        "you",
+        "your",
+        "our",
+        "us",
+        "me",
+        "him",
+        "her",
+        "these",
+        "those",
+        "trading",
+        "informed",
+        "irreversible",
+        "complex",
+        "payment",
+        "modifications",
+        "or",
+        "and",
+        "final",
+        "up",
+        "system",
+        "after",
+        "optional",
+        "repository",
+        "law",
+        "hashes",
+        "targets",
+        "observability",
         "non-comparable",
     }
 )
@@ -97,12 +134,53 @@ def _fenced_commands(text: str):
 #: These are not first-party modules and their absence from the tree is not a defect.
 EXTERNAL_MODULES = frozenset(
     {
-        "pip", "venv", "pytest", "build", "mkdocs", "ruff", "mypy", "black", "isort",
-        "flake8", "coverage", "pre_commit", "twine", "wheel", "setuptools", "json",
-        "http.server", "timeit", "cProfile", "unittest", "pdb", "ensurepip",
-        "compileall", "site", "sysconfig", "pipx", "uv", "hypothesis", "IPython",
-        "jupyter", "notebook", "grpc_tools.protoc", "alembic", "memory_profiler",
-        "line_profiler", "scalene", "py_spy", "tox", "nox",
+        "pip",
+        "venv",
+        "pytest",
+        "build",
+        "mkdocs",
+        "ruff",
+        "mypy",
+        "black",
+        "isort",
+        "flake8",
+        "coverage",
+        "pre_commit",
+        "twine",
+        "wheel",
+        "setuptools",
+        "json",
+        "http.server",
+        "timeit",
+        "cProfile",
+        "unittest",
+        "pdb",
+        "ensurepip",
+        "compileall",
+        "site",
+        "sysconfig",
+        "pipx",
+        "uv",
+        "hypothesis",
+        "IPython",
+        "jupyter",
+        "notebook",
+        "grpc_tools.protoc",
+        "alembic",
+        "memory_profiler",
+        "line_profiler",
+        "scalene",
+        "py_spy",
+        "tox",
+        "nox",
+        # setuptools_scm is this project's declared build backend plugin
+        # (pyproject `[build-system] requires`); debugpy is the debugger the
+        # docker debug profile attaches. Both are real tools installed on
+        # demand, not first-party modules this tree must ship — the class of
+        # fiction this gate exists to catch. Each citation states its install
+        # step, so the reader does not discover the gap by running it.
+        "setuptools_scm",
+        "debugpy",
     }
 )
 
@@ -119,11 +197,7 @@ def _module_exists(dotted: str) -> bool:
         return True
     parts = dotted.split(".")
     base = REPO.joinpath(*parts)
-    if (
-        base.with_suffix(".py").is_file()
-        or (base / "__init__.py").is_file()
-        or base.is_dir()
-    ):
+    if base.with_suffix(".py").is_file() or (base / "__init__.py").is_file() or base.is_dir():
         return True
     # An installed distribution (the doc may assume `pip install geosync`).
     try:
@@ -151,23 +225,17 @@ def scan() -> list[dict]:
                 if t in MAKE_STOPWORDS:
                     continue
                 if t not in targets:
-                    findings.append(
-                        {"path": rel, "line": lineno, "kind": "make", "name": t}
-                    )
+                    findings.append({"path": rel, "line": lineno, "kind": "make", "name": t})
             for m in PY_MODULE.finditer(line):
                 mod = m.group(1)
                 if not _module_exists(mod):
-                    findings.append(
-                        {"path": rel, "line": lineno, "kind": "python -m", "name": mod}
-                    )
+                    findings.append({"path": rel, "line": lineno, "kind": "python -m", "name": mod})
             for m in PY_SCRIPT.finditer(line):
                 script = m.group(1)
                 if PLACEHOLDER.match(script):
                     continue
                 if not (REPO / script).is_file():
-                    findings.append(
-                        {"path": rel, "line": lineno, "kind": "script", "name": script}
-                    )
+                    findings.append({"path": rel, "line": lineno, "kind": "script", "name": script})
     return findings
 
 

@@ -307,3 +307,65 @@ def test_installed_policy_is_valid():
     claim_ids = {str(c.get("id")) for c in audit.load_claims()}
     for aid in (policy.get("allowlist") or {}):
         assert aid in claim_ids, f"allowlist pardons unknown claim {aid!r}"
+
+
+# --- optional-dependency pardons: the gate must not read the developer's venv ---
+
+OPTIONAL_NODE = "tests/api/test_schemathesis_contract.py::test_api_operation_conforms_to_schema"
+
+
+def _row_on(tier, verdict, cid=CID, test_id=OPTIONAL_NODE):
+    return {"id": cid, "tier": tier, "verdict": verdict, "test_id": test_id}
+
+
+def test_a_pardon_for_a_declared_optional_node_survives_a_machine_that_has_the_dep(
+    monkeypatch,
+) -> None:
+    """Same commit, two machines, one verdict.
+
+    With schemathesis installed the node earns SUPPORTED; without it, NOT_TESTED.
+    If that flipped the pardon to STALE, the gate would be RED locally and GREEN in
+    CI on identical bytes — and deleting the pardon (the message's own fix) would
+    break CI.
+    """
+    monkeypatch.setattr(gate, "optional_dep_nodes", lambda *a, **k: frozenset({OPTIONAL_NODE}))
+    res = gate.evaluate(
+        POLICY_AL, _report([_row_on("ANCHORED", "SUPPORTED")]), _claims((CID, "ANCHORED", [])), _always
+    )
+    assert res["ok"] is True, res["violations"]
+    assert any(CID in a for a in res["applied"])
+
+
+def test_the_pardon_goes_stale_once_the_dependency_becomes_standard(monkeypatch) -> None:
+    """The retirement condition that replaces it: the node leaves the optional list."""
+    monkeypatch.setattr(gate, "optional_dep_nodes", lambda *a, **k: frozenset())
+    res = gate.evaluate(
+        POLICY_AL, _report([_row_on("ANCHORED", "SUPPORTED")]), _claims((CID, "ANCHORED", [])), _always
+    )
+    assert res["ok"] is False
+    assert any("STALE-ALLOWLIST" in v for v in res["violations"])
+
+
+@pytest.mark.parametrize("verdict", ["REFUTED", "DANGLING", "FORBIDDEN_LANGUAGE"])
+def test_the_optional_node_exemption_never_covers_a_broken_falsifier(
+    monkeypatch, verdict
+) -> None:
+    """The exemption touches staleness only — a fired or unfirable falsifier stays RED."""
+    monkeypatch.setattr(gate, "optional_dep_nodes", lambda *a, **k: frozenset({OPTIONAL_NODE}))
+    res = gate.evaluate(
+        POLICY_AL, _report([_row_on("ANCHORED", verdict)]), _claims((CID, "ANCHORED", [])), _always
+    )
+    assert res["ok"] is False
+
+
+def test_an_unreadable_optional_declaration_grants_no_exemption(tmp_path) -> None:
+    """Fail-closed: a corrupt declaration must not become a blanket pardon."""
+    broken = tmp_path / "falsifier_node_allowlist.json"
+    broken.write_text("{not json", encoding="utf-8")
+    assert gate.optional_dep_nodes(broken) == frozenset()
+    assert gate.optional_dep_nodes(tmp_path / "absent.json") == frozenset()
+
+
+def test_the_installed_optional_declaration_is_read() -> None:
+    """The real file, not a fixture: the exemption must be anchored to repo data."""
+    assert OPTIONAL_NODE in gate.optional_dep_nodes()

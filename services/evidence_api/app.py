@@ -32,8 +32,9 @@ from __future__ import annotations
 import hashlib
 import os
 import time
+from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Any
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
@@ -57,6 +58,8 @@ MAX_METRICS = 32
 
 
 class MetricIn(BaseModel):
+    """One number the claim asserts, and where in the artifact to look for it."""
+
     name: str = Field(min_length=1, max_length=200)
     value: float
     metric_type: str | None = Field(default=None, max_length=40)
@@ -64,6 +67,8 @@ class MetricIn(BaseModel):
 
 
 class ClaimIn(BaseModel):
+    """The assertion under test: what it says, how it could fail, what it measures."""
+
     id: str = Field(min_length=1, max_length=200)
     text: str = Field(min_length=1, max_length=4000)
     mechanism: str | None = Field(default=None, max_length=4000)
@@ -72,6 +77,8 @@ class ClaimIn(BaseModel):
 
 
 class VerifyRequest(BaseModel):
+    """A claim plus the artifact that is supposed to support it."""
+
     claim: ClaimIn
     artifact: str = Field(
         min_length=0,
@@ -86,6 +93,8 @@ class VerifyRequest(BaseModel):
 
 
 class MetricFindingOut(BaseModel):
+    """Where one metric was found — or that it was absent, or that it contradicted."""
+
     name: str
     location: str
     observed: float | None
@@ -93,6 +102,8 @@ class MetricFindingOut(BaseModel):
 
 
 class VerifyResponse(BaseModel):
+    """The verdict, its digests, and the ceiling this service cannot exceed."""
+
     service: str
     generated_at: str
     artifact_sha256: str
@@ -104,6 +115,37 @@ class VerifyResponse(BaseModel):
     injection_patterns: list[str]
     ceiling: str
     boundary_note: str
+
+
+@dataclass(frozen=True)
+class Clock:
+    """Injected time source (``docs/DETERMINISM_POLICY.md``).
+
+    Two readings leave this service — ``generated_at`` in the envelope and the
+    latency budget check — and neither may reach into the ambient process from
+    the handler, or a replay of the same request stops being comparable to the
+    original. ``_SYSTEM_CLOCK`` is the single reviewed ambient site, recorded in
+    ``docs/CODE_DEBT_BASELINE.json``; tests substitute their own.
+    """
+
+    elapsed_seconds: Callable[[], float]
+    now: Callable[[], datetime]
+
+
+def _ambient_now() -> datetime:
+    """The one wall-clock read in this service. See ``Clock``."""
+    return datetime.now(tz=timezone.utc)
+
+
+_SYSTEM_CLOCK = Clock(elapsed_seconds=time.monotonic, now=_ambient_now)
+
+_clock: Clock = _SYSTEM_CLOCK
+
+
+def set_clock(clock: Clock) -> None:
+    """Replace the process clock — the substitution point tests use."""
+    global _clock
+    _clock = clock
 
 
 app = FastAPI(
@@ -119,9 +161,29 @@ _CEILING_NOTE = (
 )
 
 
-@app.get("/health")
-def health() -> dict[str, Any]:
-    return {"service": SERVICE_VERSION, "status": "ok"}
+class HealthResponse(BaseModel):
+    """Liveness only: it says the process answers, never that a verdict is trustworthy."""
+
+    service: str
+    status: str
+
+
+class LimitsResponse(BaseModel):
+    """The refusals, as data — a caller can assert on them instead of reading prose."""
+
+    service: str
+    executes_caller_code: bool
+    max_artifact_bytes: int
+    max_metrics: int
+    evidence_ceiling: str
+    claim_boundary_ceiling: str
+    why: list[str]
+
+
+@app.get("/health", response_model=HealthResponse)
+def health() -> HealthResponse:
+    """Answer that the process is up. Deliberately says nothing about evidence."""
+    return HealthResponse(service=SERVICE_VERSION, status="ok")
 
 
 def _digest(payload: str) -> str:
@@ -130,7 +192,8 @@ def _digest(payload: str) -> str:
 
 @app.post("/verify", response_model=VerifyResponse)
 def verify(request: VerifyRequest) -> VerifyResponse:
-    started = time.monotonic()
+    """Grade the claim against the artifact and say which link is missing."""
+    started = _clock.elapsed_seconds()
     artifact = request.artifact
     if len(artifact.encode("utf-8")) > MAX_ARTIFACT_BYTES:
         raise HTTPException(status_code=413, detail="artifact exceeds 2 MiB")
@@ -185,13 +248,13 @@ def verify(request: VerifyRequest) -> VerifyResponse:
         ]
     )
 
-    elapsed_ms = (time.monotonic() - started) * 1000
-    if elapsed_ms > 5000:  # pragma: no cover - guard, not a normal path
+    elapsed_ms = (_clock.elapsed_seconds() - started) * 1000
+    if elapsed_ms > 5000:
         raise HTTPException(status_code=503, detail="verification exceeded its budget")
 
     return VerifyResponse(
         service=SERVICE_VERSION,
-        generated_at=datetime.now(tz=timezone.utc).isoformat(),
+        generated_at=_clock.now().isoformat(),
         artifact_sha256=facts.artifact_sha256,
         verdict_sha256=_digest(verdict_body),
         evidence_status=status.value,
@@ -209,26 +272,27 @@ def verify(request: VerifyRequest) -> VerifyResponse:
     )
 
 
-@app.get("/limits")
-def limits() -> dict[str, Any]:
+@app.get("/limits", response_model=LimitsResponse)
+def limits() -> LimitsResponse:
     """What this service refuses, stated where a caller reads it before relying on it."""
-    return {
-        "service": SERVICE_VERSION,
-        "executes_caller_code": False,
-        "max_artifact_bytes": MAX_ARTIFACT_BYTES,
-        "max_metrics": MAX_METRICS,
-        "evidence_ceiling": EvidenceStatus.EXTRAPOLATED.value,
-        "claim_boundary_ceiling": ClaimBoundary.INCOMPLETE.value,
-        "why": [
+    return LimitsResponse(
+        service=SERVICE_VERSION,
+        executes_caller_code=False,
+        max_artifact_bytes=MAX_ARTIFACT_BYTES,
+        max_metrics=MAX_METRICS,
+        evidence_ceiling=EvidenceStatus.EXTRAPOLATED.value,
+        claim_boundary_ceiling=ClaimBoundary.INCOMPLETE.value,
+        why=[
             _CEILING_NOTE,
             "COMPLETE requires a falsifier that a checkout can collect; an HTTP "
             "request has no checkout, so completeness cannot be granted here.",
             "A signature would establish who issued a verdict, never who independently checked it.",
         ],
-    }
+    )
 
 
 def main() -> None:  # pragma: no cover - process entry point
+    """Serve the app. Binds loopback unless the operator names another host."""
     import uvicorn
 
     uvicorn.run(
