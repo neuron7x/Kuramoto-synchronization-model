@@ -191,26 +191,33 @@ def test_inline_suppression_is_honoured_like_the_other_scanners(tmp_path: Path) 
     assert sec.scan_with_regex(tmp_path) == []
 
 
-def test_both_backends_agree_on_the_repository_tree(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_the_ci_backend_and_the_local_backend_reach_the_same_verdict(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """The parity claim itself, measured — not asserted in a comment.
 
-    Same gate runner, same tree, both backends: the verdict and the
-    high-confidence count must match. Before the fallback learned about
-    ``.gitleaksignore``, inline suppressions and wordy constants, this
-    comparison was PASS/FAIL — which is exactly how CI went red on a tree the
-    author had just measured as clean.
-    """
-    if not sec.gitleaks_available():
-        pytest.skip("gitleaks not installed — nothing to compare the fallback against")
-    _, with_gitleaks = sec.run_gate(write=False)
+    CI has no gitleaks binary, so the regex fallback IS the CI configuration and
+    is exercised unconditionally here. Before it learned about `.gitleaksignore`,
+    inline suppressions and wordy constants, this ran PASS locally and FAIL in
+    CI on identical bytes.
 
+    When the binary is present the two verdicts are compared directly; when it
+    is absent there is nothing to compare against, and the fallback assertion
+    above still stands on its own. No skip: a test that silently vanishes on the
+    machine that lacks the dependency is how a gate stops being measured.
+    """
     monkeypatch.setattr(sec, "gitleaks_available", lambda: False)
     _, with_fallback = sec.run_gate(write=False)
+    monkeypatch.undo()
 
     assert with_fallback["scanner"].startswith("regex")
-    assert with_fallback["verdict"] == with_gitleaks["verdict"] == "PASS"
-    assert (
-        with_fallback["totals"]["high_confidence"]
-        == with_gitleaks["totals"]["high_confidence"]
-        == 0
-    ), {"fallback": with_fallback["findings"], "gitleaks": with_gitleaks["findings"]}
+    assert with_fallback["verdict"] == "PASS", with_fallback["findings"]
+    assert with_fallback["totals"]["high_confidence"] == 0, with_fallback["findings"]
+
+    if sec.gitleaks_available():
+        _, with_gitleaks = sec.run_gate(write=False)
+        assert with_gitleaks["verdict"] == with_fallback["verdict"]
+        assert (
+            with_gitleaks["totals"]["high_confidence"]
+            == with_fallback["totals"]["high_confidence"]
+        ), {"fallback": with_fallback["findings"], "gitleaks": with_gitleaks["findings"]}

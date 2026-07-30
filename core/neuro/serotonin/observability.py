@@ -52,22 +52,26 @@ class SLO:
         return actual >= self.target
 
     def budget_consumed(self, actual: float) -> float:
-        """Calculate percentage of error budget consumed.
+        """Fraction of the error budget spent by ``actual``.
 
         Returns:
-            0.0 = no budget consumed (perfect)
-            1.0 = entire budget consumed (at SLO threshold)
+            0.0 = no budget consumed (a perfect 100%)
+            1.0 = entire budget consumed (exactly at the SLO threshold)
             > 1.0 = over budget (SLO violation)
+
+        An earlier ``if actual >= self.target: return 0.0`` short-circuit
+        contradicted this contract in both directions: at the threshold it
+        reported an untouched budget rather than an exhausted one, and it made
+        every value in (0, 1] unreachable — which left the report's 50% and 80%
+        warning thresholds dead code that no measurement could ever cross.
+        Mutating either comparison changed nothing, which is how the mutation
+        probe surfaced it.
         """
-        if actual >= self.target:
-            return 0.0
-
-        error_rate = 100.0 - actual
         budget = self.error_budget
-
         if budget <= 0:
             return float("inf")
 
+        error_rate = max(0.0, 100.0 - actual)
         return error_rate / budget
 
     def __str__(self) -> str:

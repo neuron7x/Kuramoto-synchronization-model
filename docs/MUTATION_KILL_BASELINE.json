@@ -1,5 +1,5 @@
 {
-  "_doc": "Mutation-kill ratchet for claim-critical modules — the falsification loop's K operator as ENFORCED infrastructure, not a one-off measurement. floor = the logic (compare/boolop) mutation kill-rate the module's tests currently achieve. scripts/ci/check_mutation_kill_ratchet.py RE-PROBES a module (tools/mutation_probe.py --only-logic) whenever its source or its tests change, and FAILS if the kill-rate drops below floor — so a PR that weakens the tests for these modules cannot merge. floors may only RISE (monotone-up): closing a survivor and raising the floor is the only sanctioned direction. See docs/meta/FALSIFICATION_LOOP.md. RECURSION (K applied to K): the ratchet's own verifier scripts/ci/check_mutation_kill_ratchet.py is enrolled here too, so changing it re-probes it with its own test suite — the output of the gate is fed back as the gate's input. Its lone surviving mutant (the cosmetic 'ok'/'REGRESSED' status label, printed but never asserted) is a proven-equivalent mutant; floor 0.88 = 8/9 non-equivalent sites killed.",
+  "_doc": "Mutation-kill ratchet for claim-critical modules \u2014 the falsification loop's K operator as ENFORCED infrastructure, not a one-off measurement. floor = the logic (compare/boolop) mutation kill-rate the module's tests currently achieve. scripts/ci/check_mutation_kill_ratchet.py RE-PROBES a module (tools/mutation_probe.py --only-logic) whenever its source or its tests change, and FAILS if the kill-rate drops below floor \u2014 so a PR that weakens the tests for these modules cannot merge. floors may only RISE (monotone-up): closing a survivor and raising the floor is the only sanctioned direction. See docs/meta/FALSIFICATION_LOOP.md. RECURSION (K applied to K): the ratchet's own verifier scripts/ci/check_mutation_kill_ratchet.py is enrolled here too, so changing it re-probes it with its own test suite \u2014 the output of the gate is fed back as the gate's input. Its lone surviving mutant (the cosmetic 'ok'/'REGRESSED' status label, printed but never asserted) is a proven-equivalent mutant; floor 0.88 = 8/9 non-equivalent sites killed.",
   "schema_version": "1.0",
   "modules": {
     "application/api/authorization.py": {
@@ -313,6 +313,18 @@
       "killed": 15,
       "total": 15,
       "tests": "tests/unit/neuro/test_fractal_metrics.py"
+    },
+    "core/neuro/serotonin/observability.py": {
+      "floor": 1.0,
+      "killed": 9,
+      "total": 9,
+      "tests": "tests/core/neuro/serotonin/test_observability_thresholds.py"
+    },
+    "core/physics/calibration.py": {
+      "floor": 1.0,
+      "killed": 8,
+      "total": 8,
+      "tests": "tests/unit/physics/test_calibration_harness.py"
     },
     "core/physics/causality.py": {
       "floor": 1.0,
@@ -700,8 +712,8 @@
     },
     "services/evidence_api/app.py": {
       "floor": 1.0,
-      "killed": 4,
-      "total": 4,
+      "killed": 3,
+      "total": 3,
       "tests": "tests/services/test_evidence_api.py"
     },
     "tools/evidence_protocol/attest.py": {

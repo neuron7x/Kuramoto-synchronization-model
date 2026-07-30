@@ -30,13 +30,38 @@ from __future__ import annotations
 
 import argparse
 import ast
+import importlib.util
 import json
 import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _probe_module() -> ModuleType:
+    """Load ``tools/mutation_probe.py`` by path so both tools share ONE site definition.
+
+    Duplicating the site rules here is how the two drift: the probe would stop
+    counting a site while discovery still advertised it. Loaded by file location
+    rather than a ``sys.path`` mutation, which G-IMPORT-ARCH fails closed on.
+    """
+    cached = sys.modules.get("mutation_probe")
+    if cached is not None:
+        return cached
+    spec = importlib.util.spec_from_file_location("mutation_probe", PROBE)
+    if spec is None or spec.loader is None:  # pragma: no cover - unreachable for a real file
+        raise ImportError(f"cannot load the mutation probe from {PROBE}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["mutation_probe"] = module
+    try:
+        spec.loader.exec_module(module)
+    except BaseException:
+        del sys.modules["mutation_probe"]
+        raise
+    return module
 MANIFEST = ROOT / "docs" / "CODE_QUALITY_MANIFEST.json"
 LEDGER = ROOT / "docs" / "MUTATION_KILL_BASELINE.json"
 PROBE = ROOT / "tools" / "mutation_probe.py"
@@ -94,6 +119,8 @@ def _logic_sites(path: Path) -> int:
     sites = 0
     for node in ast.walk(tree):
         if isinstance(node, ast.Compare):
+            if _probe_module().is_main_guard(node):
+                continue  # unkillable by any test; see tools/mutation_probe.is_main_guard
             sites += len(node.ops)
         elif isinstance(node, ast.BoolOp):
             sites += len(node.values) - 1
