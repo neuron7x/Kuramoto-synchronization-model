@@ -13,7 +13,7 @@ import numpy as np
 from core.indicators.entropy import entropy
 from core.indicators.hurst import hurst_exponent
 from core.indicators.kuramoto import compute_phase
-from core.indicators.ricci import mean_ricci
+from core.indicators.ricci import build_price_graph, mean_ricci
 
 RNG = np.random.default_rng(7)
 WINDOW = 16_384
@@ -66,8 +66,15 @@ def main() -> None:
         compute_phase(data, use_float32=True)
 
     def run_ricci(data: np.ndarray) -> None:
-        prices = data[:4_096]  # Ricci requires smaller graph for stability
-        mean_ricci(prices, chunk_size=512, use_float32=True)
+        # ``mean_ricci`` consumes a price graph, not a raw series, and
+        # ``build_price_graph`` documents strictly positive prices. Turn the
+        # shared standard-normal draw into a geometric price path so the
+        # precondition holds instead of relying on the cleansing fallback.
+        # Graph construction stays inside the timed region: the benchmarked
+        # unit is "raw series -> mean curvature", as for the other indicators.
+        returns = data[:4_096]  # Ricci requires smaller graph for stability
+        prices = 100.0 * np.exp(np.cumsum(returns * 0.001))
+        mean_ricci(build_price_graph(prices), chunk_size=512, use_float32=True)
 
     benches: dict[str, Callable[[np.ndarray], None]] = {
         "entropy": run_entropy,
