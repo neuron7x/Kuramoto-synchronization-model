@@ -1,0 +1,61 @@
+{
+  "executed": {
+    "d002l_systemic_risk_guards": {
+      "command": "PYTHONPATH=. python -m pytest --confcutdir=tests/systemic_risk tests/systemic_risk/test_d002l_preregistration.py tests/systemic_risk/test_d002l_reserve_anchor_transition.py -q",
+      "executed_tests": 24,
+      "status": "PASS"
+    },
+    "json_yaml_parse_and_parent_anchor_check": {
+      "status": "PASS"
+    },
+    "lineage_v2_check": {
+      "next_legal_nodes": [
+        "D002L-P1"
+      ],
+      "nodes": 16,
+      "status": "PASS"
+    },
+    "lineage_v2_governance_guards": {
+      "command": "PYTHONPATH=. python -m pytest --confcutdir=tests/governance tests/governance/test_lineage_v2_d002l.py -q",
+      "executed_tests": 11,
+      "status": "PASS"
+    },
+    "python_compile": {
+      "status": "PASS",
+      "targets": [
+        "tools/governance/lineage_v2.py",
+        "tests/systemic_risk/test_d002l_preregistration.py",
+        "tests/systemic_risk/test_d002l_reserve_anchor_transition.py",
+        "tests/governance/test_lineage_v2_d002l.py"
+      ]
+    },
+    "targeted_tests_total": {
+      "executed_tests": 35,
+      "failed": 0,
+      "passed": 35,
+      "status": "PASS"
+    }
+  },
+  "integrity_boundary": "SHA-256 establishes byte integrity only; it does not establish publisher identity, semantic correctness, or scientific truth.",
+  "not_executed": {
+    "full_repository_pytest_suite": {
+      "reason": "Available sandbox has pandas 2.2.3; repository-wide contract requires pandas >=2.3.0. Targeted D-002L/governance tests were run with conftest boundary because they do not use pandas.",
+      "status": "NOT_EXECUTED"
+    },
+    "github_actions_ci": {
+      "reason": "Observed GitHub Actions jobs terminate before runner assignment (steps=[], runner_id=0) on main and PR #2823.",
+      "status": "RUNNER_UNAVAILABLE"
+    }
+  },
+  "package_class": "FULL_RECONSTRUCTED_REPOSITORY",
+  "result": "PASS_WITH_PROVENANCE_CAVEAT",
+  "schema_version": "GEOSYNC-D002L-P0-VERIFICATION-v1",
+  "scientific_claim_boundary": {
+    "canonical_scientific_run_authorized": false,
+    "confirmatory_outcome_ingestion_authorized": false,
+    "d002l_p0_pass_means": "preregistration/governance contract only",
+    "external_certification": "NOT_APPLICABLE",
+    "next_legal_node": "D002L-P1"
+  },
+  "verification_date": "2026-08-28"
+}

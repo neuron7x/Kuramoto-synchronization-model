@@ -1,0 +1,35 @@
+{
+  "base_package": {
+    "name": "GeoSync_D002L_P1_IMPLEMENTATION_BLOCKED_2026-08-28_CANONICAL.zip",
+    "provenance_caveat": "Full reconstructed repository lineage inherited from June base plus current D-002L overlays; not claimed byte-exact current GitHub archive.",
+    "sha256": "05adee03ac74fabe8963b1e8b1cc640cbbc097a6bcc64928d0c66b7976ccac72"
+  },
+  "canonical_run_authorized": false,
+  "confirmatory_outcomes_ingested": false,
+  "github_anchor": {
+    "base_sha": "04109fcc83c247e5d9d68cbb3b9cdcd46819f79c",
+    "p0_head_sha": "214fb8f226917da74db21a2ba183f99c635358db",
+    "p1_p2_local_changes_committed_to_github": false,
+    "pull_request": 2823,
+    "repository": "neuron7x/Kuramoto-synchronization-model"
+  },
+  "lineage_advance_allowed": false,
+  "p1_source_execution": {
+    "attempt_decision": "BLOCKED_SOURCE_ACCESS",
+    "attempt_status": "NOT_EXECUTED",
+    "locked_dataset": "Calculated New Cash/Pay Down Amounts",
+    "locked_publisher": "U.S. Department of the Treasury / TreasuryDirect",
+    "locked_source_id": "TREASURY_CASH_PAYDOWN",
+    "raw_official_snapshot_retained": false,
+    "reason_class": "DNS_NAME_RESOLUTION_FAILURE",
+    "source_complete_registry_created": false
+  },
+  "p2_boundary": "P2 code, CLI, conservative week-cluster-aware power machinery, lifecycle precheck, machine contracts, tests and assurance evidence are included. No real-data P2 power verdict exists because P1 has not legally passed.",
+  "package_class": "FULL_RECONSTRUCTED_REPOSITORY_WITH_LOCAL_P1_P2_IMPLEMENTATION",
+  "phase": "P2_IMPLEMENTATION",
+  "schema_version": "GEOSYNC-D002L-P2-PACKAGE-PROVENANCE-v1",
+  "scientific_p1_decision": "BLOCKED_SOURCE_ACCESS",
+  "scientific_p2_decision": "BLOCKED_PREDECESSOR_P1_NOT_TERMINAL_PASS",
+  "scientific_status": "BLOCKED",
+  "study_id": "D-002L"
+}

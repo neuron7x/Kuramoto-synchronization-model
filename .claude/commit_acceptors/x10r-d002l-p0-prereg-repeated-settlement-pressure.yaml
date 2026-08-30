@@ -1,0 +1,12 @@
+id: x10r-d002l-p0-prereg-repeated-settlement-pressure
+status: ACTIVE
+claim_type: governance
+promise: >-
+  Fresh D-002L preregistration after D-002K-P4 terminal refusal; repeated
+  Treasury coupon-settlement unit; one beta_coupon confirmatory estimand;
+  IOER->IORB historical splice; power-before-outcomes; GeoSync-native features
+  exploratory-only; generic J/K/L lineage v2; no rescue.
+expected_signal: >-
+  35 D-002L/governance guard tests pass and only D002L-P1 is legal next.
+measurement_command: >-
+  bash -c 'set -e; PYTHONPATH=. pytest tests/systemic_risk/test_d002l_preregistration.py -q; PYTHONPATH=. pytest tests/systemic_risk/test_d002l_reserve_anchor_transition.py -q; PYTHONPATH=. pytest tests/governance/test_lineage_v2_d002l.py -q; PYTHONPATH=. python -m tools.governance.lineage_v2 check'

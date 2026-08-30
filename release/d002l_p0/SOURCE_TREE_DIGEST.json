@@ -1,0 +1,16 @@
+{
+  "algorithm": "sha256(path\\0file_sha256\\n) over sorted regular files",
+  "digest": "9c6d2c098083ee1b6593a8ae4d64705d882c230c7be3e3e3c158ab2c021a6327",
+  "excluded": [
+    ".git/**",
+    "release/d002l_p0/**",
+    "**/__pycache__/**",
+    "**/.pytest_cache/**",
+    "**/.mypy_cache/**",
+    "**/.ruff_cache/**",
+    "*.pyc",
+    "*.pyo"
+  ],
+  "files_hashed": 6860,
+  "schema_version": "GEOSYNC-TREE-DIGEST-v1"
+}

@@ -1,0 +1,16 @@
+{
+  "checks": [
+    "AST parses",
+    "no eval/exec",
+    "no os.system",
+    "no pandas/requests dependency",
+    "no insecure http URL"
+  ],
+  "files": [
+    "research/systemic_risk/d002l_exposure_registry.py",
+    "scripts/x10r_d002l_p1_exposure_registry.py"
+  ],
+  "findings": [],
+  "result": "PASS",
+  "schema_version": "D002L-P1-STATIC-AUDIT-v1"
+}

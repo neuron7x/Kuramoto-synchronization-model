@@ -1,0 +1,35 @@
+{
+  "schema_version": "GEOSYNC-D002L-P1-PACKAGE-PROVENANCE-v1",
+  "package_class": "FULL_RECONSTRUCTED_REPOSITORY_WITH_LOCAL_P1_IMPLEMENTATION",
+  "study_id": "D-002L",
+  "phase": "P1",
+  "scientific_status": "NOT_EXECUTED",
+  "scientific_decision": "BLOCKED_SOURCE_ACCESS",
+  "lineage_advance_allowed": false,
+  "canonical_run_authorized": false,
+  "confirmatory_outcomes_ingested": false,
+  "base_package": {
+    "name": "GeoSync_D002L_P0_FULL_RECONSTRUCTED_2026-08-28_CANONICAL.zip",
+    "sha256": "2723f6e6ed79cf03fe5501fe052fef7611d2b62cf3cba84c7b54544bcbf09c1e",
+    "source_tree_digest": "9c6d2c098083ee1b6593a8ae4d64705d882c230c7be3e3e3c158ab2c021a6327",
+    "provenance_caveat": "June full snapshot plus current D-002L-P0 GitHub overlay; not claimed byte-exact current GitHub archive."
+  },
+  "github_anchor": {
+    "repository": "neuron7x/Kuramoto-synchronization-model",
+    "pull_request": 2823,
+    "base_sha": "04109fcc83c247e5d9d68cbb3b9cdcd46819f79c",
+    "p0_head_sha": "214fb8f226917da74db21a2ba183f99c635358db",
+    "p1_local_changes_committed_to_github": false
+  },
+  "p1_source_execution": {
+    "locked_source_id": "TREASURY_CASH_PAYDOWN",
+    "locked_publisher": "U.S. Department of the Treasury / TreasuryDirect",
+    "locked_dataset": "Calculated New Cash/Pay Down Amounts",
+    "attempt_status": "NOT_EXECUTED",
+    "attempt_decision": "BLOCKED_SOURCE_ACCESS",
+    "reason_class": "DNS_NAME_RESOLUTION_FAILURE",
+    "raw_official_snapshot_retained": false,
+    "source_complete_registry_created": false
+  },
+  "implementation_boundary": "P1 compiler, CLI, source contract, outcome firewall, synthetic non-scientific fixtures, adversarial tests, and fail-closed execution status are included. A scientific P1 PASS is explicitly not included."
+}

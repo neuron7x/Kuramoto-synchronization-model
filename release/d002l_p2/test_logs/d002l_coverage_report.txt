@@ -1,0 +1,8 @@
+Name                                                Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------------------------------------------------
+research/systemic_risk/d002l_exposure_registry.py     368      1    146      3    99%   163->165, 167->169, 531
+research/systemic_risk/d002l_power_gate.py            222      3     88      3    98%   249, 256, 292
+scripts/x10r_d002l_p1_exposure_registry.py             51      1     14      5    91%   44->47, 47->49, 58->81, 84->86, 91
+scripts/x10r_d002l_p2_power_gate.py                    25      1      2      1    93%   33
+-----------------------------------------------------------------------------------------------
+TOTAL                                                 666      6    250     12    98%
