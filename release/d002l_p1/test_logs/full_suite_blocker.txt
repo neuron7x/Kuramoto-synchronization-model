@@ -1,0 +1,8 @@
+Command:
+PYTHONPATH=. python -m pytest --collect-only -q
+
+Result: NOT_EXECUTED (pytest exit code 4 during conftest import)
+Reason:
+GeoSync test suite requires pandas >= 2.3.0, got 2.2.3.
+
+This environment blocker is separate from D-002L-P1 scientific status.

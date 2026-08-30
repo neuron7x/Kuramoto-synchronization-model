@@ -1,0 +1,57 @@
+{
+  "schema_version": "GEOSYNC-D002L-P1-VERIFICATION-v1",
+  "study_id": "D-002L",
+  "phase": "P1",
+  "implementation_verdict": "PASS",
+  "scientific_execution_verdict": "NOT_EXECUTED_BLOCKED_SOURCE_ACCESS",
+  "gates": [
+    {
+      "gate": "python_compile_p1_modules",
+      "result": "PASS"
+    },
+    {
+      "gate": "d002l_p0_plus_p1_systemic_tests",
+      "result": "PASS",
+      "executed_tests": 52
+    },
+    {
+      "gate": "d002l_lineage_and_verdict_governance_tests",
+      "result": "PASS",
+      "executed_tests": 27
+    },
+    {
+      "gate": "lineage_v2",
+      "result": "PASS",
+      "nodes": 16,
+      "next_legal_nodes_from_head": ["D002L-P1"]
+    },
+    {
+      "gate": "official_treasurydirect_source_retrieval",
+      "result": "NOT_EXECUTED",
+      "decision": "BLOCKED_SOURCE_ACCESS",
+      "exit_code": 10,
+      "reason": "Temporary failure in name resolution"
+    },
+    {
+      "gate": "full_repository_pytest_collection",
+      "result": "NOT_EXECUTED",
+      "exit_code": 4,
+      "reason": "GeoSync test suite requires pandas >= 2.3.0; sandbox has pandas 2.2.3"
+    },
+    {
+      "gate": "confirmatory_outcome_ingestion",
+      "result": "FORBIDDEN_NOT_EXECUTED"
+    },
+    {
+      "gate": "d002l_p1_terminal_verdict_minted",
+      "result": "NO_CORRECTLY_BLOCKED"
+    }
+  ],
+  "fail_closed_invariants": {
+    "source_complete_registry_required_for_p1_pass": true,
+    "source_access_failure_counts_as_pass": false,
+    "lineage_advanced": false,
+    "confirmatory_outcomes_ingested": false,
+    "canonical_run_authorized": false
+  }
+}

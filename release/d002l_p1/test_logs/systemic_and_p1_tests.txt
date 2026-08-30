@@ -1,0 +1,8 @@
+Command:
+PYTHONPATH=. python -m pytest --confcutdir=tests/systemic_risk \
+  tests/systemic_risk/test_d002l_preregistration.py \
+  tests/systemic_risk/test_d002l_reserve_anchor_transition.py \
+  tests/systemic_risk/test_d002l_p1_exposure_registry.py -q
+
+Result:
+52 passed / 52 executed.

@@ -1,0 +1,26 @@
+{
+  "cash_paydown_page": "https://www.treasurydirect.gov/auctions/announcements-data-results/announcement-results-press-releases/cash-pay-down/",
+  "cash_paydown_page_semantics": {
+    "coupons_include": [
+      "Notes",
+      "Bonds",
+      "FRNs",
+      "TIPS"
+    ],
+    "values_unit": "millions_of_dollars"
+  },
+  "evidence_class": "DISCOVERY_ONLY_NOT_RAW_DATA",
+  "note": "External web retrieval confirms official source locations exist, but does not supply byte-complete cash-paydown raw data. It cannot satisfy P1 authenticity/completeness or authorize lineage advance.",
+  "official_auction_api_catalog_evidence": {
+    "catalog": "https://catalog.data.gov/dataset/auction-results",
+    "catalog_last_checked": "2026-08-03",
+    "download_example": "http://www.treasurydirect.gov/TA_WS/securities/auctioned?format=json&day=7",
+    "publisher": "Bureau of the Fiscal Service / Department of the Treasury"
+  },
+  "phase": "P1/P2 release context",
+  "raw_cash_paydown_snapshot_obtained": false,
+  "schema_version": "D002L-OFFICIAL-SOURCE-ENDPOINT-EVIDENCE-v1",
+  "scientific_authority": false,
+  "study_id": "D-002L",
+  "verified_on": "2026-08-28"
+}
