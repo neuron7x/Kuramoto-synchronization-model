@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -103,3 +104,37 @@ def test_code_fence_links_are_ignored(tmp_path: Path) -> None:
     )
     report = check_links.scan(tmp_path)
     assert report["internal_broken_total"] == 0
+
+
+# --------------------------------------------------------------------------
+# REGRESSION — the scan must describe the directory it was asked about.
+# --------------------------------------------------------------------------
+
+def test_scan_is_scoped_to_root_under_an_inherited_git_dir(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """``GIT_DIR`` in the environment must not widen a scan to the whole repo.
+
+    Git exports ``GIT_DIR`` to its hooks, and an inherited ``GIT_DIR`` overrides
+    ``git -C <dir>``: ``list_markdown_files`` then answered about the repository
+    instead of about *root*. The four fixture-based tests above passed from a
+    shell and failed from the pre-push hook, which is what "the guard reads past
+    what it guards" looks like from the outside.
+    """
+    gitdir = subprocess.run(
+        ["git", "-C", str(REPO_ROOT), "rev-parse", "--absolute-git-dir"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    monkeypatch.setenv("GIT_DIR", gitdir)
+    monkeypatch.setenv("GIT_INDEX_FILE", str(Path(gitdir) / "index"))
+    (tmp_path / "doc.md").write_text("See [x](./nope.md) for details.\n", encoding="utf-8")
+
+    found = check_links.list_markdown_files(tmp_path)
+    assert [p.name for p in found] == ["doc.md"], (
+        f"scan escaped its root under an inherited GIT_DIR: {len(found)} files"
+    )
+
+    report = check_links.scan(tmp_path)
+    assert report["internal_broken_total"] == 1, report["broken"]

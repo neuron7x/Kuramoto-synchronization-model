@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -78,20 +79,53 @@ _FENCE_RE = re.compile(r"^\s*(```|~~~)")
 _INLINE_CODE_RE = re.compile(r"`[^`]*`")
 
 
+def _git_env() -> dict[str, str]:
+    """Environment for git calls, with every inherited ``GIT_*`` variable dropped.
+
+    Under a hook (pre-push, pre-commit) git exports ``GIT_DIR``,
+    ``GIT_INDEX_FILE`` and friends. An inherited ``GIT_DIR`` overrides ``-C``,
+    so ``git -C <somewhere-else> ls-files`` answers about the *repository*, not
+    about the directory asked for — and a scan scoped to a fixture directory
+    silently becomes a scan of the whole tree.
+    """
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+
 def list_markdown_files(root: Path) -> list[Path]:
-    """Return tracked ``*.md`` files under *root* (falls back to a filesystem walk)."""
+    """Return tracked ``*.md`` files under *root* (falls back to a filesystem walk).
+
+    The git path is used only when *root* is itself the top level of a work
+    tree. Anything else — a fixture directory, a subdirectory, a hook-inherited
+    ``GIT_DIR`` — takes the filesystem walk, so the answer always describes the
+    directory that was asked about.
+    """
+    env = _git_env()
     try:
-        out = subprocess.run(
-            ["git", "-C", str(root), "ls-files", "*.md"],
+        top = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--show-toplevel"],
             capture_output=True,
             text=True,
             check=True,
+            env=env,
         )
-        rels = [line for line in out.stdout.splitlines() if line.strip()]
-        if rels:
-            return [root / r for r in rels]
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        pass
+        is_own_toplevel = Path(top.stdout.strip()).resolve() == root.resolve()
+    except (subprocess.CalledProcessError, FileNotFoundError, OSError):
+        is_own_toplevel = False
+
+    if is_own_toplevel:
+        try:
+            out = subprocess.run(
+                ["git", "-C", str(root), "ls-files", "*.md"],
+                capture_output=True,
+                text=True,
+                check=True,
+                env=env,
+            )
+            rels = [line for line in out.stdout.splitlines() if line.strip()]
+            if rels:
+                return [root / r for r in rels]
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            pass
     # Fallback: filesystem walk (used by test fixtures / non-git trees).
     return [p for p in sorted(root.rglob("*.md")) if ".git" not in p.parts]
 
