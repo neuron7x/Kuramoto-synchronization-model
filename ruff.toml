@@ -1,5 +1,10 @@
 line-length = 100
-extend-exclude = ["docs/notebooks", "tests", "**/tests"]
+# "release" holds frozen release packages. Their own
+# PACKAGE_CONTENT_MANIFEST.sha256 / TREE_MANIFEST.json hash every file they
+# contain, REPRODUCIBLE_BUILD.py included, so reformatting one would void the
+# package's own evidence. Already `excluded_roots` in
+# docs/CODE_QUALITY_MANIFEST.json.
+extend-exclude = ["docs/notebooks", "tests", "**/tests", "release"]
 force-exclude = true
 
 [lint]

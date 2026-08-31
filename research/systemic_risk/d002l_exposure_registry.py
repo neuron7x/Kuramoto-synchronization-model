@@ -11,16 +11,16 @@ coefficient.  Any such field is treated as outcome leakage and fails closed.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import date, datetime, timezone
-from decimal import Decimal, InvalidOperation
-from html.parser import HTMLParser
 import csv
 import hashlib
 import io
 import json
-from pathlib import Path
 import re
+from dataclasses import dataclass
+from datetime import date, datetime, timezone
+from decimal import Decimal, InvalidOperation
+from html.parser import HTMLParser
+from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 from urllib.request import Request, urlopen
 
