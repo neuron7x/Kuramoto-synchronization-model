@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 from research.systemic_risk.d002l_power_gate import D002LPowerError, execute_from_paths
 

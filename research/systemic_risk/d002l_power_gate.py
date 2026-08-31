@@ -12,10 +12,10 @@ rechecked in the full P4 design. P2 never loads confirmatory TGCR/IOER/IORB.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import date
 import json
 import math
+from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
