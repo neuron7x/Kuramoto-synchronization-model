@@ -389,7 +389,7 @@ def load_config(path: Path) -> ProtocolConfig:
     text = path.read_text(encoding="utf-8")
     if path.suffix.lower() in {".yaml", ".yml"}:
         try:
-            import yaml  # noqa: PLC0415 - optional dependency, probed on purpose
+            import yaml  # optional dependency, probed on purpose
         except ImportError as exc:
             raise ConfigError(
                 f"YAML_UNAVAILABLE: {path} needs PyYAML; convert to JSON or install it"

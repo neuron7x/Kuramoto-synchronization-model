@@ -50,7 +50,6 @@ def _run(script: str, *args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-@pytest.mark.slow
 def test_bench_indicators_runs_and_covers_every_unit() -> None:
     """``bench_indicators.py`` exits 0 and reports all four indicators."""
     result = _run("bench_indicators.py", "--repeat", "1", "--warmup", "0")
@@ -67,7 +66,6 @@ def test_bench_indicators_runs_and_covers_every_unit() -> None:
     )
 
 
-@pytest.mark.slow
 def test_bench_pipeline_runs_and_covers_every_unit() -> None:
     """``bench_pipeline.py`` exits 0 and reports all four pipeline stages."""
     result = _run("bench_pipeline.py")

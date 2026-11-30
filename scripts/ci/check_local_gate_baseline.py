@@ -58,7 +58,7 @@ class GateUnknown(RuntimeError):
 
 def collect_failures(root: Path, tests_path: str, markers: str) -> set[str]:
     """Run the suite and return the set of failing/erroring node ids."""
-    proc = subprocess.run(  # noqa: S603 - fixed argv, no shell
+    proc = subprocess.run(  # fixed argv, no shell
         [
             sys.executable, "-m", "pytest", tests_path,
             "-q", "--tb=no", "-rfE", "-p", "no:cacheprovider",

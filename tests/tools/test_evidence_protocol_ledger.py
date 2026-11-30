@@ -10,6 +10,8 @@ D7: a deadline without an offset is not a deadline.
 
 from __future__ import annotations
 
+from typing import Any
+
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -202,7 +204,7 @@ def test_command_timeout_never_outlives_the_budget() -> None:
     assert budget.command_timeout(now + timedelta(seconds=31)) == 0.0
 
 
-def base_config(tmp_path: Path) -> dict[str, object]:
+def base_config(tmp_path: Path) -> dict[str, Any]:
     return {
         "repositories": [
             {
@@ -228,7 +230,7 @@ def test_non_git_local_root_is_refused(tmp_path: Path) -> None:
 
 def test_relative_local_root_is_refused(tmp_path: Path) -> None:
     raw = base_config(tmp_path)
-    raw["repositories"][0]["local_root"] = "relative/path"  # type: ignore[index]
+    raw["repositories"][0]["local_root"] = "relative/path"
     with pytest.raises(ConfigError, match="LOCAL_ROOT_NOT_ABSOLUTE"):
         build_config(raw)
 
@@ -236,7 +238,7 @@ def test_relative_local_root_is_refused(tmp_path: Path) -> None:
 def test_duplicate_repository_id_is_refused(tmp_path: Path) -> None:
     (tmp_path / ".git").mkdir()
     raw = base_config(tmp_path)
-    raw["repositories"].append(dict(raw["repositories"][0]))  # type: ignore[union-attr,index]
+    raw["repositories"].append(dict(raw["repositories"][0]))
     with pytest.raises(ConfigError, match="DUPLICATE_REPOSITORY_ID"):
         build_config(raw)
 
@@ -244,7 +246,7 @@ def test_duplicate_repository_id_is_refused(tmp_path: Path) -> None:
 def test_zero_timeout_is_refused(tmp_path: Path) -> None:
     (tmp_path / ".git").mkdir()
     raw = base_config(tmp_path)
-    raw["budget"]["per_command_timeout_seconds"] = 0  # type: ignore[index]
+    raw["budget"]["per_command_timeout_seconds"] = 0
     with pytest.raises(ConfigError, match="per_command_timeout_seconds"):
         build_config(raw)
 
@@ -253,7 +255,7 @@ def test_prose_command_source_is_representable_but_named(tmp_path: Path) -> None
     """The config may declare it; :mod:`sandbox` is what refuses to run it."""
     (tmp_path / ".git").mkdir()
     raw = base_config(tmp_path)
-    raw["repositories"][0]["candidates"] = [  # type: ignore[index]
+    raw["repositories"][0]["candidates"] = [
         {
             "path": "report.json",
             "need_id": "N",
@@ -270,7 +272,7 @@ def test_prose_command_source_is_representable_but_named(tmp_path: Path) -> None
 def test_invalid_command_source_is_refused(tmp_path: Path) -> None:
     (tmp_path / ".git").mkdir()
     raw = base_config(tmp_path)
-    raw["repositories"][0]["candidates"] = [  # type: ignore[index]
+    raw["repositories"][0]["candidates"] = [
         {
             "path": "report.json",
             "need_id": "N",
@@ -285,7 +287,7 @@ def test_invalid_command_source_is_refused(tmp_path: Path) -> None:
 def test_absolute_candidate_path_is_refused(tmp_path: Path) -> None:
     (tmp_path / ".git").mkdir()
     raw = base_config(tmp_path)
-    raw["repositories"][0]["candidates"] = [  # type: ignore[index]
+    raw["repositories"][0]["candidates"] = [
         {"path": "/etc/passwd", "need_id": "N", "claims": [{"id": "c", "text": "t"}]}
     ]
     with pytest.raises(ConfigError, match="CANDIDATE_PATH_NOT_RELATIVE"):
@@ -295,7 +297,7 @@ def test_absolute_candidate_path_is_refused(tmp_path: Path) -> None:
 def test_non_string_field_is_refused(tmp_path: Path) -> None:
     (tmp_path / ".git").mkdir()
     raw = base_config(tmp_path)
-    raw["repositories"][0]["gitlab_project"] = 1220  # type: ignore[index]
+    raw["repositories"][0]["gitlab_project"] = 1220
     with pytest.raises(ConfigError, match="MISSING_FIELD"):
         build_config(raw)
 
@@ -303,7 +305,7 @@ def test_non_string_field_is_refused(tmp_path: Path) -> None:
 def test_whitespace_only_field_is_refused(tmp_path: Path) -> None:
     (tmp_path / ".git").mkdir()
     raw = base_config(tmp_path)
-    raw["repositories"][0]["remote_name"] = "   "  # type: ignore[index]
+    raw["repositories"][0]["remote_name"] = "   "
     with pytest.raises(ConfigError, match="MISSING_FIELD"):
         build_config(raw)
 
@@ -311,7 +313,7 @@ def test_whitespace_only_field_is_refused(tmp_path: Path) -> None:
 def test_unresolved_variable_anywhere_in_the_path_is_refused(tmp_path: Path) -> None:
     (tmp_path / ".git").mkdir()
     raw = base_config(tmp_path)
-    raw["repositories"][0]["local_root"] = "/opt/${EP_DEFINITELY_UNSET_VAR}/repo"  # type: ignore[index]
+    raw["repositories"][0]["local_root"] = "/opt/${EP_DEFINITELY_UNSET_VAR}/repo"
     with pytest.raises(ConfigError, match="UNRESOLVED_VARIABLE"):
         build_config(raw)
 
@@ -319,7 +321,7 @@ def test_unresolved_variable_anywhere_in_the_path_is_refused(tmp_path: Path) -> 
 def test_bare_dollar_is_not_treated_as_a_variable(tmp_path: Path) -> None:
     (tmp_path / ".git").mkdir()
     raw = base_config(tmp_path)
-    raw["repositories"][0]["local_root"] = "$"  # type: ignore[index]
+    raw["repositories"][0]["local_root"] = "$"
     with pytest.raises(ConfigError, match="LOCAL_ROOT_NOT_ABSOLUTE"):
         build_config(raw)
 
@@ -328,7 +330,7 @@ def test_resolved_variable_is_expanded(tmp_path: Path, monkeypatch: pytest.Monke
     (tmp_path / ".git").mkdir()
     monkeypatch.setenv("EP_TEST_ROOT", str(tmp_path))
     raw = base_config(tmp_path)
-    raw["repositories"][0]["local_root"] = "${EP_TEST_ROOT}"  # type: ignore[index]
+    raw["repositories"][0]["local_root"] = "${EP_TEST_ROOT}"
     config = build_config(raw)
     assert config.repositories[0].local_root == tmp_path.resolve()
 
@@ -336,7 +338,7 @@ def test_resolved_variable_is_expanded(tmp_path: Path, monkeypatch: pytest.Monke
 def test_boolean_metric_value_is_refused(tmp_path: Path) -> None:
     (tmp_path / ".git").mkdir()
     raw = base_config(tmp_path)
-    raw["repositories"][0]["candidates"] = [  # type: ignore[index]
+    raw["repositories"][0]["candidates"] = [
         {
             "path": "r.json",
             "need_id": "N",
@@ -351,7 +353,7 @@ def test_metric_without_a_type_is_accepted_by_the_parser(tmp_path: Path) -> None
     """Typing is a claim-boundary question, not a parse error."""
     (tmp_path / ".git").mkdir()
     raw = base_config(tmp_path)
-    raw["repositories"][0]["candidates"] = [  # type: ignore[index]
+    raw["repositories"][0]["candidates"] = [
         {
             "path": "r.json",
             "need_id": "N",
@@ -365,7 +367,7 @@ def test_metric_without_a_type_is_accepted_by_the_parser(tmp_path: Path) -> None
 def test_candidate_without_claims_is_refused(tmp_path: Path) -> None:
     (tmp_path / ".git").mkdir()
     raw = base_config(tmp_path)
-    raw["repositories"][0]["candidates"] = [  # type: ignore[index]
+    raw["repositories"][0]["candidates"] = [
         {"path": "r.json", "need_id": "N", "claims": []}
     ]
     with pytest.raises(ConfigError, match="claims"):
@@ -406,7 +408,7 @@ def test_every_substituted_field_is_expanded_not_only_the_root(
     (tmp_path / ".git").mkdir()
     monkeypatch.delenv("EP_TEST_REMOTE", raising=False)
     raw = base_config(tmp_path)
-    raw["repositories"][0]["remote_name"] = "${EP_TEST_REMOTE}"  # type: ignore[index]
+    raw["repositories"][0]["remote_name"] = "${EP_TEST_REMOTE}"
     with pytest.raises(ConfigError, match="UNRESOLVED_VARIABLE"):
         build_config(raw)
 

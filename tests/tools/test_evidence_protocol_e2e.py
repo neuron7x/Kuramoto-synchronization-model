@@ -11,6 +11,8 @@ report verifies under ``sed`` + ``sha256sum``.
 
 from __future__ import annotations
 
+from typing import Any
+
 import os
 import shutil
 import subprocess
@@ -67,7 +69,7 @@ def workspace(tmp_path: Path) -> Path:
     return local
 
 
-def config_for(local: Path, *, with_reproduction: bool = False) -> dict[str, object]:
+def config_for(local: Path, *, with_reproduction: bool = False) -> dict[str, Any]:
     candidates: list[dict[str, object]] = [
         {
             "path": "report.json",
@@ -223,8 +225,8 @@ def test_metric_that_lives_in_command_output_is_located_only_after_running_it(
 ) -> None:
     """A counter script's number is in stdout, not on disk — and stdout is hashed."""
     raw = config_for(workspace)
-    candidates = raw["repositories"][0]["candidates"]  # type: ignore[index]
-    candidates[2]["reproduction"] = {  # type: ignore[index]
+    candidates = raw["repositories"][0]["candidates"]
+    candidates[2]["reproduction"] = {
         "command": "printf 'tests_run 257\\n'",
         "source": "OPERATOR",
     }
@@ -248,7 +250,7 @@ def test_path_escape_halts_the_run(workspace: Path) -> None:
     outside.write_text("{}\n", encoding="utf-8")
     (workspace / "escape.json").symlink_to(outside)
     raw = config_for(workspace)
-    raw["repositories"][0]["candidates"].append(  # type: ignore[index,union-attr]
+    raw["repositories"][0]["candidates"].append(
         {"path": "escape.json", "need_id": "TRACE", "claims": [{"id": "escape", "text": "x"}]}
     )
     config = build_config(raw)
@@ -325,7 +327,7 @@ def test_g4_passes_when_the_command_ran_even_without_isolation(workspace: Path) 
 
 def test_g4_is_partial_when_the_command_fails(workspace: Path) -> None:
     raw = config_for(workspace)
-    raw["repositories"][0]["candidates"][0]["reproduction"] = {  # type: ignore[index]
+    raw["repositories"][0]["candidates"][0]["reproduction"] = {
         "command": "false",
         "source": "OPERATOR",
     }
@@ -347,7 +349,7 @@ def test_exceeded_budget_fails_g9_and_says_so_in_the_freeze(workspace: Path) -> 
 
 def test_absent_candidate_renders_dashes_and_stays_unresolvable(workspace: Path) -> None:
     raw = config_for(workspace)
-    raw["repositories"][0]["candidates"].append(  # type: ignore[index,union-attr]
+    raw["repositories"][0]["candidates"].append(
         {
             "path": "never-written.json",
             "need_id": "TRACE",
@@ -373,7 +375,7 @@ def test_gate_evidence_digests_are_computed_over_the_facts(workspace: Path, tmp_
     empty = tmp_path / "empty-repo"
     sp.run(["git", "init", "-b", "main", str(empty)], check=True, capture_output=True)
     raw = config_for(workspace)
-    raw["repositories"].append(  # type: ignore[union-attr]
+    raw["repositories"].append(
         {
             "id": "empty",
             "local_root": str(empty),

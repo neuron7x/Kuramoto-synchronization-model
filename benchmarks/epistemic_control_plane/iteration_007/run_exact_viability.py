@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 
-from geosync.epistemic.quorum_viability import (  # noqa: E402
+from geosync.epistemic.quorum_viability import (
     ViabilityStatus,
     classify_viability,
     exact_quorum_interval,
