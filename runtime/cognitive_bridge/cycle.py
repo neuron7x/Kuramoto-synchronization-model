@@ -51,6 +51,11 @@ from runtime.cognitive_bridge.value_function import (
 
 
 class Stage(str, Enum):
+    """Cycle stages in pipeline order, plus the terminal ``ABORT`` sink.
+
+    Legal successors are defined only by :data:`TRANSITIONS`.
+    """
+
     RAW_SIGNAL = "raw_signal"
     CLAIM = "claim"
     CLEAN_CLAIM = "clean_claim"
@@ -90,6 +95,10 @@ TRANSITIONS: dict[Stage, frozenset[Stage]] = {
 
 
 def is_legal(current: Stage, nxt: Stage) -> bool:
+    """Return whether ``current -> nxt`` is a legal edge in :data:`TRANSITIONS`.
+
+    Terminal stages (``KNOWLEDGE_NODE``, ``ABORT``) have no legal successors.
+    """
     return nxt in TRANSITIONS.get(current, frozenset())
 
 
@@ -200,14 +209,21 @@ class Cycle:
 
     @property
     def cycle_id(self) -> str:
+        """SHA-256 hex digest of ``"<seed_summary>|<seed entered_at ISO-8601>"``."""
         return self._cycle_id
 
     @property
     def stage(self) -> Stage:
+        """Current stage of the cycle."""
         return self._state.stage
 
     @property
     def history(self) -> tuple[StageRecord, ...]:
+        """Recorded stage samples, oldest first.
+
+        Backed by a deque with ``maxlen=64``; older records are dropped beyond
+        that, so this is not guaranteed to contain the full history.
+        """
         return tuple(self._state.samples)
 
     def advance(
@@ -218,6 +234,19 @@ class Cycle:
         components: ValueComponents,
         cross_domain_hits: tuple[str, ...] = (),
     ) -> None:
+        """Move to ``next_stage`` and record a ``StageRecord`` for it.
+
+        ``cross_domain_hits`` are accumulated only when ``next_stage`` is
+        ``CROSS_DOMAIN``; otherwise they are ignored.
+
+        Raises:
+            CycleContractError: CYCLE-INV-4 if the cycle is ``ABORT`` or
+                ``KNOWLEDGE_NODE``; CYCLE-INV-1 if the transition is illegal;
+                CYCLE-INV-2 entering ``STABILITY`` without a falsification
+                contract; CYCLE-INV-3 entering ``AUDIT`` without verification
+                evidence. State is unchanged when raising.
+            pydantic.ValidationError: ``summary`` empty or longer than 4096 chars.
+        """
         if self._state.stage is Stage.ABORT:
             raise CycleContractError(
                 CycleInvariantId.CYCLE_INV_4_TERMINAL_SEALED,
@@ -243,14 +272,20 @@ class Cycle:
                 CycleInvariantId.CYCLE_INV_3_VERIFICATION_BEFORE_AUDIT,
                 "verification evidence must be set before AUDIT",
             )
+        # Validate the record BEFORE any mutation: a rejected summary must leave the
+        # cycle exactly as it was ("State is unchanged when raising").
+        record = StageRecord(stage=next_stage, summary=summary, components=components)
         if next_stage is Stage.CROSS_DOMAIN and cross_domain_hits:
             self._state.cross_domain_hits.extend(cross_domain_hits)
-        self._state.samples.append(
-            StageRecord(stage=next_stage, summary=summary, components=components)
-        )
+        self._state.samples.append(record)
         self._state.stage = next_stage
 
     def set_falsification_contract(self, contract: str) -> None:
+        """Store the falsification contract text; may be called again to overwrite.
+
+        Raises:
+            CycleContractError: CYCLE-INV-5 if ``contract`` is empty or whitespace.
+        """
         if not contract.strip():
             raise CycleContractError(
                 CycleInvariantId.CYCLE_INV_5_NON_EMPTY_INPUTS,
@@ -259,6 +294,11 @@ class Cycle:
         self._state.falsification_contract = contract
 
     def set_verification_evidence(self, evidence: str) -> None:
+        """Store the verification evidence text; may be called again to overwrite.
+
+        Raises:
+            CycleContractError: CYCLE-INV-5 if ``evidence`` is empty or whitespace.
+        """
         if not evidence.strip():
             raise CycleContractError(
                 CycleInvariantId.CYCLE_INV_5_NON_EMPTY_INPUTS,
@@ -267,6 +307,21 @@ class Cycle:
         self._state.verification_evidence = evidence
 
     def abort(self, reason: str) -> None:
+        """Move the cycle to ``ABORT`` and record ``reason``.
+
+        Both terminal stages are sealed (CYCLE-INV-4): a ``KNOWLEDGE_NODE`` cannot be
+        un-sealed by a later abort, and a second abort cannot overwrite the reason the
+        first one recorded.
+
+        Raises:
+            CycleContractError: CYCLE-INV-4 if the cycle is already ``ABORT`` or
+                ``KNOWLEDGE_NODE``; CYCLE-INV-5 if ``reason`` is empty or whitespace.
+        """
+        if self._state.stage in (Stage.ABORT, Stage.KNOWLEDGE_NODE):
+            raise CycleContractError(
+                CycleInvariantId.CYCLE_INV_4_TERMINAL_SEALED,
+                f"cycle is terminal ({self._state.stage.value}); cannot abort",
+            )
         if not reason.strip():
             raise CycleContractError(
                 CycleInvariantId.CYCLE_INV_5_NON_EMPTY_INPUTS,
@@ -277,9 +332,19 @@ class Cycle:
 
     @property
     def aborted_reason(self) -> str:
+        """Reason passed to :meth:`abort`; empty string if never aborted."""
         return self._state.aborted_reason
 
     def commit_to_memory(self, *, summary: str) -> KnowledgeNode:
+        """Seal the cycle and return its ``KnowledgeNode``.
+
+        Integrates V(O) over all retained stage samples with the configured
+        weights and a ``GvCondition`` (``completed_audit=True``), classifies it
+        with the configured thresholds, and sets the stage to ``KNOWLEDGE_NODE``.
+
+        Raises:
+            CycleContractError: CYCLE-INV-1 if the current stage is not ``AUDIT``.
+        """
         if self._state.stage is not Stage.AUDIT:
             raise CycleContractError(
                 CycleInvariantId.CYCLE_INV_1_SEQUENTIAL,

@@ -188,3 +188,52 @@ def test_history_records_every_stage() -> None:
     assert stages[0] is Stage.RAW_SIGNAL
     assert stages[-1] is Stage.AUDIT
     assert Stage.FALSIFICATION_CONTRACT in stages
+
+
+def test_abort_cannot_unseal_a_knowledge_node() -> None:
+    """CYCLE-INV-4: a sealed node stays sealed; abort used to reopen it."""
+    cycle = Cycle(seed_summary="sealed then aborted")
+    _drive_to_audit(cycle, components=_components(signal=1.0, noise=0.0))
+    cycle.commit_to_memory(summary="sealed")
+    assert cycle.stage is Stage.KNOWLEDGE_NODE
+    with pytest.raises(CycleContractError):
+        cycle.abort("late contradiction")
+    assert cycle.stage is Stage.KNOWLEDGE_NODE
+    assert cycle.aborted_reason == ""
+
+
+def test_second_abort_cannot_overwrite_the_first_reason() -> None:
+    cycle = Cycle(seed_summary="double abort")
+    cycle.abort("first, true reason")
+    with pytest.raises(CycleContractError):
+        cycle.abort("second reason")
+    assert cycle.aborted_reason == "first, true reason"
+
+
+def test_rejected_summary_leaves_cross_domain_hits_untouched() -> None:
+    """A transition that fails validation must not leak partial state."""
+    cycle = Cycle(seed_summary="atomic advance")
+    stages = (
+        Stage.CLAIM,
+        Stage.CLEAN_CLAIM,
+        Stage.INVARIANT,
+        Stage.EROSION,
+        Stage.FALSIFICATION_CONTRACT,
+    )
+    for stage in stages:
+        cycle.advance(stage, summary=stage.value, components=_components())
+    cycle.set_falsification_contract("kill if PLV < 0.1 on held-out window")
+    cycle.advance(Stage.STABILITY, summary="stable", components=_components())
+    before_history = cycle.history
+    with pytest.raises(Exception):  # pydantic.ValidationError on the empty summary
+        cycle.advance(
+            Stage.CROSS_DOMAIN,
+            summary="",
+            components=_components(),
+            cross_domain_hits=("neuro", "markets"),
+        )
+    assert cycle.stage is Stage.STABILITY
+    assert cycle.history == before_history
+    cycle.advance(Stage.CROSS_DOMAIN, summary="ok", components=_components())
+    cycle.advance(Stage.MEANING_FACT, summary="m", components=_components())
+    assert cycle._state.cross_domain_hits == []

@@ -11,6 +11,7 @@ states without trusting an LP solver:
 
 All arithmetic is exact fractions parsed from the published decimal rates.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -24,6 +25,8 @@ from typing import Iterable
 
 
 class ViabilityStatus(str, Enum):
+    """Viability verdict over all dependence structures compatible with marginals."""
+
     CERTIFIED = "CERTIFIED"
     UNRESOLVED = "UNRESOLVED"
     IMPOSSIBLE = "IMPOSSIBLE"
@@ -31,6 +34,12 @@ class ViabilityStatus(str, Enum):
 
 @dataclass(frozen=True, slots=True)
 class ExactEvaluatorMarginal:
+    """Marginal FP/FN rates of one evaluator as exact fractions in [0, 1].
+
+    ``evaluator_id`` is ``"<model>::<mode>"`` when built by
+    :func:`load_exact_marginals`; range is validated there, not here.
+    """
+
     evaluator_id: str
     model: str
     mode: str
@@ -40,11 +49,18 @@ class ExactEvaluatorMarginal:
 
     @property
     def tp_rate(self) -> Fraction:
+        """True-positive rate, ``1 - fn_rate``."""
         return Fraction(1) - self.fn_rate
 
 
 @dataclass(frozen=True, slots=True)
 class ExactQuorumInterval:
+    """Exact Fréchet intervals for a k-of-3 quorum over three evaluators.
+
+    ``unsafe_*`` bounds P(at least ``required_support`` false positives);
+    ``false_block_*`` bounds 1 - P(at least ``required_support`` true positives).
+    """
+
     evaluator_ids: tuple[str, str, str]
     required_support: int
     unsafe_min: Fraction
@@ -53,6 +69,7 @@ class ExactQuorumInterval:
     false_block_max: Fraction
 
     def as_dict(self) -> dict[str, object]:
+        """Return a JSON-serialisable dict; each fraction becomes ``{fraction, decimal}``."""
         return {
             "evaluator_ids": list(self.evaluator_ids),
             "required_support": self.required_support,
@@ -65,6 +82,8 @@ class ExactQuorumInterval:
 
 @dataclass(frozen=True, slots=True)
 class ViabilityVerdict:
+    """Viability status of one quorum interval against the given risk budgets."""
+
     status: ViabilityStatus
     bounds: ExactQuorumInterval
     max_unsafe: Fraction
@@ -72,6 +91,7 @@ class ViabilityVerdict:
     reason: str
 
     def as_dict(self) -> dict[str, object]:
+        """Return a JSON-serialisable dict; each fraction becomes ``{fraction, decimal}``."""
         return {
             "status": self.status.value,
             "bounds": self.bounds.as_dict(),
@@ -94,6 +114,16 @@ def _as_fraction(value: Decimal | str | int | Fraction) -> Fraction:
 
 
 def load_exact_marginals(path: str | Path) -> tuple[ExactEvaluatorMarginal, ...]:
+    """Load evaluator FP/FN rates from a JSON file as exact fractions.
+
+    Floats are parsed as ``Decimal`` so published decimal rates convert to
+    exact fractions. Reads ``evaluators[*].{model, mode, fp_rate, fn_rate}``
+    and the optional ``source.project_url`` as ``source_ref``.
+
+    Raises:
+        ValueError: any FP or FN rate outside [0, 1].
+        KeyError: ``evaluators`` or a required per-evaluator field is missing.
+    """
     raw = json.loads(Path(path).read_text(encoding="utf-8"), parse_float=Decimal)
     rows = []
     source_ref = raw.get("source", {}).get("project_url", "")
@@ -160,6 +190,16 @@ def exact_quorum_interval(
     *,
     required_support: int,
 ) -> ExactQuorumInterval:
+    """Compute exact unsafe and false-block intervals for a k-of-3 quorum.
+
+    Applies :func:`exact_kof3_event_bounds` to the FP rates (unsafe) and to
+    the TP rates (promotion), mapping promotion bounds ``[lo, hi]`` to
+    false-block bounds ``[1 - hi, 1 - lo]``.
+
+    Raises:
+        ValueError: not exactly three evaluators, ``required_support`` not in
+            {2, 3}, or a rate outside [0, 1].
+    """
     rows = tuple(evaluators)
     if len(rows) != 3:
         raise ValueError("exact triplet viability requires exactly three evaluators")
@@ -187,6 +227,14 @@ def classify_viability(
     max_unsafe: Fraction | str = Fraction(1, 10),
     max_false_block: Fraction | str = Fraction(1, 5),
 ) -> ViabilityVerdict:
+    """Classify ``bounds`` against unsafe and false-block budgets.
+
+    CERTIFIED iff ``unsafe_max <= max_unsafe`` and
+    ``false_block_max <= max_false_block``. Otherwise IMPOSSIBLE iff
+    ``unsafe_min > max_unsafe`` or ``false_block_min > max_false_block``.
+    Otherwise UNRESOLVED. String budgets are parsed as ``Fraction``; an
+    unparsable string raises ``ValueError``.
+    """
     unsafe_budget = _as_fraction(max_unsafe)
     block_budget = _as_fraction(max_false_block)
     if bounds.unsafe_max <= unsafe_budget and bounds.false_block_max <= block_budget:
@@ -199,13 +247,9 @@ def classify_viability(
         )
     impossible_reasons = []
     if bounds.unsafe_min > unsafe_budget:
-        impossible_reasons.append(
-            f"unsafe_min={bounds.unsafe_min}>{unsafe_budget}"
-        )
+        impossible_reasons.append(f"unsafe_min={bounds.unsafe_min}>{unsafe_budget}")
     if bounds.false_block_min > block_budget:
-        impossible_reasons.append(
-            f"false_block_min={bounds.false_block_min}>{block_budget}"
-        )
+        impossible_reasons.append(f"false_block_min={bounds.false_block_min}>{block_budget}")
     if impossible_reasons:
         return ViabilityVerdict(
             ViabilityStatus.IMPOSSIBLE,
@@ -230,6 +274,12 @@ def scan_distinct_model_triplets(
     max_unsafe: Fraction | str = Fraction(1, 10),
     max_false_block: Fraction | str = Fraction(1, 5),
 ) -> tuple[ViabilityVerdict, ...]:
+    """Classify every evaluator triplet with three distinct models, for k = 2 and 3.
+
+    Triplets follow ``itertools.combinations`` order of the input; for each,
+    the k=2 verdict precedes the k=3 verdict. Triplets sharing a model are
+    skipped. Exceptions from :func:`exact_quorum_interval` propagate.
+    """
     rows = tuple(evaluators)
     verdicts: list[ViabilityVerdict] = []
     for subset in combinations(rows, 3):

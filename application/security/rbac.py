@@ -134,6 +134,13 @@ class AttributeConstraint:
         *,
         identity: AdminIdentity,
     ) -> bool:
+        """Return whether the normalised attribute ``values`` satisfy this constraint.
+
+        Fail-closed: ``None`` or an empty set returns ``False`` regardless of flags.
+        Otherwise ``allow_any`` accepts any non-empty value; ``allow_subject``
+        accepts when ``identity.subject.lower()`` is among ``values``; else the
+        result is whether ``values`` intersects ``allowed_values``.
+        """
         if values is None or not values:
             return False
         if self.allow_any:
@@ -159,6 +166,13 @@ class PermissionGrant:
         attributes: Mapping[str, set[str]],
         identity: AdminIdentity,
     ) -> bool:
+        """Return whether this grant covers ``resource``/``action`` for ``identity``.
+
+        Requires exact equality of ``resource`` and ``action`` (callers pass
+        normalised lower-case tokens) and that every attribute constraint is
+        satisfied by ``attributes[constraint.name]``; a missing attribute fails
+        its constraint. A grant with no constraints matches on resource/action alone.
+        """
         if self.resource != resource or self.action != action:
             return False
         return all(
@@ -178,6 +192,12 @@ class ResolvedPermission:
 
 @dataclass(frozen=True)
 class RoleDefinition:
+    """Parsed RBAC role: name, description, direct permissions, inherited role names.
+
+    ``inherits`` lists parent role names whose permissions are merged by
+    :class:`RBACPolicy`; unknown or circular parents are rejected there.
+    """
+
     name: str
     description: str
     permissions: tuple[PermissionGrant, ...]
@@ -196,9 +216,15 @@ class TemporaryAccessGrant:
 
     @property
     def subject_key(self) -> str:
+        """Subject normalised by strip + lower-case; raises ``ValueError`` if empty."""
         return _normalise_subject(self.subject)
 
     def as_resolved_permission(self) -> ResolvedPermission:
+        """Wrap the grant as a ``ResolvedPermission``.
+
+        The source is ``"temporary:<reason>"`` and ``temporary`` is ``True``.
+        Expiry is not checked here.
+        """
         return ResolvedPermission(
             permission=self.permission,
             source=f"temporary:{self.reason}",
@@ -268,9 +294,18 @@ class RBACPolicy:
         return tuple(resolved.values())
 
     def permissions_for_role(self, role_name: str) -> tuple[ResolvedPermission, ...]:
+        """Return resolved permissions (direct + inherited) for ``role_name``.
+
+        Unknown roles return an empty tuple; no exception is raised.
+        """
         return self._resolved_permissions.get(role_name, ())
 
     def roles_granting(self, resource: str, action: str) -> tuple[str, ...]:
+        """Return sorted names of roles whose resolved permissions include the pair.
+
+        Attribute constraints are ignored; ``resource`` and ``action`` are matched
+        exactly against the index (no normalisation is applied here).
+        """
         key = (resource, action)
         roles = self._permission_index.get(key, set())
         return tuple(sorted(roles))
@@ -278,6 +313,8 @@ class RBACPolicy:
 
 @dataclass(frozen=True)
 class RBACConfiguration:
+    """Loaded RBAC configuration: the role policy and the parsed temporary grants."""
+
     policy: RBACPolicy
     temporary_grants: tuple[TemporaryAccessGrant, ...]
 
@@ -301,10 +338,16 @@ class AuthorizationGateway:
         self._lock = threading.Lock()
 
     def register_temporary_grants(self, grants: Sequence[TemporaryAccessGrant]) -> None:
+        """Add each grant in ``grants`` via :meth:`add_temporary_grant`."""
         for grant in grants:
             self.add_temporary_grant(grant)
 
     def add_temporary_grant(self, grant: TemporaryAccessGrant) -> None:
+        """Store ``grant`` under its normalised subject key, kept sorted by ``expires_at``.
+
+        Thread-safe (holds the gateway lock). Expired grants are not rejected
+        here; they are pruned lazily during evaluation.
+        """
         with self._lock:
             bucket = self._temporary.setdefault(grant.subject_key, [])
             bucket.append(grant)
@@ -318,6 +361,20 @@ class AuthorizationGateway:
         action: str,
         attributes: Mapping[str, Any] | None = None,
     ) -> AuthorizationDecision:
+        """Evaluate an access request without logging or raising on denial.
+
+        ``resource`` and ``action`` are stripped and lower-cased; empty values
+        raise ``ValueError``. Role permissions of ``identity.role_set`` are
+        checked first (roles in sorted order), then the subject's temporary
+        grants with ``expires_at >= clock()``; expired grants are pruned. The
+        first matching permission yields ``allowed=True`` with its source.
+
+        Returns:
+            ``AuthorizationDecision``. On denial ``failure_reason`` is
+            ``"attribute_mismatch"`` if some resource/action-matching permission
+            failed its attribute constraints, else ``"missing_role"``;
+            ``required_roles`` lists roles granting the pair.
+        """
         raw_attributes = dict(attributes or {})
         normalised_resource = _normalise_token(resource, label="resource")
         normalised_action = _normalise_token(action, label="action")
@@ -398,6 +455,19 @@ class AuthorizationGateway:
         attributes: Mapping[str, Any] | None = None,
         request: Request | None = None,
     ) -> AuthorizationDecision:
+        """Evaluate the request, audit-log the outcome, and raise on denial.
+
+        Allowed decisions are logged and audit-logged as ``authorization.allow``
+        and returned. Denials are logged as ``authorization.deny`` and then fail
+        closed. The client IP for the audit record is taken from ``request``
+        (``X-Forwarded-For`` first entry, ``X-Real-IP``, client host, else
+        ``"unknown"``).
+
+        Raises:
+            HTTPException: 403 with ``message``, ``resource``, ``action`` and,
+                when present, ``required_roles`` and ``failure_reason``.
+            ValueError: empty ``resource`` or ``action`` (from :meth:`evaluate`).
+        """
         decision = self.evaluate(
             identity=identity,
             resource=resource,
@@ -611,6 +681,20 @@ def _parse_temporary_grant(payload: Mapping[str, Any]) -> TemporaryAccessGrant:
 
 
 def load_rbac_configuration(path: Path) -> RBACConfiguration:
+    """Parse a YAML RBAC policy file into an :class:`RBACConfiguration`.
+
+    The file must contain a ``roles`` mapping (name -> mapping with a
+    non-empty ``description``, a non-empty ``permissions`` sequence and
+    optional ``inherits``) and may contain a ``temporary_grants`` sequence.
+
+    Raises:
+        FileNotFoundError: ``path`` does not exist.
+        ValueError: missing/malformed ``roles``, role or grant entries that
+            are not mappings, ``temporary_grants`` that is neither a sequence
+            nor empty, any field-level validation failure while parsing, an
+            empty ``roles`` mapping, or circular role inheritance.
+        KeyError: an ``inherits`` entry names an undefined role.
+    """
     if not path.exists():
         raise FileNotFoundError(f"RBAC policy file not found: {path}")
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
@@ -645,6 +729,11 @@ def build_authorization_gateway(
     clock: Callable[[], datetime] | None = None,
     logger: logging.Logger | None = None,
 ) -> AuthorizationGateway:
+    """Load the policy at ``policy_path`` and return a configured gateway.
+
+    The temporary grants from the file are registered on the gateway.
+    Propagates every exception raised by :func:`load_rbac_configuration`.
+    """
     configuration = load_rbac_configuration(policy_path)
     gateway = AuthorizationGateway(
         policy=configuration.policy,

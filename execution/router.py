@@ -39,6 +39,11 @@ class OrderStateNormalizer:
     status_overrides: Mapping[str, OrderStatus] = field(default_factory=dict)
 
     def normalize(self, order: Order) -> NormalizedOrderState:
+        """Return the order's normalised state.
+
+        ``status`` is replaced by ``status_overrides[order.order_id]`` when the
+        order has an id present in the overrides; other fields are copied as-is.
+        """
         status = order.status
         if order.order_id and order.order_id in self.status_overrides:
             status = self.status_overrides[order.order_id]
@@ -57,6 +62,12 @@ class ErrorMapper:
     mapping: Mapping[str, type[OrderError]] = field(default_factory=dict)
 
     def translate(self, error: Exception) -> Exception:
+        """Map ``error`` to a canonical exception by substring match on ``str(error)``.
+
+        Mapping entries are tried in iteration order; the first token found in
+        the message yields ``exc_type(message)`` (returned, not raised). If no
+        token matches, the original ``error`` object is returned.
+        """
         message = str(error)
         for token, exc_type in self.mapping.items():
             if token in message:
@@ -72,6 +83,14 @@ class SlippageModel:
     limit_buffer_bps: float = 10.0
 
     def apply(self, order: Order) -> Order:
+        """Return a copy of ``order`` with the limit price widened by buffer + slippage.
+
+        MARKET orders and orders with ``price`` ``None`` or ``<= 0`` are returned
+        as unmodified copies. Otherwise the adjustment is
+        ``price * (limit_buffer_bps + max_slippage_bps) / 10_000`` (bps), added
+        for BUY and subtracted for other sides, with the result floored at
+        ``1e-8``. The input order is not mutated.
+        """
         adjusted = replace(order)
         if order.order_type is OrderType.MARKET:
             return adjusted
@@ -104,14 +123,17 @@ class ExecutionRoute:
     operation_timeout: float | None = 0.75
 
     def apply_slippage(self, order: Order) -> Order:
+        """Apply the route's slippage model; return ``order`` unchanged if none is set."""
         if self.slippage_model is None:
             return order
         return self.slippage_model.apply(order)
 
     def normalize(self, order: Order) -> NormalizedOrderState:
+        """Normalise ``order`` using this route's :class:`OrderStateNormalizer`."""
         return self.normalizer.normalize(order)
 
     def translate_error(self, error: Exception) -> Exception:
+        """Translate ``error`` using this route's :class:`ErrorMapper` (returns, never raises)."""
         return self.error_mapper.translate(error)
 
 
@@ -132,6 +154,14 @@ class ResilientExecutionRouter:
         *,
         backup: ExecutionRoute | None = None,
     ) -> None:
+        """Register ``primary`` under ``name`` (case-insensitive), with optional ``backup``.
+
+        The backup is stored under ``"<name>__backup"`` and used for failover
+        by :meth:`place_order` and :meth:`cancel_order`.
+
+        Raises:
+            ValueError: the route name or its backup key is already registered.
+        """
         key = name.lower()
         if key in self._routes:
             raise ValueError(f"Route '{name}' already registered")
@@ -278,6 +308,21 @@ class ResilientExecutionRouter:
         *,
         idempotency_key: str | None = None,
     ) -> NormalizedOrderState:
+        """Place ``order`` on ``route_name``, failing over to the backup route on error.
+
+        If ``idempotency_key`` was already recorded, the stored order is fetched
+        from the route that placed it and returned without placing a new order.
+        Otherwise the route's slippage model is applied, the call runs through
+        the route's resilience profile with ``operation_timeout`` seconds, and on
+        success the key is recorded against the resulting ``order_id``.
+
+        Raises:
+            LookupError: unknown ``route_name``.
+            TransientOrderError: the primary route's resilience policy rejects
+                the request before any attempt.
+            Exception: the primary error (translated) when no usable backup
+                exists, or the backup's translated error chained from the primary.
+        """
         if idempotency_key is not None:
             existing = self._idempotency.get(idempotency_key)
             if existing is not None:
@@ -299,6 +344,18 @@ class ResilientExecutionRouter:
         )
 
     def cancel_order(self, route_name: str, order_id: str) -> bool:
+        """Cancel ``order_id`` on ``route_name``, failing over to the backup on error.
+
+        Returns the connector's boolean result. No timeout wrapper or
+        idempotency tracking is applied.
+
+        Raises:
+            LookupError: unknown ``route_name``.
+            TransientOrderError: the primary route's resilience policy rejects
+                the request before any attempt.
+            Exception: the primary error (translated) when no usable backup
+                exists, or the backup's translated error chained from the primary.
+        """
         route_key, route = self._resolve_route(route_name)
         resilience = route.resilience
         if not resilience.allow_request():
@@ -355,15 +412,30 @@ class ResilientExecutionRouter:
             return result
 
     def fetch_order(self, route_name: str, order_id: str) -> NormalizedOrderState:
+        """Fetch ``order_id`` from the route's connector and return its normalised state.
+
+        No resilience, failover or timeout handling; raises ``LookupError`` for
+        an unknown route and propagates connector exceptions.
+        """
         _, route = self._resolve_route(route_name)
         order = route.connector.fetch_order(order_id)
         return route.normalize(order)
 
     def open_orders(self, route_name: str) -> Iterable[NormalizedOrderState]:
+        """Return normalised states of the route connector's open orders, as a list.
+
+        No resilience, failover or timeout handling; raises ``LookupError`` for
+        an unknown route.
+        """
         _, route = self._resolve_route(route_name)
         return [route.normalize(order) for order in route.connector.open_orders()]
 
     def get_positions(self, route_name: str) -> list[dict]:
+        """Return the route connector's positions unchanged.
+
+        No resilience, failover or timeout handling; raises ``LookupError`` for
+        an unknown route.
+        """
         _, route = self._resolve_route(route_name)
         return route.connector.get_positions()
 
