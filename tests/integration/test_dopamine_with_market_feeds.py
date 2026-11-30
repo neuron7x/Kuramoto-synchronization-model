@@ -345,7 +345,7 @@ class TestLatencyImpact:
             assert avg_latency < 100, f"{recording_name}: Average latency too high"
             assert max_latency < 150, f"{recording_name}: Max latency too high"
             assert all(
-                lat >= 0 for lat in latencies  # noqa: E741 - using lat instead of l
+                lat >= 0 for lat in latencies
             ), f"{recording_name}: Negative latency detected"
 
     def test_timestamp_monotonicity(self):

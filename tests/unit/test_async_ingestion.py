@@ -521,7 +521,7 @@ class TestBinanceWebSocketStream:
 
         from core.data.async_ingestion import BinanceWebSocketStream
 
-        _stream = BinanceWebSocketStream("BTCUSDT")  # noqa: F841
+        _stream = BinanceWebSocketStream("BTCUSDT")
 
         # Remove websockets from sys.modules if present to simulate missing library
         ws_module = sys.modules.pop("websockets", None)

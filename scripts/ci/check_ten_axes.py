@@ -234,7 +234,7 @@ class Probe:
         self.state, self.reason = "UNMEASURED", ""
         try:
             debt, population = self.fn()
-        except Exception as exc:  # noqa: BLE001 -- reported, never swallowed
+        except Exception as exc:  # Reported, never swallowed.
             self.reason = f"{type(exc).__name__}: {exc}"
             return
         if population <= 0:

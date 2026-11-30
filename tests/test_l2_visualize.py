@@ -18,7 +18,7 @@ import pytest
 
 pytest.importorskip("matplotlib")
 
-from research.microstructure.visualize import FigurePaths, render_all  # noqa: E402
+from research.microstructure.visualize import FigurePaths, render_all
 
 _PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 

@@ -17,7 +17,8 @@ from pydantic import ValidationError as PydanticValidationError
 os.environ.setdefault("GEOSYNC_ADMIN_TOKEN", "import-admin-token")
 os.environ.setdefault("GEOSYNC_AUDIT_SECRET", "import-audit-secret")
 
-from application.api.service import (  # noqa: E402  - environment variables must be set before import
+# Configure the environment before importing the application.
+from application.api.service import (
     FeatureRequest,
     FeatureResponse,
     PredictionRequest,

@@ -12,9 +12,10 @@ os.environ.setdefault("GEOSYNC_OAUTH2_JWKS_URI", "https://issuer.geosync.test/jw
 os.environ.setdefault("GEOSYNC_AUDIT_SECRET", "import-audit-secret")
 os.environ.setdefault("GEOSYNC_RBAC_AUDIT_SECRET", "import-rbac-secret")
 
+# Configure the environment before importing the application.
 from application.api.service import (
     create_app,
-)  # noqa: E402  - env vars must be set before import
+)
 from application.settings import AdminApiSettings
 from tests.api.openapi_spec import (
     EXPECTED_OPENAPI_VERSION,

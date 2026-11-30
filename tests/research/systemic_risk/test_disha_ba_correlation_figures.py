@@ -21,7 +21,7 @@ import pytest
 pytest.importorskip("matplotlib")
 pytest.importorskip("networkx")
 
-from tools.build_disha_ba_correlation_figures import (  # noqa: E402
+from tools.build_disha_ba_correlation_figures import (
     BuildOptions,
     build_article_artifact,
     build_correlation_matrix,
