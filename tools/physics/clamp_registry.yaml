@@ -55,7 +55,7 @@ clamps:
   - core/indicators/fractal_gcl.py:58
   - core/indicators/novelty.py:19
   - core/indicators/novelty.py:20
-  - core/indicators/temporal_ricci.py:335
+  - core/indicators/temporal_ricci.py:421
   - core/kuramoto/contracts.py:370
   - core/kuramoto/contracts.py:452
   - core/kuramoto/contracts.py:506
@@ -74,11 +74,11 @@ clamps:
   test_ref: tests/tools/test_numerical_policy.py::test_floor_builtin_clamps_are_registered
   metadata_field: floor constant (0.0 or named eps) on a non-negative scalar
   sites:
-  - core/indicators/temporal_ricci.py:320
-  - core/indicators/temporal_ricci.py:431
-  - core/indicators/temporal_ricci.py:432
+  - core/indicators/temporal_ricci.py:381
+  - core/indicators/temporal_ricci.py:517
+  - core/indicators/temporal_ricci.py:518
   - core/indicators/temporal_ricci.py:79
-  - core/indicators/temporal_ricci.py:90
+  - core/indicators/temporal_ricci.py:96
   - core/indicators/trading.py:500
   - core/indicators/trading.py:556
   - core/indicators/value_inference_pipeline.py:200
@@ -157,12 +157,12 @@ clamps:
   sites:
   - core/indicators/kuramoto.py:240
   - core/indicators/kuramoto.py:346
-  - core/indicators/ricci.py:1072
-  - core/indicators/ricci.py:1073
-  - core/indicators/ricci.py:392
-  - core/indicators/ricci.py:482
-  - core/indicators/temporal_ricci.py:358
-  - core/indicators/temporal_ricci.py:680
+  - core/indicators/ricci.py:1110
+  - core/indicators/ricci.py:1111
+  - core/indicators/ricci.py:430
+  - core/indicators/ricci.py:520
+  - core/indicators/temporal_ricci.py:444
+  - core/indicators/temporal_ricci.py:786
   - core/indicators/trading.py:47
   - core/indicators/trading.py:573
   - core/indicators/trading.py:574
@@ -203,17 +203,17 @@ clamps:
   - core/indicators/multiscale_kuramoto.py:584
   - core/indicators/novelty.py:11
   - core/indicators/novelty.py:12
-  - core/indicators/ricci.py:1074
-  - core/indicators/ricci.py:1077
-  - core/indicators/ricci.py:486
-  - core/indicators/temporal_ricci.py:215
-  - core/indicators/temporal_ricci.py:315
-  - core/indicators/temporal_ricci.py:336
-  - core/indicators/temporal_ricci.py:359
-  - core/indicators/temporal_ricci.py:523
-  - core/indicators/temporal_ricci.py:542
-  - core/indicators/temporal_ricci.py:551
-  - core/indicators/temporal_ricci.py:556
+  - core/indicators/ricci.py:1112
+  - core/indicators/ricci.py:1115
+  - core/indicators/ricci.py:524
+  - core/indicators/temporal_ricci.py:265
+  - core/indicators/temporal_ricci.py:376
+  - core/indicators/temporal_ricci.py:422
+  - core/indicators/temporal_ricci.py:445
+  - core/indicators/temporal_ricci.py:609
+  - core/indicators/temporal_ricci.py:628
+  - core/indicators/temporal_ricci.py:637
+  - core/indicators/temporal_ricci.py:642
   - core/indicators/trading.py:413
   - core/indicators/trading.py:425
   - core/indicators/trading.py:48
