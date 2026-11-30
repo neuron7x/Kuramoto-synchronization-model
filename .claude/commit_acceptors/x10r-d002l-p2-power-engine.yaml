@@ -1,3 +1,25 @@
+# D-002L-P2 — outcome-blind pre-confirmatory power engine acceptor
+#
+# Rewritten 2026-11-30 from an ad-hoc schema (frozen_anchors /
+# allowed_paths / phase_invariants) into the canonical CommitAcceptor
+# schema. Every allowed path exists on the canonical tree.
+#
+# Frozen anchors (sha256, verified equal on the current tree):
+#   d002l_prereg_sha256               6a081f50088a4c461e60d73887566e2b25d1dd549c760dd56b153fbe94b8b927
+#   d002l_p1_source_contract_sha256   f8184e753d3fcebb57f0554468c03fda1da7f7828321448984c6393afce9fa4b
+#
+# Original phase_invariants:
+#   predecessor_direct_source_terminal_pass_required: true
+#   confirmatory_outcomes_ingested: false
+#   beta_coupon_fit_at_p2: false
+#   canonical_run_authorized: false
+#   lineage_advance_while_p1_blocked: false
+#   week_cluster_design_effect_minimum: 1.0
+#
+# The acceptor-shape test (test_p2_commit_acceptor_is_fail_closed) was migrated
+# to this schema: it validates the file with CommitAcceptor and checks that the
+# falsifier pins both frozen anchors and the outcome-firewall invariants.
+
 id: x10r-d002l-p2-power-engine
 status: ACTIVE
 claim_type: governance
@@ -10,28 +32,116 @@ promise: >-
   coupon variance, and any predecessor authority mismatch. TGCR/IOER/IORB
   confirmatory observations, beta_coupon fitting, empirical association claims,
   and lineage advance are forbidden while P1 is blocked.
-frozen_anchors:
-  d002l_prereg_sha256: 6a081f50088a4c461e60d73887566e2b25d1dd549c760dd56b153fbe94b8b927
-  d002l_p1_source_contract_sha256: f8184e753d3fcebb57f0554468c03fda1da7f7828321448984c6393afce9fa4b
-allowed_paths:
-  - research/systemic_risk/d002l_power_gate.py
-  - scripts/x10r_d002l_p2_power_gate.py
-  - artifacts/d002l/power/
-  - docs/research/D002L_P2_POWER_GATE.md
-  - tests/systemic_risk/test_d002l_p2_power_gate.py
-  - tests/systemic_risk/test_d002l_p2_cli.py
-  - release/d002l_p2/
-forbidden_paths:
-  - docs/governance/D002L_PREREGISTRATION.yaml
-  - artifacts/d002l/prereg/
-  - artifacts/d002j/
-  - artifacts/d002k/
-  - artifacts/governance/verdicts/d002l_p0_verdict_v1.json
-  - research/systemic_risk/d002l_exposure_registry.py
-phase_invariants:
-  predecessor_direct_source_terminal_pass_required: true
-  confirmatory_outcomes_ingested: false
-  beta_coupon_fit_at_p2: false
-  canonical_run_authorized: false
-  lineage_advance_while_p1_blocked: false
-  week_cluster_design_effect_minimum: 1.0
+diff_scope:
+  changed_files:
+    - path: "research/systemic_risk/d002l_power_gate.py"
+    - path: "scripts/x10r_d002l_p2_power_gate.py"
+    - path: "artifacts/d002l/power/d002l_p2_execution_status_v1.json"
+    - path: "artifacts/d002l/power/d002l_p2_implementation_contract_v1.json"
+    - path: "docs/research/D002L_P2_POWER_GATE.md"
+    - path: "tests/systemic_risk/test_d002l_p2_power_gate.py"
+    - path: "tests/systemic_risk/test_d002l_p2_cli.py"
+    - path: "release/d002l_p2/D002L_P1_P2_COVERAGE.json"
+    - path: "release/d002l_p2/OFFICIAL_SOURCE_ENDPOINT_EVIDENCE.json"
+    - path: "release/d002l_p2/PACKAGE_PROVENANCE.json"
+    - path: "release/d002l_p2/README.md"
+    - path: "release/d002l_p2/REPRODUCIBLE_BUILD.py"
+    - path: "release/d002l_p2/STATIC_AUDIT.json"
+    - path: "release/d002l_p2/test_logs/current_real_p2_blocked.exitcode.txt"
+    - path: "release/d002l_p2/test_logs/current_real_p2_blocked_release.exitcode.txt"
+    - path: "release/d002l_p2/test_logs/current_real_p2_blocked_release.stderr.txt"
+    - path: "release/d002l_p2/test_logs/current_real_p2_blocked_release.stdout.txt"
+    - path: "release/d002l_p2/test_logs/current_real_p2_blocked.stderr.txt"
+    - path: "release/d002l_p2/test_logs/current_real_p2_blocked.stdout.txt"
+    - path: "release/d002l_p2/test_logs/d002l_coverage_report.txt"
+    - path: "release/d002l_p2/test_logs/d002l_lineage_v2_final.txt"
+    - path: "release/d002l_p2/test_logs/d002l_lineage_v2_release_final.txt"
+    - path: "release/d002l_p2/test_logs/d002l_lineage_v2.txt"
+    - path: "release/d002l_p2/test_logs/d002l_systemic_all.txt"
+    - path: "release/d002l_p2/test_logs/d002l_systemic_scoped_final.txt"
+    - path: "release/d002l_p2/test_logs/d002l_systemic_scoped_release_final.txt"
+    - path: "release/d002l_p2/test_logs/lineage_v2_check_final.txt"
+    - path: "release/d002l_p2/test_logs/lineage_v2_check_release_final.txt"
+    - path: "release/d002l_p2/test_logs/lineage_v2_check.txt"
+    - path: "release/d002l_p2/test_logs/official_source_attempt_final.exitcode.txt"
+    - path: "release/d002l_p2/test_logs/official_source_attempt_final.stderr.txt"
+    - path: "release/d002l_p2/test_logs/official_source_attempt_final.stdout.txt"
+    - path: "release/d002l_p2/test_logs/official_source_attempt_release.exitcode.txt"
+    - path: "release/d002l_p2/test_logs/official_source_attempt_release.stderr.txt"
+    - path: "release/d002l_p2/test_logs/official_source_attempt_release.stdout.txt"
+    - path: "release/d002l_p2/TREE_MANIFEST.json"
+    - path: "release/d002l_p2/VERIFICATION_REPORT.json"
+    - path: ".claude/commit_acceptors/x10r-d002l-p2-power-engine.yaml"
+  forbidden_paths:
+    - "docs/governance/D002L_PREREGISTRATION.yaml"
+    - "artifacts/d002l/prereg/"
+    - "artifacts/d002j/"
+    - "artifacts/d002k/"
+    - "artifacts/governance/verdicts/d002l_p0_verdict_v1.json"
+    - "research/systemic_risk/d002l_exposure_registry.py"
+expected_signal: >-
+  `PYTHONPATH=. python -m pytest tests/systemic_risk/test_d002l_p2_power_gate.py
+  tests/systemic_risk/test_d002l_p2_cli.py -q` reports "37 passed" (33 + 4);
+  frozen anchors byte-exact: D-002L prereg sha256
+  6a081f50088a4c461e60d73887566e2b25d1dd549c760dd56b153fbe94b8b927, D-002L-P1
+  source contract sha256
+  f8184e753d3fcebb57f0554468c03fda1da7f7828321448984c6393afce9fa4b; the P2
+  implementation contract requires predecessor D002L-P1 status TERMINAL_PASS
+  with source_authenticity_for_lineage_advance=true, keeps the outcome
+  firewall (beta_fit_at_P2=false, confirmatory_TGCR_IOER_IORB_ingestion_at_P2
+  =false, empirical_association_claim_at_P2=false),
+  canonical_run_authorized=false, current_lineage_advance=false, refuses
+  non-finite / rank-deficient / nonpositive residualized coupon variance,
+  requires minimum_effective_week_clusters=20, and fixes the week-cluster
+  design effect at ">=1" (week_cluster_design_effect_minimum = 1.0); the P2
+  execution status, while P1 is not TERMINAL_PASS, records
+  scientific_execution_status=NOT_EXECUTED, power_computed_from_real_data
+  =false, confirmatory_outcomes_ingested=false, canonical_run_authorized
+  =false, lineage_advance_allowed=false, next_legal_node=null.
+measurement_command: >-
+  bash -c 'set -e;
+  PYTHONPATH=. python -m pytest tests/systemic_risk/test_d002l_p2_power_gate.py tests/systemic_risk/test_d002l_p2_cli.py -q;
+  test "$(sha256sum docs/governance/D002L_PREREGISTRATION.yaml | awk "{print \$1}")" = "6a081f50088a4c461e60d73887566e2b25d1dd549c760dd56b153fbe94b8b927";
+  test "$(sha256sum artifacts/d002l/exposure/d002l_p1_source_contract_v1.json | awk "{print \$1}")" = "f8184e753d3fcebb57f0554468c03fda1da7f7828321448984c6393afce9fa4b"'
+signal_artifact: "tests/systemic_risk/test_d002l_p2_power_gate.py"
+falsifier:
+  command: >-
+    bash -c 'set -e;
+    PYTHONPATH=. python -m pytest tests/systemic_risk/test_d002l_p2_power_gate.py tests/systemic_risk/test_d002l_p2_cli.py -q || exit 1;
+    test "$(sha256sum docs/governance/D002L_PREREGISTRATION.yaml | awk "{print \$1}")" = "6a081f50088a4c461e60d73887566e2b25d1dd549c760dd56b153fbe94b8b927" || exit 2;
+    test "$(sha256sum artifacts/d002l/exposure/d002l_p1_source_contract_v1.json | awk "{print \$1}")" = "f8184e753d3fcebb57f0554468c03fda1da7f7828321448984c6393afce9fa4b" || exit 3;
+    python3 -c "import json,sys; c=json.load(open(\"artifacts/d002l/power/d002l_p2_implementation_contract_v1.json\")); pr=c[\"predecessor_required\"]; sys.exit(0 if pr[\"node_id\"]==\"D002L-P1\" and pr[\"status\"]==\"TERMINAL_PASS\" and pr[\"source_authenticity_for_lineage_advance\"] is True else 4)" || exit 4;
+    python3 -c "import json,sys; c=json.load(open(\"artifacts/d002l/power/d002l_p2_implementation_contract_v1.json\")); f=c[\"outcome_firewall\"]; a=c[\"authority\"]; sys.exit(0 if f[\"beta_fit_at_P2\"] is False and f[\"confirmatory_TGCR_IOER_IORB_ingestion_at_P2\"] is False and f[\"empirical_association_claim_at_P2\"] is False and a[\"canonical_run_authorized\"] is False and a[\"current_lineage_advance\"] is False else 5)" || exit 5;
+    python3 -c "import json,sys; c=json.load(open(\"artifacts/d002l/power/d002l_p2_implementation_contract_v1.json\")); t=c[\"power_test\"]; r=c[\"inputs\"][\"calibration_noise\"][\"cluster_adjustment_rule\"]; sys.exit(0 if t[\"numeric_nonfinite\"]==\"REFUSE\" and t[\"rank_deficient\"]==\"REFUSE\" and t[\"nonpositive_residualized_coupon_variance\"]==\"REFUSE\" and t[\"minimum_effective_week_clusters\"]==20 and \">=1\" in r else 6)" || exit 6;
+    python3 -c "import json,sys; s=json.load(open(\"artifacts/d002l/power/d002l_p2_execution_status_v1.json\")); p1=json.load(open(\"artifacts/d002l/exposure/d002l_p1_execution_status_v1.json\")); blocked=p1[\"status\"]!=\"TERMINAL_PASS\"; sys.exit(0 if s[\"confirmatory_outcomes_ingested\"] is False and s[\"canonical_run_authorized\"] is False and (not blocked or (s[\"scientific_execution_status\"]==\"NOT_EXECUTED\" and s[\"power_computed_from_real_data\"] is False and s[\"lineage_advance_allowed\"] is False and s[\"next_legal_node\"] is None)) else 7)" || exit 7'
+  description: >-
+    Probes D-002L-P2: the power-gate + CLI tests pass (37); D-002L prereg and
+    the D-002L-P1 source contract are sha256 byte-exact at their frozen
+    anchors; the implementation contract requires direct-source D002L-P1
+    TERMINAL_PASS, keeps the beta_coupon / TGCR-IOER-IORB / empirical-claim
+    outcome firewall closed, canonical run and lineage advance off, and
+    refuses non-finite / rank-deficient / nonpositive-variance designs with
+    >= 20 effective week clusters and design effect >= 1; while P1 is not
+    TERMINAL_PASS the P2 execution status stays NOT_EXECUTED with no
+    real-data power, no confirmatory ingestion, no lineage advance. Exit 0 =
+    invariant holds; exit 1..7 names the broken check.
+rollback_command: >-
+  bash -c 'rm -f
+  research/systemic_risk/d002l_power_gate.py
+  scripts/x10r_d002l_p2_power_gate.py
+  artifacts/d002l/power/d002l_p2_execution_status_v1.json
+  artifacts/d002l/power/d002l_p2_implementation_contract_v1.json
+  docs/research/D002L_P2_POWER_GATE.md
+  tests/systemic_risk/test_d002l_p2_power_gate.py
+  tests/systemic_risk/test_d002l_p2_cli.py
+  .claude/commit_acceptors/x10r-d002l-p2-power-engine.yaml
+  && rm -rf release/d002l_p2'
+rollback_verification_command: >-
+  bash -c 'test ! -f research/systemic_risk/d002l_power_gate.py
+  && test ! -f tests/systemic_risk/test_d002l_p2_power_gate.py
+  && test ! -f artifacts/d002l/power/d002l_p2_implementation_contract_v1.json
+  && test ! -d release/d002l_p2'
+memory_update_type: append
+ledger_path: ".claude/commit_acceptors/x10r-d002l-p2-power-engine.yaml"
+report_path: "tests/systemic_risk/test_d002l_p2_power_gate.py"
+evidence: []

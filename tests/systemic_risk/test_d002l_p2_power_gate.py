@@ -406,26 +406,35 @@ def test_p1_contract_preserves_same_day_bill_nuisance_control() -> None:
 
 
 def test_p2_commit_acceptor_is_fail_closed() -> None:
+    """The P2 acceptor is schema-valid and its falsifier pins the frozen anchors.
+
+    The acceptor moved from ad-hoc keys (phase_invariants / frozen_anchors /
+    top-level forbidden_paths) to the canonical CommitAcceptor schema; the same
+    guarantees are now carried by diff_scope.forbidden_paths and the falsifier.
+    """
     import hashlib
+
     import yaml
+
+    from application.governance.commit_acceptor import CommitAcceptor
 
     path = REPO_ROOT / ".claude/commit_acceptors/x10r-d002l-p2-power-engine.yaml"
     obj = yaml.safe_load(path.read_text(encoding="utf-8"))
-    assert obj["id"] == "x10r-d002l-p2-power-engine"
-    assert obj["claim_type"] == "governance"
-    inv = obj["phase_invariants"]
-    assert inv["predecessor_direct_source_terminal_pass_required"] is True
-    assert inv["confirmatory_outcomes_ingested"] is False
-    assert inv["beta_coupon_fit_at_p2"] is False
-    assert inv["canonical_run_authorized"] is False
-    assert inv["lineage_advance_while_p1_blocked"] is False
-    assert float(inv["week_cluster_design_effect_minimum"]) >= 1.0
-    forbidden = set(obj["forbidden_paths"])
+    acceptor = CommitAcceptor.model_validate(obj)
+    assert acceptor.id == "x10r-d002l-p2-power-engine"
+    assert acceptor.claim_type.value == "governance"
+    forbidden = set(obj["diff_scope"]["forbidden_paths"])
     assert "docs/governance/D002L_PREREGISTRATION.yaml" in forbidden
     assert "artifacts/d002j/" in forbidden
     assert "artifacts/d002k/" in forbidden
-    anchors = obj["frozen_anchors"]
+    falsifier = acceptor.falsifier.command
     prereg = REPO_ROOT / "docs/governance/D002L_PREREGISTRATION.yaml"
     p1c = REPO_ROOT / "artifacts/d002l/exposure/d002l_p1_source_contract_v1.json"
-    assert hashlib.sha256(prereg.read_bytes()).hexdigest() == anchors["d002l_prereg_sha256"]
-    assert hashlib.sha256(p1c.read_bytes()).hexdigest() == anchors["d002l_p1_source_contract_sha256"]
+    assert hashlib.sha256(prereg.read_bytes()).hexdigest() in falsifier
+    assert hashlib.sha256(p1c.read_bytes()).hexdigest() in falsifier
+    for invariant in (
+        "canonical_run_authorized",
+        "confirmatory_outcomes_ingested",
+        "beta_fit_at_P2",
+    ):
+        assert invariant in falsifier, invariant
