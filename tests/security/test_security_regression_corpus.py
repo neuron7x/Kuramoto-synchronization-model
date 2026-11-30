@@ -7,34 +7,28 @@ teeth: these tests measure both directions — every invocation form still fires
 """
 import subprocess
 import sys
-from collections.abc import Iterator
-from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
 
+from scripts.ci import check_security_regression as gate
+
 ROOT = Path(__file__).resolve().parents[2]
 GATE = ROOT / "scripts" / "ci" / "check_security_regression.py"
-PROBE_DIR = ROOT / "geosync" / "_sec_probe_pkg"
 
 
 def _run() -> int:
     return subprocess.run([sys.executable, str(GATE)], capture_output=True, cwd=ROOT).returncode
 
 
-@contextmanager
-def _probe(source: str) -> Iterator[None]:
-    """Materialise a first-party file, then remove it whatever the assertion does."""
-    PROBE_DIR.mkdir(exist_ok=True)
-    target = PROBE_DIR / "evil.py"
-    try:
-        target.write_text(source)
-        yield
-    finally:
-        target.unlink(missing_ok=True)
-        for leftover in PROBE_DIR.glob("*"):
-            leftover.unlink()
-        PROBE_DIR.rmdir()
+@pytest.fixture
+def probe(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Give the real scanner a private first-party tree for each fixture."""
+    monkeypatch.setattr(gate, "ROOT", tmp_path)
+    monkeypatch.setattr(gate, "ALLOW", tmp_path / "allowlist.json")
+    target = tmp_path / "geosync" / "probe.py"
+    target.parent.mkdir()
+    return target
 
 
 def test_gate_green_on_baseline():
@@ -71,10 +65,11 @@ FIRING = {
 
 
 @pytest.mark.parametrize("source", FIRING.values(), ids=list(FIRING))
-def test_gate_fires_on_a_real_invocation(source: str):
-    with _probe(source):
-        assert _run() == 1, "the gate stayed GREEN on a dangerous primitive"
-    assert _run() == 0
+def test_gate_fires_on_a_real_invocation(source: str, probe: Path) -> None:
+    probe.write_text(source, encoding="utf-8")
+    assert gate.main() == 1, "the gate stayed GREEN on a dangerous primitive"
+    probe.write_text("def safe():\n    return 3\n", encoding="utf-8")
+    assert gate.main() == 0
 
 
 #: Each benign source is paired with an invocation the same scanner must reject.
@@ -117,17 +112,10 @@ QUIET = {
 def test_gate_stays_green_on_prose_and_safe_calls(
     source: str,
     regression: str,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
+    probe: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """Scan both variants at one first-party path without importing either file."""
-    from scripts.ci import check_security_regression as gate
-
-    monkeypatch.setattr(gate, "ROOT", tmp_path)
-    monkeypatch.setattr(gate, "ALLOW", tmp_path / "allowlist.json")
-    probe = tmp_path / "geosync" / "probe.py"
-    probe.parent.mkdir()
     probe.write_text(source, encoding="utf-8")
     assert gate.main() == 0
 
