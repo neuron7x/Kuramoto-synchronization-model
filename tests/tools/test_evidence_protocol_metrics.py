@@ -17,11 +17,17 @@ The corpus below is that attack, frozen as regression.
 from __future__ import annotations
 
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
-from tools.evidence_protocol.falsifier import Resolution, resolve, resolve_falsifier, resolve_mechanism
+from tools.evidence_protocol.falsifier import (
+    Resolution,
+    resolve,
+    resolve_falsifier,
+    resolve_mechanism,
+)
 from tools.evidence_protocol.metrics import MetricLocation, locate, locate_in_json, locate_in_text
 
 # --- the smuggling corpus -------------------------------------------------
@@ -122,7 +128,9 @@ def test_declared_but_missing_falsifier_is_dangling(tiny_repo: Path) -> None:
     assert detail
 
 
-def test_collectible_falsifier_resolves(tiny_repo: Path) -> None:
+def test_collectible_falsifier_resolves(tiny_repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # CI runs pytest via the virtualenv's absolute interpreter path.
+    monkeypatch.setenv("PATH", str(tiny_repo))
     resolution, _ = resolve_falsifier(tiny_repo, "test_real.py::test_floor_holds")
     assert resolution is Resolution.RESOLVED
 
@@ -140,14 +148,15 @@ def test_collect_only_never_runs_the_falsifier(tiny_repo: Path) -> None:
     resolution, _ = resolve_falsifier(tiny_repo, "test_failing.py::test_always_fails")
     assert resolution is Resolution.RESOLVED
     ran = subprocess.run(
-        ["python", "-m", "pytest", "-q", "test_failing.py"],
+        [sys.executable, "-m", "pytest", "-q", "test_failing.py::test_always_fails"],
         cwd=str(tiny_repo),
         capture_output=True,
         text=True,
         timeout=180,
         check=False,
     )
-    assert ran.returncode != 0, "the fixture must really fail, or this proves nothing"
+    assert ran.returncode == pytest.ExitCode.TESTS_FAILED
+    assert "FAILED test_failing.py::test_always_fails" in ran.stdout
 
 
 @pytest.mark.parametrize(

@@ -32,6 +32,7 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+import sys
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -99,7 +100,7 @@ def resolve_falsifier(root: Path, node_id: str | None) -> tuple[Resolution, str]
             # --continue-on-collection-errors, so a missing node still exits 0.
             # Measured on this repo, 2026-07-29; the parse below keys on the
             # node id appearing in the collected output.
-            ["python", "-m", "pytest", "--collect-only", "--no-header", node],
+            [sys.executable, "-m", "pytest", "--collect-only", "--no-header", node],
             cwd=str(root),
             capture_output=True,
             text=True,
