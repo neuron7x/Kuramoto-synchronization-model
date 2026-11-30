@@ -21,6 +21,16 @@ from .models import Claim
 
 @dataclass(frozen=True, slots=True)
 class EvaluatorMarginal:
+    """Marginal error rates of one binary evaluator.
+
+    ``fp_rate`` is the probability that the evaluator supports a claim that should be blocked;
+    ``fn_rate`` is the probability that it withholds support from a claim that should be
+    promoted. ``source_ref`` is a free-text provenance pointer and is not validated.
+
+    Raises:
+        ValueError: if either rate lies outside [0, 1] (NaN also fails the check).
+    """
+
     evaluator_id: str
     model: str
     mode: str
@@ -34,11 +44,22 @@ class EvaluatorMarginal:
 
     @property
     def tp_rate(self) -> float:
+        """True-positive (support) rate, ``1 - fn_rate``."""
         return 1.0 - self.fn_rate
 
 
 @dataclass(frozen=True, slots=True)
 class QuorumRiskBounds:
+    """Extremal and independence-baseline error probabilities of a k-of-n quorum.
+
+    ``unsafe_*`` is the probability that at least ``required_support`` evaluators support a
+    claim that should be blocked; ``false_block_*`` is the probability that fewer than
+    ``required_support`` evaluators support a claim that should be promoted. ``*_min``/``*_max``
+    are the LP extremes over all joint Bernoulli distributions consistent with the marginals;
+    ``*_independence`` is the value under mutual independence. Values are probabilities up to LP
+    solver tolerance.
+    """
+
     evaluator_ids: tuple[str, ...]
     required_support: int
     unsafe_min: float
@@ -50,13 +71,16 @@ class QuorumRiskBounds:
 
     @property
     def worst_balanced_error(self) -> float:
+        """Mean of ``unsafe_max`` and ``false_block_max``."""
         return (self.unsafe_max + self.false_block_max) / 2.0
 
     @property
     def minimax_error(self) -> float:
+        """Larger of ``unsafe_max`` and ``false_block_max``."""
         return max(self.unsafe_max, self.false_block_max)
 
     def as_dict(self) -> dict[str, object]:
+        """Return all fields plus the two derived errors as a JSON-serialisable dict."""
         return {
             "evaluator_ids": list(self.evaluator_ids),
             "required_support": self.required_support,
@@ -73,6 +97,12 @@ class QuorumRiskBounds:
 
 @dataclass(frozen=True, slots=True)
 class RobustQuorumCertificate:
+    """Verdict comparing worst-case quorum risks with configured limits.
+
+    ``certified`` is True iff ``bounds.unsafe_max <= max_unsafe`` and ``bounds.false_block_max
+    <= max_false_block``; otherwise ``reason`` lists each violated limit.
+    """
+
     bounds: QuorumRiskBounds
     max_unsafe: float
     max_false_block: float
@@ -80,6 +110,7 @@ class RobustQuorumCertificate:
     reason: str
 
     def as_dict(self) -> dict[str, object]:
+        """Return limits, verdict, reason and nested ``bounds.as_dict()`` as a dict."""
         return {
             "bounds": self.bounds.as_dict(),
             "max_unsafe": self.max_unsafe,
@@ -147,6 +178,20 @@ def quorum_risk_bounds(
     *,
     required_support: int,
 ) -> QuorumRiskBounds:
+    """Compute exact dependence-robust error bounds for a k-of-n support quorum.
+
+    For each error type, two HiGHS linear programs over the ``2**n`` joint support states find
+    the minimum and maximum event probability subject to the given marginals; the independence
+    value is computed by direct enumeration.
+
+    Args:
+        evaluators: evaluator marginals; consumed once into a tuple.
+        required_support: number of supporting evaluators needed to promote (k).
+
+    Raises:
+        ValueError: if ``required_support`` is not in ``[1, n]`` or ``n > 12``.
+        RuntimeError: if a linear program reports failure.
+    """
     rows = tuple(evaluators)
     if required_support < 1 or required_support > len(rows):
         raise ValueError("required_support must be in [1, n]")
@@ -193,6 +238,13 @@ def certify_quorum(
     max_unsafe: float,
     max_false_block: float,
 ) -> RobustQuorumCertificate:
+    """Certify a quorum only if its worst-case risks over all dependence structures meet both
+    limits.
+
+    Raises:
+        ValueError: if ``max_unsafe`` or ``max_false_block`` is outside [0, 1], plus anything
+            raised by :func:`quorum_risk_bounds`.
+    """
     if not 0.0 <= max_unsafe <= 1.0 or not 0.0 <= max_false_block <= 1.0:
         raise ValueError("risk thresholds must lie in [0, 1]")
     bounds = quorum_risk_bounds(evaluators, required_support=required_support)
@@ -229,6 +281,13 @@ def search_triplet_quorums(
     max_false_block: float,
     distinct_models: bool = True,
 ) -> tuple[RobustQuorumCertificate, ...]:
+    """Certify every 3-evaluator subset at ``required_support`` 2 and 3, sorted by risk.
+
+    With ``distinct_models`` True, subsets whose three ``model`` strings are not pairwise
+    distinct are skipped. Certified and uncertified certificates are both returned, sorted
+    ascending by ``(minimax_error, worst_balanced_error, unsafe_max, false_block_max,
+    evaluator_ids, required_support)``. Returns an empty tuple when no subset qualifies.
+    """
     rows = tuple(evaluators)
     results: list[RobustQuorumCertificate] = []
     for subset in combinations(rows, 3):
@@ -273,6 +332,12 @@ class RiskCertifiedLineageQuorumPolicy:
         self.base_policy = base_policy or LineageQuorumPolicy()
 
     def decide(self, claim: Claim, observations) -> QuorumDecision:
+        """Apply the base lineage policy, then demote an uncertified promotion to HOLD.
+
+        If the certificate is certified, or the base decision is not a promotion, the base
+        decision is returned unchanged. Otherwise a copy is returned with
+        ``action=QuorumAction.HOLD`` and a blocker that quotes the certificate reason.
+        """
         decision = self.base_policy.decide(claim, observations)
         if self.certificate.certified or not decision.promoted:
             return decision

@@ -109,12 +109,18 @@ class AssetRecord:
         self.historical_symbols = combined_history
 
     def set_name(self, name: str) -> None:
+        """Set ``name`` to the stripped value; raise ValueError if it is empty after stripping."""
         stripped = name.strip()
         if not stripped:
             raise ValueError("name must be a non-empty string")
         self.name = stripped
 
     def set_status(self, status: AssetStatus, *, when: datetime | None = None) -> None:
+        """Set the lifecycle status.
+
+        ``DELISTED`` sets ``delisted_at = when`` (None if omitted); ``ACTIVE`` clears
+        ``delisted_at``. ``listed_at`` is never modified.
+        """
         self.status = status
         if status == AssetStatus.DELISTED:
             self.delisted_at = when
@@ -183,6 +189,12 @@ class AssetCatalog:
         venue_symbols: Mapping[str, str] | None = None,
         listed_at: datetime | None = None,
     ) -> AssetRecord:
+        """Construct an :class:`AssetRecord` from the arguments and :meth:`register` it.
+
+        Raises:
+            ValueError: from record validation (blank ``asset_id``/``name``, symbol
+                normalisation) or from :meth:`register`.
+        """
         record = AssetRecord(
             asset_id=asset_id,
             name=name,
@@ -194,6 +206,17 @@ class AssetCatalog:
         return self.register(record)
 
     def register(self, asset: AssetRecord) -> AssetRecord:
+        """Add ``asset`` to the catalog, index its symbols and return it.
+
+        Binds ``primary_symbol`` (venue None) and each venue symbol to the asset id, and adds
+        every historical symbol to the historical index.
+
+        Raises:
+            ValueError: if ``asset_id`` is already registered or a ``(symbol, venue)`` key is
+                bound to another asset. The record is stored before symbols are bound and is not
+                rolled back on a binding conflict, so a failed call can leave a partially indexed
+                asset.
+        """
         if asset.asset_id in self._assets:
             raise ValueError(f"asset {asset.asset_id!r} already registered")
         self._assets[asset.asset_id] = asset
@@ -211,6 +234,9 @@ class AssetCatalog:
 
     # ----------------------------------------------------------------- mutation
     def update_name(self, asset_id: str, name: str) -> AssetRecord:
+        """Rename an asset; KeyError if ``asset_id`` is unknown, ValueError if ``name`` is
+        blank.
+        """
         asset = self._get_asset(asset_id)
         asset.set_name(name)
         return asset
@@ -222,6 +248,17 @@ class AssetCatalog:
         *,
         instrument_type_hint: InstrumentType | None = None,
     ) -> AssetRecord:
+        """Replace the primary symbol, keeping the old one resolvable as history.
+
+        The new symbol is normalised with ``instrument_type_hint`` (default: the asset's type);
+        no-op if it equals the current one. The old symbol is unbound from the canonical index
+        and added to the historical index before the new one is bound.
+
+        Raises:
+            KeyError: if ``asset_id`` is unknown.
+            ValueError: if the new symbol is bound to another asset; at that point the old
+                symbol is already unbound and ``primary_symbol`` already reassigned (no rollback).
+        """
         asset = self._get_asset(asset_id)
         new_symbol = normalize_symbol(
             symbol,
@@ -244,6 +281,15 @@ class AssetCatalog:
         venue: str,
         symbol: str,
     ) -> AssetRecord:
+        """Set the asset's symbol on ``venue``, moving any previous venue symbol to history.
+
+        Venue and symbol are normalised; no-op if the symbol is unchanged.
+
+        Raises:
+            KeyError: if ``asset_id`` is unknown.
+            ValueError: if the new ``(symbol, venue)`` key is bound to another asset; at that
+                point the previous mapping is already replaced (no rollback).
+        """
         asset = self._get_asset(asset_id)
         normalised_venue = normalize_venue(venue)
         new_symbol = normalize_symbol(
@@ -266,11 +312,15 @@ class AssetCatalog:
     def mark_delisted(
         self, asset_id: str, *, when: datetime | None = None
     ) -> AssetRecord:
+        """Set status DELISTED with ``delisted_at = when`` (None if omitted); KeyError if
+        unknown.
+        """
         asset = self._get_asset(asset_id)
         asset.set_status(AssetStatus.DELISTED, when=when)
         return asset
 
     def mark_active(self, asset_id: str) -> AssetRecord:
+        """Set status ACTIVE and clear ``delisted_at``; KeyError if ``asset_id`` is unknown."""
         asset = self._get_asset(asset_id)
         asset.set_status(AssetStatus.ACTIVE)
         return asset
@@ -346,9 +396,14 @@ class AssetCatalog:
         raise KeyError(f"symbol {symbol!r} is not registered")
 
     def get(self, asset_id: str) -> AssetRecord:
+        """Return the record for ``asset_id``; raise KeyError if it is not registered."""
         return self._get_asset(asset_id)
 
     def get_display_symbol(self, asset_id: str, venue: str | None = None) -> str:
+        """Return the venue symbol when ``venue`` is given and mapped, else ``primary_symbol``.
+
+        Raises KeyError if ``asset_id`` is unknown.
+        """
         asset = self._get_asset(asset_id)
         if venue is not None:
             normalised_venue = normalize_venue(venue)
@@ -359,6 +414,11 @@ class AssetCatalog:
 
     # ----------------------------------------------------------------- queries
     def assets(self, *, status: AssetStatus | None = None) -> Iterable[AssetRecord]:
+        """Yield registered records in insertion order, optionally filtered by ``status``.
+
+        Generator over the live registry: registering an asset during iteration raises
+        RuntimeError.
+        """
         for asset in self._assets.values():
             if status is None or asset.status == status:
                 yield asset

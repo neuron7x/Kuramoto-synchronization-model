@@ -53,6 +53,12 @@ class QRDQN(nn.Module):
         self.action_size = action_size
 
     def forward(self, state: torch.Tensor) -> torch.Tensor:
+        """Map states of shape (B, state_size) to quantiles of shape (B, action_size,
+        quantiles).
+
+        Two 128-unit ReLU layers then a linear head; the output is reshaped with ``view(-1,
+        ...)``, so a 1-D state of length ``state_size`` yields B = 1.
+        """
         x = torch.relu(self.fc1(state))
         x = torch.relu(self.fc2(x))
         return self.out(x).view(-1, self.action_size, self.quantiles)
@@ -103,6 +109,12 @@ class PERBuffer:
         transition: Tuple[np.ndarray, int, float, np.ndarray, bool],
         priority: Optional[float] = None,
     ) -> None:
+        """Store a transition with priority ``|priority| + eps``.
+
+        When ``priority`` is None the current maximum stored priority (1.0 if empty) is used
+        before ``eps`` is added. Transitions are appended until ``capacity`` is reached;
+        afterwards they overwrite slots in ring order starting at index 0.
+        """
         if priority is None:
             priority = max(self.priorities, default=1.0)
         priority = float(abs(priority) + self.eps)
@@ -118,6 +130,16 @@ class PERBuffer:
     def sample(
         self, batch_size: int
     ) -> Tuple[np.ndarray, List[Tuple[np.ndarray, int, float, np.ndarray, bool]], np.ndarray]:
+        """Draw ``batch_size`` indices with replacement, ``P(i) proportional to priority_i **
+        alpha``.
+
+        Falls back to uniform probabilities if the priority sum is non-finite or <= 0. Raises
+        ZeroDivisionError on an empty buffer.
+
+        Returns:
+            ``(indices, transitions, weights)`` where ``weights = (N * P(i)) ** -beta`` divided
+                by their maximum, as float32.
+        """
         priorities = np.asarray(self.priorities, dtype=np.float64)
         probs = priorities**self.alpha
         total = probs.sum()
@@ -133,6 +155,11 @@ class PERBuffer:
         return indices, samples, weights
 
     def update_priorities(self, indices: Iterable[int], new_priorities: Iterable[float]) -> None:
+        """Set ``priorities[idx] = |priority| + eps`` for each zipped (index, priority) pair.
+
+        Pairs are zipped without strict length checking, so surplus items of the longer iterable
+        are ignored.
+        """
         for idx, priority in zip(indices, new_priorities):
             self.priorities[int(idx)] = float(abs(priority) + self.eps)
 
@@ -236,6 +263,10 @@ class MisanthropicAgent:
     # ------------------------------------------------------------------
     @staticmethod
     def compute_ofi(delta_ask: np.ndarray, delta_bid: np.ndarray, levels: int = 10) -> float:
+        """Return order-flow imbalance ``sum(delta_ask - delta_bid) / max(levels, 1)``.
+
+        ``levels`` only scales the sum; it does not truncate the arrays.
+        """
         return float(np.sum(delta_ask - delta_bid) / max(levels, 1))
 
     def _threat_index(
@@ -298,6 +329,12 @@ class MisanthropicAgent:
         return float(np.quantile(np.abs(self.residuals), self.target_coverage))
 
     def conformal_coverage(self) -> float:
+        """Return the fraction of stored ``|residuals|`` at or below the conformal quantile.
+
+        The quantile is the ``target_coverage`` empirical quantile of ``|residuals|`` once at
+        least 50 residuals exist, else 1.0. Returns 1.0 when no residuals are stored. The
+        threshold is computed from the same residuals it is evaluated on (in-sample).
+        """
         if not self.residuals:
             return 1.0
         quantile = self._conformal_quantile()
@@ -457,6 +494,21 @@ class MisanthropicAgent:
     # Public API
     # ------------------------------------------------------------------
     def step(self, lob_data: Dict[str, np.ndarray], price: float) -> Tuple[int, float]:
+        """Process one order-book observation and return ``(action, position_size)``.
+
+        Builds the 6-D state (OFI, depth, ``z_vol``, threat, skew, lag-1 autocorrelation sign of
+        recent price diffs), updating run length, state/reference windows and the OOD hold flag.
+        ``z_vol`` is ``scipy.stats.zscore`` of the single ``rv`` value, which is non-finite and
+        therefore mapped to 0.0. Returns action 2 with size 0.0 when the position size is <= 0,
+        threat > 1, coverage < ``coverage_floor``, or the OOD hold is active. Otherwise selects
+        the highest-mean action among those with CVaR at ``alpha_cvar`` >= ``cvar_floor`` (2 if
+        none); if threat > 0.7 and the action is not 2 it is overridden to 1 when OFI > 0, else
+        0. Size is in capital units. Logs, emits metrics (telemetry hook and/or JSONL file) and
+        appends ``price`` to history.
+
+        ``lob_data`` keys read: ``delta_ask_vol``, ``delta_bid_vol``, ``depth``, ``rv``,
+        ``skew``.
+        """
         state, meta = self._prepare_state(lob_data, price, update_trackers=True)
         action, size, cvar_hat = self._decide_action(state, meta)
 
@@ -492,6 +544,17 @@ class MisanthropicAgent:
     # Learning routines
     # ------------------------------------------------------------------
     def repose(self) -> None:
+        """Run one PER-weighted QR-DQN update; no-op if the buffer holds fewer than
+        ``batch_size`` items.
+
+        Uses a quantile-Huber loss with random sorted ``tau`` against targets from
+        ``target_model`` (next action = argmax of the target model's quantile mean, discount
+        0.997), plus ``lambda_cvar * relu(cvar_floor - CVaR)`` per sample. Steps AdamW with
+        gradient-norm clip 1.0, takes a dual-ascent step on ``lambda_cvar`` clipped to ``[0,
+        lambda_max]``, sets priorities to the mean absolute TD error (min 1e-6), soft-updates
+        ``target_model`` with rate 0.005, and fits each ensemble member by MSE to the immediate
+        reward.
+        """
         if len(self.replay) < self.batch_size:
             return
 
@@ -564,6 +627,19 @@ class MisanthropicAgent:
         logger.info("repose: loss=%.4f lambda=%.4f", float(loss.item()), self.lambda_cvar)
 
     def train(self, env, episodes: int = 100, *, save_artifacts: bool = True) -> None:
+        """Train online against ``env`` for ``episodes`` episodes.
+
+        ``env`` contract: ``reset() -> {"lob_data", "price"}``; ``step(action) ->
+        (next_state_dict, reward, done)``. Each transition is added to the replay buffer and
+        triggers :meth:`repose` once the buffer holds ``batch_size`` items; ``reward - mean
+        model output`` is recorded as a conformal residual. Coverage below ``coverage_floor``
+        for ``breach_patience`` consecutive episodes triggers three extra :meth:`repose` calls.
+        Position sizes are computed but not applied to ``capital``.
+
+        When ``save_artifacts`` is True, writes ``misanthropic_agent.pth`` and ``agent.onnx`` to
+        the current working directory. ONNX export errors are logged and swallowed; in that case
+        the policy model has already been moved to CPU and is not moved back.
+        """
         for episode in range(episodes):
             state_dict = env.reset()
             state, meta = self._prepare_state(
@@ -662,6 +738,21 @@ class MisanthropicAgent:
         stream: Iterable[Tuple[Dict[str, np.ndarray], float]],
         fee: float = 0.0,
     ) -> Dict[str, float]:
+        """Replay ``(lob_data, price)`` pairs through :meth:`step` and return summary
+        statistics.
+
+        Action 0 maps to position +1, 1 to -1, anything else to 0. The position decided from
+        observation t is credited with ``price_t - price_{t-1}``, i.e. the move already observed
+        at decision time, minus ``fee * |position|``; PnL is accumulated in price units. Mutates
+        agent state through :meth:`step`.
+
+        Returns:
+            ``pnl_mean``: mean of the cumulative PnL path. ``cvar_95``: mean of the worst
+                ``max(1, int(0.05 * m))`` of the m negative cumulative PnL values (0.0 if none).
+                ``coverage``: :meth:`conformal_coverage`. ``r2_ofi``: in-sample R^2 of OLS price
+                change on OFI when more than 5 points exist, else 0.0. With fewer than two items all
+                values except ``coverage`` are 0.0.
+        """
         prices: List[float] = []
         pnl: List[float] = [0.0]
         ofi_values: List[float] = []

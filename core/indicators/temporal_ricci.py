@@ -84,6 +84,12 @@ class LightGraph:
         self._edge_count: int = 0
 
     def add_edge(self, i: int, j: int, weight: float = 1.0) -> None:
+        """Add or overwrite the undirected edge ``(i, j)`` with weight ``max(weight, 0.0)``.
+
+        Self-loops (``i == j``) are ignored without error. Re-adding an existing edge overwrites
+        its weight and does not change the edge count. Indices are used directly as list indices
+        with no explicit range check. Invalidates the edge cache.
+        """
         if i == j:
             return
         a, b = int(i), int(j)
@@ -97,6 +103,11 @@ class LightGraph:
         self._edges_cache = None
 
     def edges(self) -> List[Tuple[int, int]]:
+        """Return every undirected edge once as ``(i, j)`` with ``i < j``.
+
+        Ordered by ``i``, then by neighbour insertion order. The list is a fresh copy of an
+        internal cache that is rebuilt after any :meth:`add_edge`.
+        """
         if self._edges_cache is None:
             # Optimized: iterate only once, use canonical ordering
             cache: List[Tuple[int, int]] = []
@@ -109,16 +120,24 @@ class LightGraph:
         return list(self._edges_cache)
 
     def neighbors(self, i: int) -> List[int]:
+        """Return the neighbour indices of node ``i`` (insertion order) as a new list."""
         return list(self._adj[int(i)].keys())
 
     def number_of_nodes(self) -> int:
+        """Return the node count ``n`` (>= 0) fixed at construction."""
         return self.n
 
     def number_of_edges(self) -> int:
+        """Return the number of distinct undirected edges added (self-loops excluded)."""
         # Use cached count instead of rebuilding edge list
         return self._edge_count
 
     def is_connected(self) -> bool:
+        """Return True if every node with at least one edge is reachable from node 0.
+
+        Isolated nodes are ignored. Returns True for ``n == 0`` and for an edgeless graph;
+        returns False if node 0 is isolated while other nodes have edges.
+        """
         if self.n == 0:
             return True
         if self._edge_count == 0:
@@ -135,6 +154,11 @@ class LightGraph:
         return active_nodes.issubset(seen)
 
     def shortest_path_length(self, source: int, target: int) -> int:
+        """Return the unweighted BFS hop count from ``source`` to ``target``.
+
+        Returns 0 when ``source == target`` and the sentinel ``int(1e9)`` when no path exists.
+        Edge weights are ignored.
+        """
         if source == target:
             return 0
 
@@ -162,6 +186,18 @@ class LightGraph:
 
 @dataclass(slots=True)
 class GraphSnapshot:
+    """One rolling-window graph state recorded by :class:`TemporalRicciAnalyzer`.
+
+    Fields:
+        graph: price-level graph built from the window.
+        timestamp: index label of the window's last row.
+        price_levels: the window's price array (non-finite entries replaced by the window's
+            finite mean), not the bin edges.
+        ricci_curvatures: per-edge curvature keyed by ``(i, j)`` with ``i < j``.
+        avg_curvature: mean edge curvature (0.0 for an edgeless graph); EMA-smoothed across
+            snapshots when ``curvature_ema_alpha`` is set.
+    """
+
     graph: LightGraph
     timestamp: pd.Timestamp
     price_levels: np.ndarray
@@ -171,6 +207,20 @@ class GraphSnapshot:
 
 @dataclass(slots=True)
 class TemporalRicciResult:
+    """Structural descriptors returned by :meth:`TemporalRicciAnalyzer.analyze`.
+
+    Fields:
+        temporal_curvature: mean over consecutive snapshot pairs of ``-(|E_old ^ E_new| / |E_old
+            | E_new| + |delta avg_curvature|)``; always <= 0, and 0.0 with fewer than two snapshots.
+        topological_transition_score: value in [0, 1] combining normalised changes in edge
+            count, mean active degree and average curvature with curvature-drift and
+            price-volatility terms; 0.0 with fewer than three snapshots.
+        graph_snapshots: copy of the analyzer history at return time.
+        structural_stability: mean Jaccard similarity of consecutive edge sets, in [0, 1].
+        edge_persistence: edges present in every snapshot divided by the union of all edges, in
+            [0, 1].
+    """
+
     temporal_curvature: float
     topological_transition_score: float
     graph_snapshots: List[GraphSnapshot]
@@ -263,6 +313,15 @@ class OllivierRicciCurvatureLite:
         return int(nx.shortest_path_length(G, source=source, target=target))
 
     def edge_curvature(self, G: LightGraph, edge: Tuple[int, int]) -> float:
+        """Return the lazy-random-walk curvature proxy for ``edge = (x, y)``.
+
+        ``kappa = 1 - TV(mu_x, mu_y) / d(x, y)``, where ``mu`` is the lazy walk (stay
+        probability ``alpha``, remaining mass split uniformly over neighbours), ``TV`` is the
+        total-variation distance (used in place of the Wasserstein-1 distance of exact
+        Ollivier-Ricci), and ``d`` is the unweighted hop distance. Returns 0.0 if ``d <= 0`` or
+        ``d`` is the unreachable sentinel (>= 1e9). Because ``TV >= 0`` and ``d >= 1``, the
+        result satisfies ``kappa <= 1`` (INV-RC1). Edge weights are not used.
+        """
         x, y = edge
         mu_x = self._lazy_rw(G, x)
         mu_y = self._lazy_rw(G, y)
@@ -280,9 +339,11 @@ class OllivierRicciCurvatureLite:
         return float(1.0 - total_variation / d_xy)
 
     def compute_edge_curvature(self, G: LightGraph, edge: Tuple[int, int]) -> float:
+        """Alias of :meth:`edge_curvature` kept for API compatibility."""
         return self.edge_curvature(G, edge)
 
     def compute_all_curvatures(self, G: LightGraph) -> Dict[Tuple[int, int], float]:
+        """Return ``{edge: edge_curvature(G, edge)}`` for every edge in ``G.edges()``."""
         return {edge: self.edge_curvature(G, edge) for edge in G.edges()}
 
 
@@ -320,6 +381,31 @@ class PriceLevelGraph:
         self.volume_floor = float(max(volume_floor, 0.0))
 
     def build(self, prices: np.ndarray, volumes: Optional[np.ndarray] = None) -> LightGraph:
+        """Build a price-level transition graph from a price series.
+
+        Prices are cast to float64; non-finite values are replaced by the mean of the finite
+        values (all non-finite -> zeros). Prices are binned into ``n_levels`` levels spanning
+        ``[min, max + 1e-6]`` via ``np.digitize``. Each consecutive move between different bins
+        adds weight to a symmetric ``n_levels x n_levels`` matrix. The weight is 1, or, when
+        ``volumes`` is given, the volume at the move's source bar after NaN/inf -> 0, clipping
+        at 0 and zeroing values below ``volume_floor``, transformed by ``volume_mode``
+        (``linear``: raw, ``sqrt``, ``log``: ``log1p``, ``none``: 1). The matrix is divided by
+        its maximum and an edge ``(i, j)``, ``i < j``, is added wherever the normalised weight
+        exceeds ``connection_threshold``; the edge carries that normalised weight.
+
+        Args:
+            prices: 1-D price series.
+            volumes: optional array of length ``len(prices)`` (last element dropped) or
+                ``len(prices) - 1``.
+
+        Returns:
+            A :class:`LightGraph` with ``n_levels`` nodes; edgeless when ``prices`` is empty,
+                has fewer than two points, never changes bin, or all weights are zero.
+
+        Raises:
+            ValueError: if ``volumes`` length is neither ``len(prices)`` nor ``len(prices) -
+                1``.
+        """
         price_array = np.asarray(prices, dtype=np.float64)
         if price_array.size == 0:
             return LightGraph(self.n_levels)
@@ -593,6 +679,26 @@ class TemporalRicciAnalyzer:
         *,
         reset_history: bool = False,
     ) -> TemporalRicciResult:
+        """Compute temporal Ricci descriptors over rolling windows of ``df``.
+
+        Windows of ``window_size`` rows start every ``max(1, (len(df) - window_size) //
+        (n_snapshots - 1))`` rows (stride ``window_size`` when ``n_snapshots <= 1``); each full
+        window becomes a :class:`GraphSnapshot` appended to ``self.history`` (bounded by
+        ``n_snapshots`` when ``retain_history``). Windows whose prices are all non-finite are
+        skipped; partially non-finite prices are replaced by the window's finite mean. Volumes
+        are read from ``volume_col`` when that column exists (NaN/inf -> 0). History is cleared
+        when ``reset_history`` is True, when ``retain_history`` is False, or, with a
+        ``RuntimeWarning``, when ``df.index[0]`` is not after the last stored snapshot
+        timestamp. Values and diagnostics are recorded through the metrics collector.
+
+        Returns:
+            :class:`TemporalRicciResult`. If ``len(df) < window_size`` no snapshot is built and
+                the result holds the constants (0.0, 0.0, 1.0, 1.0) with the existing history.
+
+        Raises:
+            ValueError: if ``df`` is empty or lacks ``price_col`` (the message names 'close'
+                regardless of ``price_col``), or if ``window_size <= 0``.
+        """
         if df.empty or price_col not in df.columns:
             raise ValueError("DataFrame must contain a 'close' column and not be empty")
 
