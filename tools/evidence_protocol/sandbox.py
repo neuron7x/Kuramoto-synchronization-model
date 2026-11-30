@@ -332,9 +332,7 @@ def reproduce(
 
     # The isolation CLAIM is verified from inside the same sandbox, not
     # inferred from the availability probe. A reachable network withdraws it.
-    isolation_verified = isolation.available and not network_reachable(
-        wrapper, env, str(worktree)
-    )
+    isolation_verified = isolation.available and not network_reachable(wrapper, env, str(worktree))
 
     # The manifest digests the conditions the command actually saw, including
     # the VERIFIED isolation state rather than the advertised one.

@@ -192,7 +192,9 @@ def pae(payload_type: str, body: bytes) -> bytes:
     return b"DSSEv1 %d %s %d %s" % (len(type_bytes), type_bytes, len(body), body)
 
 
-def sign_statement(entry_statement: dict[str, Any], private_key_pem: bytes, key_id: str) -> dict[str, Any]:
+def sign_statement(
+    entry_statement: dict[str, Any], private_key_pem: bytes, key_id: str
+) -> dict[str, Any]:
     """Wrap a statement in a signed DSSE envelope (ed25519)."""
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey

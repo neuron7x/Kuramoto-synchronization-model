@@ -133,8 +133,14 @@ def ingest(symbol: str, date: str, bar_ms: int, out_dir: Path) -> dict:
             _, bid, bidq, ask, askq, n = bins[b]
             ts = dt.datetime.fromtimestamp(b * bar_ms / 1000, tz=dt.timezone.utc)
             w.writerow(
-                [ts.strftime("%Y-%m-%dT%H:%M:%S%z"), f"{bid:.8f}", f"{ask:.8f}",
-                 f"{bidq:.8f}", f"{askq:.8f}", n]
+                [
+                    ts.strftime("%Y-%m-%dT%H:%M:%S%z"),
+                    f"{bid:.8f}",
+                    f"{ask:.8f}",
+                    f"{bidq:.8f}",
+                    f"{askq:.8f}",
+                    n,
+                ]
             )
 
     data_sha = hashlib.sha256(out_csv.read_bytes()).hexdigest()

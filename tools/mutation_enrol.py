@@ -63,6 +63,8 @@ def _probe_module() -> ModuleType:
         del sys.modules["mutation_probe"]
         raise
     return module
+
+
 MANIFEST = ROOT / "docs" / "CODE_QUALITY_MANIFEST.json"
 LEDGER = ROOT / "docs" / "MUTATION_KILL_BASELINE.json"
 PROBE = ROOT / "tools" / "mutation_probe.py"

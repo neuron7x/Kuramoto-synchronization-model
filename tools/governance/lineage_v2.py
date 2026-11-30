@@ -6,6 +6,7 @@ The historical D002J verdict DAG v1 remains immutable. This v2 surface reads
 all per-phase D002 letter-lineage capsules through the already-established v1
 capsule parser and composes a generic J/K/L/... graph without mutating history.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -40,7 +41,9 @@ def discover_capsules(verdicts_dir: Path) -> list[Path]:
     """Return all per-phase D002 letter-lineage capsule paths deterministically."""
     if not verdicts_dir.is_dir():
         raise LineageV2Error(f"verdict directory missing: {verdicts_dir}")
-    paths = sorted(p for p in verdicts_dir.iterdir() if p.is_file() and CAPSULE_RE.fullmatch(p.name))
+    paths = sorted(
+        p for p in verdicts_dir.iterdir() if p.is_file() and CAPSULE_RE.fullmatch(p.name)
+    )
     if not paths:
         raise LineageV2Error("no D002 per-phase verdict capsules discovered")
     return paths
@@ -103,7 +106,9 @@ def next_legal_nodes(dag: dict[str, VerdictCapsule]) -> list[str]:
     return sorted(out)
 
 
-def build_payload(dag: dict[str, VerdictCapsule], generated_at: str | None = None) -> dict[str, Any]:
+def build_payload(
+    dag: dict[str, VerdictCapsule], generated_at: str | None = None
+) -> dict[str, Any]:
     """Build canonical generic DAG summary without promoting scientific claims."""
     order = topological_order(dag)
     rejected = sorted(

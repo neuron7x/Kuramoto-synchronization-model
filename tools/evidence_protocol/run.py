@@ -294,9 +294,7 @@ def run_protocol(
         "G3",
         GateStatus.PASS_WITH_CONFLICTS if rejected else GateStatus.PASS,
         evidence=_digest(
-            json.dumps(
-                {f"{key[0]}:{key[1]}": value[0] for key, value in sorted(extracted.items())}
-            )
+            json.dumps({f"{key[0]}:{key[1]}": value[0] for key, value in sorted(extracted.items())})
         ),
         role=Role.EXTRACTOR,
         blocker=",".join(sorted(f"{repo}:{path}" for repo, path in rejected)),
@@ -338,9 +336,11 @@ def run_protocol(
             )
         ),
         role=Role.CRITIC,
-        blocker=",".join(sorted(blocked))
-        if blocked
-        else ("" if do_reproduce else "REPRODUCTION_NOT_REQUESTED"),
+        blocker=(
+            ",".join(sorted(blocked))
+            if blocked
+            else ("" if do_reproduce else "REPRODUCTION_NOT_REQUESTED")
+        ),
     )
 
     # --- G5 claim boundary ------------------------------------------------
@@ -564,7 +564,9 @@ def render_body(
             f"{run.stdout_sha256[:16]} | {run.stderr_sha256[:16]} | {run.environment_sha256[:16]} |"
         )
     if not reproduced:
-        lines.append("| — | — | no reproduction was requested or none was permitted | — | — | — | — | — | — | — | — |")
+        lines.append(
+            "| — | — | no reproduction was requested or none was permitted | — | — | — | — | — | — | — | — |"
+        )
     lines += [
         "",
         "## CLAIMS",
@@ -605,10 +607,16 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--no-fetch", action="store_true", help="skip git fetch (offline)")
     parser.add_argument("--attest", type=Path, help="write an in-toto Statement v1 for the report")
-    parser.add_argument("--sign-key", type=Path, help="ed25519 private key (PEM) to DSSE-sign the attestation")
+    parser.add_argument(
+        "--sign-key", type=Path, help="ed25519 private key (PEM) to DSSE-sign the attestation"
+    )
     parser.add_argument("--key-id", default="operator", help="keyid recorded in the DSSE envelope")
-    parser.add_argument("--verify-attestation", nargs=2, metavar=("ENVELOPE", "PUBLIC_KEY_PEM"),
-                        help="verify a DSSE envelope and print the statement it carries")
+    parser.add_argument(
+        "--verify-attestation",
+        nargs=2,
+        metavar=("ENVELOPE", "PUBLIC_KEY_PEM"),
+        help="verify a DSSE envelope and print the statement it carries",
+    )
     parser.add_argument("--log", type=Path, help="append that statement to a hash-chained log")
     parser.add_argument("--verify-log", type=Path, help="verify a chained attestation log")
     parser.add_argument(
@@ -618,7 +626,9 @@ def main(argv: list[str] | None = None) -> int:
         help="fetch a GitLab job and print the ci_record block for a config",
     )
     parser.add_argument(
-        "--ci-artifact", type=Path, help="artifact downloaded from that job, digested for the record"
+        "--ci-artifact",
+        type=Path,
+        help="artifact downloaded from that job, digested for the record",
     )
     parser.add_argument(
         "--reproduce", action="store_true", help="run declared reproduction commands"
@@ -713,9 +723,7 @@ def main(argv: list[str] | None = None) -> int:
             builder=builder,
             config_sha256=hashlib.sha256(args.config.read_bytes()).hexdigest(),
             repositories=commits,
-            gate_ledger_sha256=hashlib.sha256(
-                ledger.render_markdown().encode("utf-8")
-            ).hexdigest(),
+            gate_ledger_sha256=hashlib.sha256(ledger.render_markdown().encode("utf-8")).hexdigest(),
             generated_at=_now_iso(),
             tool_version=SCHEMA_VERSION,
             signed=args.sign_key is not None,

@@ -214,51 +214,37 @@ def build_metrics() -> list[Metric]:
     numerical_score = (
         86.0
         if physics_ci and convergence_test and replication_test
-        else 82.0
-        if t1_code and t1_tests and convergence_test and replication_test
-        else 0.0
+        else 82.0 if t1_code and t1_tests and convergence_test and replication_test else 0.0
     )
     invariant_score = (
         88.0
         if physics_ci and t1_tests and has_boundary_tests and invariant_test
-        else 80.0
-        if t1_tests and has_boundary_tests and invariant_test
-        else 0.0
+        else 80.0 if t1_tests and has_boundary_tests and invariant_test else 0.0
     )
     falsifiability_score = (
         86.0
         if physics_ci and has_nulls and null_test and claim_ledger and ricci_test
-        else 82.0
-        if has_nulls and null_test and claim_ledger and ricci_test
-        else 0.0
+        else 82.0 if has_nulls and null_test and claim_ledger and ricci_test else 0.0
     )
     baseline_score = (
         85.0
         if physics_ci and null_test and ricci_artifact
-        else 82.0
-        if null_test and ricci_artifact
-        else 0.0
+        else 82.0 if null_test and ricci_artifact else 0.0
     )
     uq_score = (
         74.0
         if physics_ci and uq_plan and uq_test and uq_artifact
-        else 72.0
-        if uq_plan and uq_test and uq_artifact
-        else 0.0
+        else 72.0 if uq_plan and uq_test and uq_artifact else 0.0
     )
     reproducibility_score = (
         83.0
         if physics_ci and manifest and reference_solver and replication_artifact
-        else 78.0
-        if manifest and reference_solver and replication_artifact
-        else 0.0
+        else 78.0 if manifest and reference_solver and replication_artifact else 0.0
     )
     interface_score = (
         78.0
         if physics_ci and interface_doc and interface_test
-        else 70.0
-        if interface_doc and interface_test
-        else 0.0
+        else 70.0 if interface_doc and interface_test else 0.0
     )
 
     # S_traceability is MEASURED, not asserted: the score is the fraction of P0
