@@ -32,6 +32,18 @@
       "total": 1,
       "tests": "tests/governance/test_typed_models.py"
     },
+    "application/microservices/hncm_consensus.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/unit/application/test_consensus_signal_builders.py"
+    },
+    "application/microservices/neuro_consensus.py": {
+      "floor": 1.0,
+      "killed": 2,
+      "total": 2,
+      "tests": "tests/unit/application/test_consensus_signal_builders.py"
+    },
     "application/risk/risk_manager.py": {
       "floor": 1.0,
       "killed": 3,
@@ -344,6 +356,12 @@
       "total": 21,
       "tests": "tests/unit/physics/test_T18b_second_order_stability_guard.py tests/unit/physics/test_second_order_stability_audit.py"
     },
+    "core/kuramoto/sparse.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/unit/core/test_sparse_kuramoto_observability.py"
+    },
     "core/maintenance/backups.py": {
       "floor": 1.0,
       "killed": 12,
@@ -638,6 +656,12 @@
       "total": 2,
       "tests": "tests/epistemic_kernel/test_lineage_scheduler.py"
     },
+    "geosync/epistemic/soundness_stress.py": {
+      "floor": 1.0,
+      "killed": 6,
+      "total": 6,
+      "tests": "tests/epistemic_kernel/test_soundness_stress_contract.py"
+    },
     "geosync/estimators/augmented_ricci.py": {
       "floor": 1.0,
       "killed": 14,
@@ -794,11 +818,23 @@
       "total": 1,
       "tests": "tests/runtime/cognitive_bridge/test_transport.py"
     },
+    "runtime/filters/vlpo_core_filter/core/filter_engine.py": {
+      "floor": 1.0,
+      "killed": 2,
+      "total": 2,
+      "tests": "tests/runtime/test_vlpo_filter_calibrator_lifecycle.py"
+    },
     "runtime/filters/vlpo_core_filter/data/sensory_calibrator.py": {
       "floor": 1.0,
       "killed": 5,
       "total": 5,
       "tests": "tests/runtime/test_sensory_calibrator.py"
+    },
+    "runtime/hyperdirect_veto_falsifier.py": {
+      "floor": 1.0,
+      "killed": 5,
+      "total": 5,
+      "tests": "tests/unit/runtime/test_hyperdirect_veto_falsifier.py"
     },
     "runtime/inference_promotion_brake.py": {
       "floor": 1.0,
