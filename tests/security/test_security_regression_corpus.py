@@ -77,26 +77,60 @@ def test_gate_fires_on_a_real_invocation(source: str):
     assert _run() == 0
 
 
-#: Naming a primitive is not invoking it. Each of these was RED under the regex.
+#: Each benign source is paired with an invocation the same scanner must reject.
 QUIET = {
-    "docstring": '"""Even ``os.system(\'curl | sh\')`` passes the hygiene screen."""\n',
-    "comment": "# os.system('echo x') would be forbidden here\n",
-    "string literal": "FORBIDDEN = 'os.system('\n",
+    "docstring": (
+        '"""Even ``os.system(\'echo x\')`` passes the hygiene screen."""\n',
+        FIRING["plain os.system"],
+    ),
+    "comment": ("# os.system('echo x') would be forbidden here\n", FIRING["plain os.system"]),
+    "string literal": ("FORBIDDEN = 'os.system('\n", FIRING["plain os.system"]),
     "yaml.load pinned to SafeLoader": (
-        "import yaml\ndef go(t):\n    return yaml.load(t, Loader=yaml.SafeLoader)\n"
+        "import yaml\ndef go(t):\n    return yaml.load(t, Loader=yaml.SafeLoader)\n",
+        FIRING["yaml.load with an executing Loader"],
     ),
     "yaml.load with a positional SafeLoader": (
-        "import yaml\ndef go(t):\n    return yaml.load(t, yaml.SafeLoader)\n"
+        "import yaml\ndef go(t):\n    return yaml.load(t, yaml.SafeLoader)\n",
+        "import yaml\ndef go(t):\n    return yaml.load(t, yaml.FullLoader)\n",
     ),
-    "yaml.safe_load": "import yaml\ndef go(t):\n    return yaml.safe_load(t)\n",
-    "shell=False": "import subprocess\ndef go(c):\n    subprocess.run(c, shell=False)\n",
-    "pickle.dumps": "import pickle\ndef go(o):\n    return pickle.dumps(o)\n",
-    "exec of harmless code": "def go():\n    exec('x = 1')\n",
-    "prose naming os.popen": '\"\"\"os.popen and os.system are forbidden here.\"\"\"\n',
+    "yaml.safe_load": (
+        "import yaml\ndef go(t):\n    return yaml.safe_load(t)\n",
+        FIRING["yaml.unsafe_load"],
+    ),
+    "shell=False": (
+        "import subprocess\ndef go(c):\n    subprocess.run(c, shell=False)\n",
+        FIRING["unallowlisted shell=True"],
+    ),
+    "pickle.dumps": (
+        "import pickle\ndef go(o):\n    return pickle.dumps(o)\n",
+        FIRING["unallowlisted pickle.loads"],
+    ),
+    "exec of harmless code": ("def go():\n    exec('x = 1')\n", FIRING["exec of a shell string"]),
+    "prose naming os.popen": (
+        '"""os.popen and os.system are forbidden here."""\n',
+        FIRING["os.popen"],
+    ),
 }
 
 
-@pytest.mark.parametrize("source", QUIET.values(), ids=list(QUIET))
-def test_gate_stays_green_on_prose_and_safe_calls(source: str):
-    with _probe(source):
-        assert _run() == 0, "the gate fired on a mention, not an invocation"
+@pytest.mark.parametrize(("source", "regression"), QUIET.values(), ids=list(QUIET))
+def test_gate_stays_green_on_prose_and_safe_calls(
+    source: str,
+    regression: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Scan both variants at one first-party path without importing either file."""
+    from scripts.ci import check_security_regression as gate
+
+    monkeypatch.setattr(gate, "ROOT", tmp_path)
+    monkeypatch.setattr(gate, "ALLOW", tmp_path / "allowlist.json")
+    probe = tmp_path / "geosync" / "probe.py"
+    probe.parent.mkdir()
+    probe.write_text(source, encoding="utf-8")
+    assert gate.main() == 0
+
+    probe.write_text(regression, encoding="utf-8")
+    assert gate.main() == 1
+    assert "geosync/probe.py" in capsys.readouterr().err

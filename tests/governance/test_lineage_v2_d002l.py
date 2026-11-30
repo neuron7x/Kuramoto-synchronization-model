@@ -72,10 +72,18 @@ def test_only_next_legal_node_is_d002l_p1() -> None:
 
 
 def test_payload_matches_locked_semantic_snapshot() -> None:
+    """The locked payload must change when the head retires its only successor."""
+    from dataclasses import replace
+
     dag = load_connected_dag(VERDICTS)
     computed = build_payload(dag, generated_at="2026-08-28T00:00:00Z")
     locked = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
     assert computed == locked
+
+    head = dag["D002L-P0"]
+    sealed_dag = {**dag, head.node_id: replace(head, allowed_next_nodes=())}
+    sealed = build_payload(sealed_dag, generated_at="2026-08-28T00:00:00Z")
+    assert sealed == {**locked, "next_legal_nodes_from_head": []}
 
 
 def test_payload_never_authorizes_canonical_run() -> None:
