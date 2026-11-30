@@ -742,8 +742,9 @@ class MisanthropicAgent:
         statistics.
 
         Action 0 maps to position +1, 1 to -1, anything else to 0. The position decided from
-        observation t is credited with ``price_t - price_{t-1}``, i.e. the move already observed
-        at decision time, minus ``fee * |position|``; PnL is accumulated in price units. Mutates
+        observation t is held over the NEXT interval and credited with
+        ``price_{t+1} - price_t`` minus ``fee * |position|`` — never with a move that was
+        already observable when it was chosen. PnL is accumulated in price units. Mutates
         agent state through :meth:`step`.
 
         Returns:
@@ -759,25 +760,28 @@ class MisanthropicAgent:
         price_changes: List[float] = []
 
         last_price: Optional[float] = None
-        current_position = 0.0
+        # Position held over the interval (t-1, t]: decided at t-1, BEFORE price_t was
+        # observed. Crediting the position decided at t with price_t - price_{t-1} would
+        # pay the agent for a move it had already seen (look-ahead).
+        held_position = 0.0
 
         for lob_data, price in stream:
-            action, _ = self.step(lob_data, price)
-            if action == 0:
-                current_position = 1.0
-            elif action == 1:
-                current_position = -1.0
-            else:
-                current_position = 0.0
-
             if last_price is not None:
                 pnl.append(
-                    pnl[-1] + current_position * (price - last_price) - fee * abs(current_position)
+                    pnl[-1] + held_position * (price - last_price) - fee * abs(held_position)
                 )
                 ofi_values.append(
                     self.compute_ofi(lob_data["delta_ask_vol"], lob_data["delta_bid_vol"])
                 )
                 price_changes.append(price - last_price)
+
+            action, _ = self.step(lob_data, price)
+            if action == 0:
+                held_position = 1.0
+            elif action == 1:
+                held_position = -1.0
+            else:
+                held_position = 0.0
 
             prices.append(price)
             last_price = price

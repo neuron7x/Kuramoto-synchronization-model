@@ -148,3 +148,31 @@ def test_apply_thermo_feedback_adjusts_controls(agent: MisanthropicAgent) -> Non
         coverage_shortfall=0.0,
     )
     assert agent.lambda_cvar <= aggressive_lambda
+
+
+def test_evaluate_stream_never_pays_for_an_already_observed_move(
+    agent: MisanthropicAgent, env: SyntheticMarketEnv, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Look-ahead falsifier for evaluate_stream.
+
+    On a strictly alternating price path every move reverses the previous one. A
+    policy that goes long after it has SEEN an up-move (and short after a down-move)
+    has no edge on such a path: each position it takes earns the next, opposite move.
+    If PnL were credited with the move observed at decision time, the same policy
+    would collect every move and post a perfect positive PnL.
+    """
+    lob = env.reset()["lob_data"]
+    prices = [100.0, 101.0, 100.0, 101.0, 100.0, 101.0, 100.0, 101.0]
+    last = {"p": None}
+
+    def chase_observed_move(_lob: dict, price: float) -> tuple[int, float]:
+        prev = last["p"]
+        last["p"] = price
+        if prev is None:
+            return 2, 0.0
+        return (0 if price > prev else 1), 1.0
+
+    monkeypatch.setattr(agent, "step", chase_observed_move)
+    metrics = agent.evaluate_stream([(lob, p) for p in prices])
+    # Honest accounting: after the first (flat) step every held position loses 1.0.
+    assert metrics["pnl_mean"] < 0.0
