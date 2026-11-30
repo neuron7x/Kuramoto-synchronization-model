@@ -39,9 +39,19 @@ class ShadowDeployment:
     started_at: float = field(default_factory=time.time)
 
     def record_metrics(self, metrics: Mapping[str, float]) -> None:
+        """Append a copy of ``metrics`` with every value coerced via ``float()``.
+
+        ``ValueError``/``TypeError`` from ``float()`` propagate for non-numeric values.
+        """
         self.metrics.append({k: float(v) for k, v in metrics.items()})
 
     def summarize(self) -> Dict[str, float]:
+        """Return ``{f"{key}_avg": mean}`` over all recorded metric dicts.
+
+        Keys are taken from the first recorded dict only: a key missing in a later dict counts as
+        0.0 in the mean, and keys absent from the first dict are ignored. Returns ``{}`` when
+        nothing was recorded.
+        """
         if not self.metrics:
             return {}
         keys = self.metrics[0].keys()
@@ -89,6 +99,12 @@ class PolicyDeploymentManager:
         *,
         metadata: Optional[ModelMetadata] = None,
     ) -> PolicyVersion:
+        """Register ``handler`` as ``(policy_id, version)`` and return its :class:`PolicyVersion`.
+
+        Idempotent on ``(policy_id, version)``: if already registered, the existing entry is
+        returned and the new ``handler``/``metadata`` are discarded without error. The first version
+        registered for a ``policy_id`` becomes active.
+        """
         version_map = self._versions.setdefault(policy_id, {})
         if version in version_map:
             return version_map[version]
@@ -104,11 +120,17 @@ class PolicyDeploymentManager:
         return policy_version
 
     def activate_policy(self, policy_id: str, version: str) -> PolicyVersion:
+        """Make the registered ``version`` of ``policy_id`` active and return it.
+
+        Raises:
+            KeyError: if ``policy_id`` or ``version`` is not registered.
+        """
         policy_version = self._versions[policy_id][version]
         self._active[policy_id] = policy_version
         return policy_version
 
     def get_active_policy(self, policy_id: str) -> PolicyVersion:
+        """Return the active version of ``policy_id``; ``KeyError`` if none is registered."""
         return self._active[policy_id]
 
     def start_shadow(
@@ -118,6 +140,14 @@ class PolicyDeploymentManager:
         *,
         traffic_ratio: float = 0.1,
     ) -> ShadowDeployment:
+        """Start, or replace, a shadow of ``shadow_version`` against the active version.
+
+        ``traffic_ratio`` is stored without range validation.
+
+        Raises:
+            KeyError: if ``policy_id`` has no active version or ``shadow_version`` is not
+                registered.
+        """
         primary = self._active[policy_id]
         shadow = self._versions[policy_id][shadow_version]
         deployment = ShadowDeployment(
@@ -130,6 +160,7 @@ class PolicyDeploymentManager:
         return deployment
 
     def stop_shadow(self, policy_id: str) -> None:
+        """Mark the shadow deployment of ``policy_id`` inactive; no-op if none exists."""
         if policy_id in self._shadow:
             self._shadow[policy_id].active = False
 
@@ -141,6 +172,23 @@ class PolicyDeploymentManager:
         fallback_handler: PolicyHandler | None = None,
         **kwargs: Any,
     ) -> Any:
+        """Call the active handler of ``policy_id`` with fallback on any error or timeout.
+
+        With ``timeout > 0`` (seconds) the handler runs in a single-worker thread pool; ``None`` or
+        ``<= 0`` calls it inline without a limit. Any exception from the primary handler, including
+        the timeout, is swallowed and the result of ``fallback_handler`` (default: the safe-mode
+        handler, returning ``{"action": "hold", "safe_mode": True, "reason": "policy_fallback"}``)
+        is returned instead; exceptions from the fallback propagate.
+
+        On timeout the worker thread is not interrupted and leaving the executor's ``with`` block
+        waits for it, so the call can still block for the handler's full duration. When an active
+        shadow is sampled (``random.random() <= traffic_ratio``) the code calls ``shadow.handler``,
+        which :class:`ShadowDeployment` does not define, so that path raises ``AttributeError``
+        outside the fallback ``try``.
+
+        Raises:
+            KeyError: if ``policy_id`` has no active version (raised before the fallback ``try``).
+        """
         primary = self._active[policy_id]
         handler = primary.handler
         if timeout is None or timeout <= 0:
@@ -165,6 +213,15 @@ class PolicyDeploymentManager:
         return result
 
     def create_rollback_plan(self, policy_id: str, reason: str) -> RollbackPlan:
+        """Build, without applying, a plan to roll ``policy_id`` back.
+
+        The target is the registered version with the second-largest ``created_at``, independent of
+        which version is active, so ``to_version`` can equal ``from_version``.
+
+        Raises:
+            KeyError: if ``policy_id`` has no active version.
+            ValueError: if fewer than two versions are registered.
+        """
         current = self._active[policy_id]
         versions = list(self._versions[policy_id].values())
         if len(versions) < 2:
@@ -178,5 +235,9 @@ class PolicyDeploymentManager:
         )
 
     def execute_rollback(self, plan: RollbackPlan) -> PolicyVersion:
+        """Append ``plan`` to ``rollback_history``, then activate ``plan.to_version``.
+
+        The plan stays in history even if activation raises ``KeyError``.
+        """
         self.rollback_history.append(plan)
         return self.activate_policy(plan.policy_id, plan.to_version.version)

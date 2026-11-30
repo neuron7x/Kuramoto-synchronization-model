@@ -57,23 +57,35 @@ class PositionExposure:
 
     @property
     def abs_quantity(self) -> float:
+        """Absolute position size, ``abs(quantity)``."""
         return abs(self.quantity)
 
     @property
     def notional(self) -> float:
+        """Absolute notional, ``abs_quantity * mark_price`` (price units x quantity)."""
         return self.abs_quantity * self.mark_price
 
     @property
     def maintenance_margin(self) -> float:
+        """Maintenance margin, ``notional * maintenance_margin_rate``."""
         return self.notional * self.maintenance_margin_rate
 
     @property
     def initial_margin(self) -> float:
+        """Initial margin, ``notional * rate``.
+
+        ``rate`` is ``initial_margin_rate``, or ``maintenance_margin_rate`` when it is None.
+        """
         rate = self.initial_margin_rate or self.maintenance_margin_rate
         return self.notional * rate
 
     @property
     def liquidation_side(self) -> OrderSide:
+        """Order side that reduces the position: SELL for long, BUY for short.
+
+        Raises:
+            ValueError: if ``quantity == 0``.
+        """
         if self.quantity > 0:
             return OrderSide.SELL
         if self.quantity < 0:
@@ -98,18 +110,29 @@ class MarginAccountState:
 
     @property
     def maintenance_requirement(self) -> float:
+        """Account maintenance requirement.
+
+        The explicit ``maintenance_margin`` clamped to >= 0 when set; otherwise the sum of the
+        positions' maintenance margins.
+        """
         if self.maintenance_margin is not None:
             return max(float(self.maintenance_margin), 0.0)
         return sum(position.maintenance_margin for position in self.positions)
 
     @property
     def initial_requirement(self) -> float:
+        """Account initial requirement.
+
+        The explicit ``initial_margin`` clamped to >= 0 when set; otherwise the sum of the
+        positions' initial margins.
+        """
         if self.initial_margin is not None:
             return max(float(self.initial_margin), 0.0)
         return sum(position.initial_margin for position in self.positions)
 
     @property
     def margin_ratio(self) -> float:
+        """``equity / maintenance_requirement``; ``inf`` when the requirement is <= 0."""
         requirement = self.maintenance_requirement
         if requirement <= 0:
             return float("inf")
@@ -117,6 +140,7 @@ class MarginAccountState:
 
     @property
     def maintenance_deficit(self) -> float:
+        """Maintenance shortfall, ``max(0, maintenance_requirement - equity)``."""
         return max(0.0, self.maintenance_requirement - float(self.equity))
 
 
@@ -171,6 +195,7 @@ class LiquidationPlan:
 
     @property
     def should_liquidate(self) -> bool:
+        """True iff the plan contains at least one action."""
         return bool(self.actions)
 
 
@@ -190,6 +215,7 @@ class LiquidationEngine:
 
     @property
     def config(self) -> LiquidationEngineConfig:
+        """The engine's ``LiquidationEngineConfig`` (default instance if none was passed)."""
         return self._config
 
     def plan(self, account: MarginAccountState) -> LiquidationPlan:

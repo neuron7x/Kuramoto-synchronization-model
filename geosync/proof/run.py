@@ -25,12 +25,24 @@ MECHANISM = "lag1_directional_persistence_fixture_test"
 
 @dataclass(frozen=True)
 class MarketBar:
+    """One fixture row: ``timestamp`` string as read and ``close`` price.
+
+    The class does not validate; :func:`load_market_data` enforces non-empty fields and ``close >
+    0``.
+    """
+
     timestamp: str
     close: float
 
 
 @dataclass(frozen=True)
 class Hypothesis:
+    """Lag-1 sign rule selected on the training window.
+
+    ``rule`` is ``"continuation"`` or ``"reversal"``; ``train_hit_rate`` is its hit fraction over
+    ``train_samples`` training predictions; ``text`` is the statement written into the verdict.
+    """
+
     rule: str
     train_hit_rate: float
     train_samples: int
@@ -39,6 +51,8 @@ class Hypothesis:
 
 @dataclass(frozen=True)
 class TestResult:
+    """Hits of a rule over a window; ``hit_rate = hits / samples``, ``None`` if no samples."""
+
     hit_rate: float | None
     hits: int
     samples: int
@@ -76,7 +90,11 @@ def _code_version() -> str:
     try:
         out = subprocess.run(
             ["git", "rev-parse", "--short", "HEAD"],
-            cwd=ROOT, capture_output=True, text=True, timeout=5, check=False,
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
         )
         if out.returncode == 0 and out.stdout.strip():
             return f"git:{out.stdout.strip()}"
@@ -90,7 +108,9 @@ def _sha256_file(path: Path) -> str:
 
 
 def _canonical(payload: object) -> bytes:
-    return json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode(
+        "utf-8"
+    )
 
 
 def _content_digest(verdict: dict[str, object]) -> str:
@@ -104,6 +124,12 @@ def _content_digest(verdict: dict[str, object]) -> str:
 
 
 def load_market_data(path: Path = FIXTURE) -> list[MarketBar]:
+    """Load and validate the ``timestamp,close`` CSV at ``path``.
+
+    Raises:
+        ValueError: if the header is not exactly ``timestamp,close``, a row has an empty field, a
+            close is non-numeric or ``<= 0``, or there are fewer than ``TRAIN_RETURNS + 4`` bars.
+    """
     rows: list[MarketBar] = []
     with path.open(encoding="utf-8", newline="") as fh:
         reader = csv.DictReader(fh)
@@ -124,6 +150,13 @@ def load_market_data(path: Path = FIXTURE) -> list[MarketBar]:
 
 
 def return_signs(bars: list[MarketBar]) -> list[int]:
+    """Return the sign (+1/-1) of each consecutive close-to-close change.
+
+    Output length is ``len(bars) - 1``.
+
+    Raises:
+        ValueError: if any two consecutive closes are equal (zero return).
+    """
     signs: list[int] = []
     for prev, cur in zip(bars, bars[1:]):
         diff = cur.close - prev.close
@@ -144,6 +177,14 @@ def _score_rule(signs: list[int], start: int, stop: int, rule: str) -> TestResul
 
 
 def generate_hypothesis(signs: list[int]) -> Hypothesis:
+    """Choose continuation vs. reversal of the lag-1 return sign on the training slice.
+
+    Scores predictions at indices ``1 .. TRAIN_RETURNS - 1`` and keeps the rule with the higher hit
+    rate; ties go to ``"continuation"``.
+
+    Raises:
+        ValueError: if ``len(signs) <= TRAIN_RETURNS``.
+    """
     if len(signs) <= TRAIN_RETURNS:
         raise ValueError("not enough returns to generate hypothesis")
     cont = _score_rule(signs, 1, TRAIN_RETURNS, "continuation")
@@ -160,10 +201,26 @@ def generate_hypothesis(signs: list[int]) -> Hypothesis:
 
 
 def run_test(signs: list[int], hypothesis: Hypothesis) -> TestResult:
+    """Score ``hypothesis.rule`` on holdout indices ``TRAIN_RETURNS .. len(signs) - 1``.
+
+    The prediction at index ``i`` uses ``signs[i - 1]``, so the first holdout prediction reads the
+    last training sign.
+    """
     return _score_rule(signs, TRAIN_RETURNS, len(signs), hypothesis.rule)
 
 
 def build_verdict(dataset: Path = FIXTURE) -> dict[str, object]:
+    """Run the D -> H -> T -> F pipeline on ``dataset`` and return the verdict payload.
+
+    ``verdict`` is ``INCONCLUSIVE`` if the holdout has fewer than 3 samples, ``ACCEPT`` if the
+    holdout hit rate is ``>= THRESHOLD`` (0.60), else ``REJECT``. The payload carries the dataset
+    SHA-256, a timestamp from ``SOURCE_DATE_EPOCH`` (default 1700000000), the code version and,
+    added last, a ``content_digest`` over all other fields.
+
+    Raises:
+        ValueError: propagated from :func:`load_market_data`, :func:`return_signs` and
+            :func:`generate_hypothesis`.
+    """
     signs = return_signs(load_market_data(dataset))
     hypothesis = generate_hypothesis(signs)
     result = run_test(signs, hypothesis)
@@ -213,19 +270,27 @@ def verify_verdict(path: Path) -> tuple[bool, list[str]]:
     claimed = verdict.get(DIGEST_KEY)
     recomputed = _content_digest(verdict)
     if claimed != recomputed:
-        problems.append(f"content_digest mismatch: claimed {claimed!r} != recomputed {recomputed!r}")
+        problems.append(
+            f"content_digest mismatch: claimed {claimed!r} != recomputed {recomputed!r}"
+        )
     ds_rel = str(verdict.get("input_dataset", ""))
     ds_path = ROOT / ds_rel
     if ds_path.exists():
         actual = _sha256_file(ds_path)
         if actual != verdict.get("dataset_sha256"):
-            problems.append(f"dataset_sha256 mismatch for {ds_rel}: {actual} != {verdict.get('dataset_sha256')}")
+            problems.append(
+                f"dataset_sha256 mismatch for {ds_rel}: {actual} != {verdict.get('dataset_sha256')}"
+            )
     else:
         problems.append(f"dataset not found for re-hash: {ds_rel}")
     return (not problems), problems
 
 
 def write_verdict(verdict: dict[str, object], path: Path = ARTIFACT) -> None:
+    """Write ``verdict`` to ``path`` as key-sorted, 2-space-indented UTF-8 JSON plus newline.
+
+    Creates parent directories and overwrites an existing file.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as fh:
         json.dump(verdict, fh, ensure_ascii=False, indent=2, sort_keys=True)
@@ -233,15 +298,29 @@ def write_verdict(verdict: dict[str, object], path: Path = ARTIFACT) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """CLI entry point; returns the process exit code.
+
+    Without ``--verify``: builds the verdict for the default fixture, writes it to ``ARTIFACT`` and
+    prints one ``GEOSYNC_PROOF`` line; returns 0 for every verdict value, ``REJECT`` included. With
+    ``--verify PATH``: returns 0 and prints ``GEOSYNC_PROOF_VERIFY ok`` if :func:`verify_verdict`
+    passes, else writes the problems to stderr and returns 1.
+
+    Raises:
+        TypeError: if the built verdict's ``result`` field is not a dict.
+    """
     parser = argparse.ArgumentParser(
         prog="python -m geosync.proof.run",
         description="Five-minute GeoSync proof pipeline (D->H->T->F->V). Emits a "
-                    "provenance-bound, tamper-evident verdict an external auditor can "
-                    "re-verify without trusting the author.",
+        "provenance-bound, tamper-evident verdict an external auditor can "
+        "re-verify without trusting the author.",
     )
-    parser.add_argument("--verify", metavar="VERDICT_JSON", type=Path,
-                        help="auditor mode: recompute the digest + dataset hash of an existing "
-                             "verdict and report OK/TAMPERED instead of running the proof.")
+    parser.add_argument(
+        "--verify",
+        metavar="VERDICT_JSON",
+        type=Path,
+        help="auditor mode: recompute the digest + dataset hash of an existing "
+        "verdict and report OK/TAMPERED instead of running the proof.",
+    )
     args = parser.parse_args(argv)
 
     if args.verify is not None:

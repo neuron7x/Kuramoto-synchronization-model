@@ -67,13 +67,20 @@ except Exception:  # pragma: no cover - fallback for lightweight environments
             self.graph: dict[str, Any] = {}
 
         def add_node(self, node: int) -> None:
+            """Add ``int(node)`` with no edges; no-op if it already exists."""
             self._adj.setdefault(int(node), {})
 
         def add_nodes_from(self, nodes: Iterable[int]) -> None:
+            """Add every element of ``nodes`` via ``add_node``."""
             for node in nodes:
                 self.add_node(int(node))
 
         def add_edge(self, u: int, v: int, weight: float | None = None) -> None:
+            """Add or overwrite the undirected edge ``u``-``v``, creating missing nodes.
+
+            The weight is ``float(weight)``, or 1.0 when ``weight`` is None, stored in both
+            directions.
+            """
             self.add_node(int(u))
             self.add_node(int(v))
             w = float(weight if weight is not None else 1.0)
@@ -81,6 +88,7 @@ except Exception:  # pragma: no cover - fallback for lightweight environments
             self._adj[int(v)][int(u)] = w
 
         def neighbors(self, node: int) -> Iterable[int]:
+            """Return a tuple of the neighbours of ``node``; empty for an unknown node."""
             return tuple(self._adj.get(int(node), ()))
 
         def degree(
@@ -88,6 +96,12 @@ except Exception:  # pragma: no cover - fallback for lightweight environments
             node: int | None = None,
             weight: str | None = None,
         ) -> Iterable[tuple[int, float]] | float:
+            """Return node degrees, mirroring the subset of the NetworkX API used here.
+
+            With ``node`` None, returns a tuple of ``(node, degree)`` for every node; otherwise
+            the degree of ``node`` (0 if unknown). Any truthy ``weight`` sums stored edge weights
+            instead of counting edges; its value is not used as an attribute name.
+            """
             if node is None:
                 if weight:
                     return tuple((n, sum(neigh.values())) for n, neigh in self._adj.items())
@@ -96,15 +110,25 @@ except Exception:  # pragma: no cover - fallback for lightweight environments
             return sum(neigh.values()) if weight else len(neigh)
 
         def nodes(self) -> Iterable[int]:
+            """Return a tuple of all node ids in insertion order."""
             return tuple(self._adj.keys())
 
         def number_of_edges(self) -> int:
+            """Return the undirected edge count as adjacency entries // 2.
+
+            A self-loop stores a single adjacency entry and is therefore undercounted.
+            """
             return sum(len(neigh) for neigh in self._adj.values()) // 2
 
         def edges(
             self,
             data: bool = False,
         ) -> Iterable[tuple[int, int] | tuple[int, int, dict[str, float]]]:
+            """Yield each undirected edge once as ``(min(u, v), max(u, v))``.
+
+            With ``data=True`` yields ``(u, v, {"weight": w})``. Returns a generator, not a NetworkX
+            EdgeView.
+            """
             seen: set[tuple[int, int]] = set()
             for u, neigh in self._adj.items():
                 for v in neigh:
@@ -117,9 +141,11 @@ except Exception:  # pragma: no cover - fallback for lightweight environments
                             yield edge
 
         def has_edge(self, u: int, v: int) -> bool:
+            """Return True iff ``v`` is a neighbour of ``u``; False when ``u`` is unknown."""
             return int(v) in self._adj.get(int(u), set())
 
         def number_of_nodes(self) -> int:
+            """Return the number of nodes."""
             return len(self._adj)
 
         def shortest_path_length(
@@ -128,6 +154,13 @@ except Exception:  # pragma: no cover - fallback for lightweight environments
             target: int,
             weight: str | None = None,
         ) -> float:
+            """Return the Dijkstra distance from ``source`` to ``target``.
+
+            Any truthy ``weight`` uses stored edge weights; otherwise every edge has length 1.0.
+            Weights are assumed non-negative and are not checked. Returns 0.0 when
+            ``source == target`` and ``float("inf")`` when ``target`` is unreachable; unlike
+            NetworkX no exception is raised.
+            """
             import heapq
 
             if source == target:
@@ -154,6 +187,7 @@ except Exception:  # pragma: no cover - fallback for lightweight environments
             v: int,
             default: dict[str, float] | None = None,
         ) -> dict[str, float] | None:
+            """Return ``{"weight": w}`` for the edge ``u``-``v``, or ``default`` if absent."""
             weight = self._adj.get(int(u), {}).get(int(v))
             if weight is None:
                 return default
@@ -181,6 +215,7 @@ except ImportError:  # pragma: no cover
         """No-op decorator when numba is unavailable."""
 
         def decorator(func: Any) -> Any:
+            """Return ``func`` unchanged (no compilation)."""
             return func
 
         if len(args) == 1 and callable(args[0]):

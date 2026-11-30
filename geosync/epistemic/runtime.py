@@ -19,11 +19,23 @@ def _norm(v: Any) -> Any:
     return v
 
 class EpistemicRuntime:
+    """Claim lifecycle runtime whose state is derived only from a ``HashChainLedger``.
+
+    Every mutation appends a ledger event; every read (``claim``, ``evidence``,
+    ``negative_evidence``, ``oracles``) replays that claim's events. Promotion decisions are
+    delegated to ``controller`` (a default ``AdmissionController`` when None).
+    """
     def __init__(self, ledger_path: str | Path, controller: AdmissionController | None=None) -> None:
         self.ledger=HashChainLedger(ledger_path)
         self.controller=controller or AdmissionController()
 
     def register_claim(self, claim: Claim) -> None:
+        """Append a ``CLAIM_REGISTERED`` event for a new claim.
+
+        Raises:
+            ValueError: if ``claim.state`` is not ``UNOBSERVED`` or the claim id already has
+                ledger events.
+        """
         if claim.state is not ClaimState.UNOBSERVED:
             raise ValueError("claims must enter runtime at UNOBSERVED; pre-promoted claims are forbidden")
         if self.ledger.for_claim(claim.claim_id): raise ValueError("claim already registered")
@@ -35,6 +47,15 @@ class EpistemicRuntime:
         return events
 
     def claim(self, claim_id: str) -> Claim:
+        """Rebuild the current ``Claim`` by replaying its ledger events.
+
+        The registration payload gives the initial claim; each ``PROMOTION_ALLOWED`` or
+        ``CLAIM_DEGRADED`` event replaces ``state`` with its ``new_state``. Other events do not
+        change the returned claim.
+
+        Raises:
+            KeyError: if the claim was never registered.
+        """
         events=self._events(claim_id); raw=events[0].payload
         claim=Claim(claim_id=raw["claim_id"],proposition=raw["proposition"],domain=raw["domain"],scope=raw["scope"],state=ClaimState(raw["state"]),assumptions=tuple(raw.get("assumptions",())),uncertainty=tuple(raw.get("uncertainty",())),invalidation_conditions=tuple(raw.get("invalidation_conditions",())),version=raw.get("version","1"),generator_ancestors=frozenset(raw.get("generator_ancestors",())))
         for e in events[1:]:
@@ -43,6 +64,13 @@ class EpistemicRuntime:
         return claim
 
     def evidence(self, claim_id: str) -> Tuple[Evidence,...]:
+        """Return every ``EVIDENCE_ADDED`` payload for the claim as ``Evidence``.
+
+        Order is ledger order.
+
+        Raises:
+            KeyError: if the claim was never registered.
+        """
         out=[]
         for e in self._events(claim_id):
             if e.event_type!="EVIDENCE_ADDED": continue
@@ -50,6 +78,15 @@ class EpistemicRuntime:
         return tuple(out)
 
     def negative_evidence(self, claim_id: str) -> Tuple[NegativeEvidence,...]:
+        """Return the claim's negative evidence with resolutions applied.
+
+        Rows are sorted by evidence id. A ``NEGATIVE_EVIDENCE_RESOLVED`` event sets
+        ``resolved=True`` and appends ``" | resolved: <justification_ref>"`` to ``note``.
+
+        Raises:
+            KeyError: if the claim was never registered.
+            ValueError: if a resolution event references an evidence id not added earlier.
+        """
         out={}
         for e in self._events(claim_id):
             if e.event_type=="NEGATIVE_EVIDENCE_ADDED":
@@ -62,6 +99,14 @@ class EpistemicRuntime:
         return tuple(out[k] for k in sorted(out))
 
     def oracles(self, claim_id: str) -> Tuple[Oracle,...]:
+        """Return every ``ORACLE_ADDED`` payload for the claim as ``Oracle``, in ledger order.
+
+        Missing ``ancestors`` default to an empty frozenset; missing ``admissible`` defaults
+        to True.
+
+        Raises:
+            KeyError: if the claim was never registered.
+        """
         out=[]
         for e in self._events(claim_id):
             if e.event_type!="ORACLE_ADDED": continue
@@ -70,15 +115,35 @@ class EpistemicRuntime:
         return tuple(out)
 
     def add_evidence(self, evidence: Evidence) -> None:
+        """Append an ``EVIDENCE_ADDED`` event for ``evidence.claim_id``.
+
+        No duplicate-id check is performed.
+
+        Raises:
+            KeyError: if the referenced claim was never registered.
+        """
         self._events(evidence.claim_id); self.ledger.append("EVIDENCE_ADDED",evidence.claim_id,_norm(evidence))
 
     def add_negative_evidence(self, evidence: NegativeEvidence) -> None:
+        """Append a ``NEGATIVE_EVIDENCE_ADDED`` event for ``evidence.claim_id``.
+
+        Raises:
+            KeyError: if the referenced claim was never registered.
+            ValueError: if negative evidence with the same ``evidence_id`` already exists for the
+                claim; resolution must go through ``resolve_negative_evidence``.
+        """
         self._events(evidence.claim_id)
         if any(n.evidence_id==evidence.evidence_id for n in self.negative_evidence(evidence.claim_id)):
             raise ValueError("negative evidence id already exists; append a resolution event instead")
         self.ledger.append("NEGATIVE_EVIDENCE_ADDED",evidence.claim_id,_norm(evidence))
 
     def resolve_negative_evidence(self, claim_id: str, evidence_id: str, justification_ref: str) -> None:
+        """Append a ``NEGATIVE_EVIDENCE_RESOLVED`` event for one open row.
+
+        Raises:
+            ValueError: if ``justification_ref`` is empty or the row is already resolved.
+            KeyError: if the claim or ``evidence_id`` is unknown.
+        """
         if not justification_ref: raise ValueError("resolution requires justification_ref")
         rows={n.evidence_id:n for n in self.negative_evidence(claim_id)}
         if evidence_id not in rows: raise KeyError(f"unknown negative evidence {evidence_id}")
@@ -86,9 +151,30 @@ class EpistemicRuntime:
         self.ledger.append("NEGATIVE_EVIDENCE_RESOLVED",claim_id,{"evidence_id":evidence_id,"justification_ref":justification_ref})
 
     def add_oracle(self, oracle: Oracle) -> None:
+        """Append an ``ORACLE_ADDED`` event for ``oracle.claim_id``.
+
+        No duplicate-id check is performed.
+
+        Raises:
+            KeyError: if the referenced claim was never registered.
+        """
         self._events(oracle.claim_id); self.ledger.append("ORACLE_ADDED",oracle.claim_id,_norm(oracle))
 
     def promote(self, claim_id: str, target: ClaimState, *, falsifier_executed: bool=False) -> AdmissionDecision:
+        """Evaluate promotion of a claim to ``target`` and record the outcome in the ledger.
+
+        The controller receives the replayed claim, evidence, negative evidence, oracles and
+        ``falsifier_executed``. An allowed decision appends ``PROMOTION_ALLOWED`` (with the
+        certificate), which changes the replayed state; a blocked decision appends
+        ``PROMOTION_BLOCKED`` with its blockers and leaves the state unchanged.
+
+        Returns:
+            The controller's ``AdmissionDecision``.
+
+        Raises:
+            KeyError: if the claim was never registered.
+            ValueError: if the current state is in ``DEGRADED_STATES``.
+        """
         claim=self.claim(claim_id)
         if claim.state in DEGRADED_STATES: raise ValueError(f"degraded claim cannot be promoted: {claim.state.value}")
         decision=self.controller.evaluate(claim,target,self.evidence(claim_id),self.negative_evidence(claim_id),self.oracles(claim_id),falsifier_executed=falsifier_executed)
@@ -99,12 +185,36 @@ class EpistemicRuntime:
         return decision
 
     def degrade(self, claim_id: str, target: ClaimState, reason: str, evidence_ref: str) -> None:
+        """Append a ``CLAIM_DEGRADED`` event moving the claim to ``target``.
+
+        The current state is not checked: any state, including another degraded state, is
+        replaced.
+
+        Raises:
+            ValueError: if ``target`` is not in ``DEGRADED_STATES`` or ``reason`` or
+                ``evidence_ref`` is empty.
+            KeyError: if the claim was never registered.
+        """
         if target not in DEGRADED_STATES: raise ValueError("target is not a degradation/terminal state")
         if not reason or not evidence_ref: raise ValueError("degradation requires reason and evidence_ref")
         current=self.claim(claim_id)
         self.ledger.append("CLAIM_DEGRADED",claim_id,{"old_state":current.state.value,"new_state":target.value,"reason":reason,"evidence_ref":evidence_ref})
 
     def invalidate_claims(self, claim_ids: Iterable[str], *, reason: str, evidence_ref: str) -> Tuple[str,...]:
+        """Degrade each distinct claim id to ``STALE`` unless already degraded.
+
+        "Already degraded" means the state is in ``DEGRADED_STATES``. Ids are deduplicated and
+        processed in sorted order. Not atomic: an exception for one id stops iteration after
+        earlier ids were already degraded.
+
+        Returns:
+            Sorted tuple of the ids degraded by this call.
+
+        Raises:
+            KeyError: for an unregistered claim id.
+            ValueError: if ``reason`` or ``evidence_ref`` is empty (raised at the first claim
+                that would be degraded).
+        """
         changed=[]
         for claim_id in sorted(set(claim_ids)):
             current=self.claim(claim_id)

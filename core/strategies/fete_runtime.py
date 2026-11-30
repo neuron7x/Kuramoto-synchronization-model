@@ -72,6 +72,16 @@ class YahooFinanceDataFetcher:
         start: datetime,
         end: datetime,
     ) -> list[HistoricalCandle]:
+        """Download candles for ``symbol`` between ``start`` and ``end`` and normalise them.
+
+        Uses the injected downloader, else ``yfinance.download``, called with ``progress=False``.
+        Reads columns ``Open``/``High``/``Low``/``Close`` and optional ``Volume`` (missing -> 0.0).
+        Returns ``[]`` for an empty frame.
+
+        Raises:
+            ValueError: if ``symbol`` is empty or ``start >= end``.
+            RuntimeError: if no downloader was injected and ``yfinance`` is not importable.
+        """
         if not symbol:
             raise ValueError("symbol must be provided")
         if start >= end:
@@ -134,6 +144,17 @@ class BinanceRESTFetcher:
         interval: str = "1h",
         limit: int = 100,
     ) -> list[HistoricalCandle]:
+        """Fetch up to ``limit`` klines for ``symbol`` from ``{base_url}/klines``.
+
+        Kline fields 0 (open time, ms), 1-4 (OHLC) and 7 are mapped to :class:`HistoricalCandle`;
+        field 7 is the quote-asset volume in Binance's kline schema, not base-asset volume.
+        Timestamps come from ``datetime.fromtimestamp`` and are naive local time.
+
+        Raises:
+            ValueError: if ``symbol`` is empty or ``limit`` is not in ``(0, 1000]``.
+            RuntimeError: if the HTTP status is not 200, or no session factory was injected and
+                ``aiohttp`` is not importable.
+        """
         if not symbol:
             raise ValueError("symbol must be provided")
         if limit <= 0 or limit > 1000:
@@ -196,6 +217,7 @@ class ExecutedTrade:
     cash_after: float
 
     def to_dict(self) -> dict[str, object]:  # pragma: no cover - convenience wrapper
+        """Return a JSON-friendly dict; ``side`` as its enum value, ``timestamp`` as ISO-8601."""
         return {
             "symbol": self.symbol,
             "side": self.side.value,
@@ -309,6 +331,19 @@ class PaperTradingAccount:
         equity: float,
         timestamp: datetime,
     ) -> ExecutedTrade | None:
+        """Trade ``symbol`` so its position value approaches ``target_fraction * equity``.
+
+        Target quantity is ``target_fraction * equity / reference_price``; the difference to the
+        current quantity is filled with slippage and transaction cost applied, and buys are clipped
+        to available cash. A negative fraction targets a short position.
+
+        Returns:
+            The executed trade, or ``None`` if ``equity <= 0``, ``|delta| < 1e-9`` or the cash-
+            clipped buy quantity is ``<= 1e-9``.
+
+        Raises:
+            ValueError: if ``reference_price <= 0``.
+        """
         if equity <= 0:
             return None
         if reference_price <= 0:
@@ -330,6 +365,13 @@ class PaperTradingAccount:
         timestamp: datetime | None = None,
         record: bool = True,
     ) -> float:
+        """Return cash plus the mark-to-market value of all positions.
+
+        Each position is priced from ``price_map``, falling back to ``position.current_price``;
+        positions with a missing or non-positive price are skipped (contribute 0). Priced positions
+        are marked to market in place. If ``record`` is true and ``timestamp`` is given,
+        ``(timestamp, total)`` is appended to ``equity_history``.
+        """
         total = float(self.cash)
         for symbol, position in self.positions.items():
             price = price_map.get(symbol, position.current_price)
@@ -342,6 +384,11 @@ class PaperTradingAccount:
         return total
 
     def portfolio_snapshot(self, price_map: Mapping[str, float]) -> dict[str, object]:
+        """Return cash, equity, per-position dicts and position/trade counts.
+
+        Equity comes from :meth:`equity` with ``record=False``; positions are still marked to market
+        in place.
+        """
         equity = self.equity(price_map, record=False)
         return {
             "cash": self.cash,
@@ -383,6 +430,13 @@ class RiskGuard:
     events: MutableSequence[RiskEvent] = field(init=False, default_factory=list)
 
     def reset(self, equity: float, *, timestamp: datetime | None = None) -> None:
+        """Re-anchor start and peak equity to ``equity`` and clear drawdown, breaker and events.
+
+        If ``timestamp`` is given, a ``reset`` event is recorded after clearing.
+
+        Raises:
+            ValueError: if ``equity <= 0``.
+        """
         if equity <= 0:
             raise ValueError("equity must be positive when resetting risk guard")
         self.start_equity = float(equity)
@@ -405,6 +459,15 @@ class RiskGuard:
             self._record_event(timestamp, "circuit", message)
 
     def check_equity(self, equity: float, *, timestamp: datetime) -> tuple[bool, str | None]:
+        """Update drawdown state from ``equity`` and test the loss limits.
+
+        Returns ``(True, None)`` within limits, else ``(False, code)`` with ``code`` checked in
+        order: ``equity_non_positive`` (``equity <= 0``), ``daily_loss`` (``(start_equity - equity)
+        / start_equity > max_daily_loss``), ``drawdown`` (``(peak - equity) / peak >
+        max_drawdown``). Every failure trips the circuit breaker, which stays latched until
+        :meth:`reset`. "Daily" loss is measured from ``start_equity`` set at :meth:`reset`, not per
+        calendar day.
+        """
         if equity <= 0:
             self._trigger_circuit(timestamp, "Equity dropped to non-positive value")
             return False, "equity_non_positive"
@@ -436,6 +499,11 @@ class RiskGuard:
     def check_position_size(
         self, value: float, equity: float, *, timestamp: datetime
     ) -> tuple[bool, str | None]:
+        """Check ``value <= equity * max_position_fraction`` with a 1e-9 tolerance.
+
+        Returns ``(True, None)`` or ``(False, "position_limit")``. A breach records a
+        ``position_limit`` event but does not trip the circuit breaker.
+        """
         limit = equity * self.max_position_fraction
         if value > limit + 1e-9:
             self._record_event(
@@ -449,6 +517,12 @@ class RiskGuard:
     def stop_loss_triggered(
         self, position: Position | None, price: float, *, timestamp: datetime
     ) -> bool:
+        """Return ``True`` if ``price`` breaches the stop level of ``position``.
+
+        Long: ``price <= entry_price * (1 - stop_loss_pct)``; short: ``price >= entry_price * (1 +
+        stop_loss_pct)``. Returns ``False`` for a missing or flat position or ``entry_price <= 0``.
+        A breach records a ``stop_loss`` event; the circuit breaker is not tripped.
+        """
         if position is None or position.quantity == 0:
             return False
         if position.entry_price <= 0:
@@ -501,6 +575,12 @@ class BacktestReport:
     def to_dict(
         self,
     ) -> dict[str, object]:  # pragma: no cover - convenience for callers
+        """Return a JSON-friendly dict; datetimes as ISO-8601, trades via ``to_dict``.
+
+        Risk events are serialised via ``event.__dict__``, but :class:`RiskEvent` is a
+        ``slots=True`` dataclass without ``__dict__``, so this raises ``AttributeError`` whenever
+        ``risk_events`` is non-empty.
+        """
         return {
             "symbol": self.symbol,
             "start": self.start.isoformat(),
@@ -545,6 +625,23 @@ class FETEBacktestEngine:
         symbol: str,
         timestamps: Sequence[datetime] | None = None,
     ) -> BacktestReport:
+        """Simulate FETE decisions bar by bar on ``prices``/``probs`` and return a report.
+
+        Resets the account and risk guard, then per bar: compute equity, ask ``FETE.decide`` for a
+        target position fraction (``realized_return`` is the simple return vs. the previous bar,
+        ``None`` on the first), apply risk checks, clip to ``+/-max_position_fraction``, rebalance
+        and record equity. A tripped circuit breaker forces the target to 0 for all later bars; a
+        stop-loss breach forces it to 0 for that bar only.
+
+        If ``timestamps`` is ``None``, synthetic timestamps one minute apart, the last one minute
+        before ``datetime.now()``, are used, so time fields are not reproducible. Annualisation
+        assumes 252 periods per year regardless of bar spacing; ``sharpe`` is 0 when volatility is
+        0; ``profit_factor`` is ``inf`` with wins and no losses, 0 with neither.
+
+        Raises:
+            ValueError: if ``prices`` or ``probs`` is not 1-D, ``prices`` is empty, lengths differ,
+                any price is ``<= 0``, or ``timestamps`` length differs from ``prices``.
+        """
         price_array = np.asarray(prices, dtype=float)
         prob_array = np.asarray(probs, dtype=float)
         if price_array.ndim != 1:

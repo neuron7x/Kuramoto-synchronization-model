@@ -127,6 +127,11 @@ _SEVERITY = {
 
 
 def verdict_class(verdict: str) -> str:
+    """Map a per-claim verdict to its aggregate class (ACCEPT, PARTIAL or REJECT).
+
+    Raises:
+        KeyError: if ``verdict`` is not one of the five verdict values.
+    """
     return _VERDICT_CLASS[verdict]
 
 
@@ -134,6 +139,14 @@ def verdict_class(verdict: str) -> str:
 # Policy / claims parsing — the auditor derives every input from repo bytes.
 # ---------------------------------------------------------------------------
 def load_claims(path: Path = CLAIMS) -> list[dict]:
+    """Load claim mappings from the YAML file at ``path``.
+
+    Accepts a top-level list or a mapping with a ``claims`` list; non-dict entries are
+    dropped. PyYAML is imported lazily.
+
+    Raises:
+        AttributeError: if the document is neither a list nor a mapping (e.g. empty file).
+    """
     import yaml
 
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -142,6 +155,11 @@ def load_claims(path: Path = CLAIMS) -> list[dict]:
 
 
 def load_allowlist(path: Path = ALLOWLIST) -> dict[str, str]:
+    """Load the falsifier optional-dependency allowlist as ``{test_id: reason}``.
+
+    Returns ``{}`` when the file does not exist or its ``allow`` field is not a dict; keys and
+    values are coerced to ``str``. Invalid JSON propagates ``json.JSONDecodeError``.
+    """
     if not path.exists():
         return {}
     obj = json.loads(path.read_text(encoding="utf-8"))
@@ -179,6 +197,12 @@ def parse_banned_phrases(text: str) -> list[str]:
 
 
 def banned_hits(description: str, phrases: list[str]) -> list[str]:
+    """Return the phrases that occur as substrings of the lower-cased ``description``.
+
+    Matching is plain substring containment (no word boundaries); ``phrases`` are expected
+    lower-case, as returned by ``parse_banned_phrases``. A falsy ``description`` matches
+    nothing.
+    """
     low = (description or "").lower()
     return [p for p in phrases if p and p in low]
 
@@ -335,6 +359,22 @@ def audit_claim(
     execute_fn: Callable[[str, int], tuple[object, str]] = _execute_node,
     heavy_fn: Callable[[str], bool] = _is_heavy,
 ) -> dict:
+    """Compute one claim's verdict row with a first-match decision table.
+
+    Order: banned phrase in the description -> FORBIDDEN_LANGUAGE; no ``falsifier.test_id``
+    -> DANGLING for tier ``ANCHORED``, else NOT_TESTED; collect failure -> NOT_TESTED if
+    allowlisted, else DANGLING; ``MODE_RESOLVE`` -> NOT_TESTED without execution; heavy node
+    outside ``MODE_DEEP`` -> NOT_TESTED; otherwise execute and classify via
+    ``classify_execution``.
+
+    ``resolve_fn``, ``execute_fn`` and ``heavy_fn`` are injectable; ``per_test_timeout`` (s)
+    is passed to ``execute_fn``.
+
+    Returns:
+        Row dict with id, priority, tier, falsifier and allowlist fields, ``collect_status``,
+        ``run_rc`` and ``junit_outcome`` (None when that phase was not reached), and
+        ``verdict``, ``class`` and ``detail``.
+    """
     cid = str(claim.get("id", "<unknown>"))
     priority = str(claim.get("priority", ""))
     tier = str(claim.get("tier", ""))
@@ -359,6 +399,7 @@ def audit_claim(
     }
 
     def finish(verdict: str, detail: str) -> dict:
+        """Set ``verdict``, its class and ``detail`` on ``row`` and return ``row``."""
         row["verdict"] = verdict
         row["class"] = verdict_class(verdict)
         row["detail"] = detail
@@ -404,6 +445,14 @@ def audit_claim(
 
 
 def aggregate_verdict(rows: list[dict]) -> str:
+    """Return the weakest-link aggregate over ``rows``.
+
+    REJECT if any row is REJECT-class, else PARTIAL if any is PARTIAL-class, else ACCEPT
+    (also for an empty list).
+
+    Raises:
+        KeyError: for a row whose verdict is unknown to ``verdict_class``.
+    """
     classes = {verdict_class(str(r["verdict"])) for r in rows}
     if REJECT in classes:
         return REJECT
@@ -504,6 +553,11 @@ def verify_report(path: Path) -> tuple[bool, list[str]]:
 
 
 def write_report(report: dict, path: Path = ARTIFACT) -> None:
+    """Write ``report`` to ``path`` as UTF-8 JSON.
+
+    Format: indent 2, sorted keys, trailing newline. Parent directories are created; an
+    existing file is overwritten.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as fh:
         json.dump(report, fh, ensure_ascii=False, indent=2, sort_keys=True)
@@ -519,6 +573,11 @@ def _sorted_rows(report: dict) -> list[dict]:
 
 
 def render_table(report: dict) -> str:
+    """Render the claim rows as a fixed-width text table, most severe verdict first.
+
+    Rows are sorted by ``_SEVERITY`` then claim id; returns ``"  (no claims)"`` when there
+    are none.
+    """
     rows = _sorted_rows(report)
     if not rows:
         return "  (no claims)"
@@ -537,6 +596,10 @@ def render_table(report: dict) -> str:
 
 
 def summary_line(report: dict, exit_code: int) -> str:
+    """Return the one-line ``GEOSYNC_AUDIT key=value ...`` summary of ``report``.
+
+    ``artifact=`` always names the default ``ARTIFACT`` path, not an ``--out`` override.
+    """
     c = report["counts"]
     cc = report["class_counts"]
     return (
@@ -565,6 +628,14 @@ def _resolve_mode(args: argparse.Namespace) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """CLI entry point; returns the process exit code.
+
+    With ``--verify`` only the given report is checked: 0 if intact, 1 if tampered.
+    Otherwise the report is built in the selected mode, written to ``--out``, the table and
+    summary are printed, and ``process_exit_code`` is returned (1 on REJECT, and on PARTIAL
+    under ``--strict``). ``--deep`` together with ``--resolve-only`` exits through
+    ``parser.error`` (SystemExit 2).
+    """
     parser = argparse.ArgumentParser(
         prog=REPRO_COMMAND,
         description="External-auditor gate over every claim in docs/CLAIMS.yaml. Runs each "
