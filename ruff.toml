@@ -4,7 +4,15 @@ line-length = 100
 # contain, REPRODUCIBLE_BUILD.py included, so reformatting one would void the
 # package's own evidence. Already `excluded_roots` in
 # docs/CODE_QUALITY_MANIFEST.json.
-extend-exclude = ["docs/notebooks", "tests", "**/tests", "release"]
+# This exact historical snapshot retains the original Python Git blobs.
+# tests/ci/test_archived_python_snapshot.py verifies its contents and the live lint scope.
+extend-exclude = [
+    "docs/notebooks",
+    "tests",
+    "**/tests",
+    "release",
+    "archive_snapshots/github_9e6e4792_unique",
+]
 force-exclude = true
 
 [lint]
