@@ -58,5 +58,5 @@
   },
   "schema": "ecp-as-exact-quorum-viability/v1",
   "source_manifest": "benchmarks/epistemic_control_plane/iteration_005/soundnessbench_leaderboard_marginals.json",
-  "source_sha256": "bc24ee5db9b953a82e3161d162c16d31207e53ec5194a1a226194127703c07"
+  "source_sha256": "bc24ee5db9b3b953a82e3161d162c16d31207e53ec5194a1a226194127703c07"
 }
