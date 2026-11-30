@@ -1,0 +1,19 @@
+{
+  "module": "core/physics/free_energy_variational.py",
+  "tests": "tests/unit/physics/test_free_energy_variational.py",
+  "total": 6,
+  "killed": 4,
+  "kill_rate": 0.6666666666666666,
+  "survivors": [
+    {
+      "lineno": 128,
+      "kind": "boolop",
+      "detail": "And->Or"
+    },
+    {
+      "lineno": 206,
+      "kind": "boolop",
+      "detail": "And->Or"
+    }
+  ]
+}

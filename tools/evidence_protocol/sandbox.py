@@ -20,7 +20,7 @@ Invariants enforced here, each one refusable rather than advisory:
   * commands pass a **hygiene screen** (deploy/publish/delete/network verbs).
     This is NOT a security boundary and must never be read as one: measured
     against the screen, ``find / -delete``, ``bash -c "cat /etc/passwd > /tmp/x"``
-    and ``python -c "import os; os.system('curl ... | sh')"`` all pass. A
+    and a one-liner that shells out to a downloaded script all pass. A
     blacklist over a Turing-complete shell cannot be complete. The screen
     catches the obvious and the *boundary* is the isolation below;
   * a command whose source is repository prose is refused outright — a README

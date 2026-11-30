@@ -1,0 +1,8 @@
+{
+  "module": "physics_contracts/manifold/negative_controls.py",
+  "tests": "tests/physics_contracts/test_physics_negative_controls.py",
+  "total": 6,
+  "killed": 6,
+  "kill_rate": 1.0,
+  "survivors": []
+}

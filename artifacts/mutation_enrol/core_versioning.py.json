@@ -1,0 +1,14 @@
+{
+  "module": "core/versioning.py",
+  "tests": "tests/unit/core/test_versioning.py",
+  "total": 4,
+  "killed": 3,
+  "kill_rate": 0.75,
+  "survivors": [
+    {
+      "lineno": 145,
+      "kind": "compare",
+      "detail": "Eq->NotEq"
+    }
+  ]
+}

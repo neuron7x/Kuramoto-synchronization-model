@@ -1,0 +1,12 @@
+{
+  "blocking_reasons": [
+    "docs/CLAIMS.yaml: unsupported anchored wording",
+    "docs/CLAIMS.yaml: unsupported tested wording"
+  ],
+  "component": "geosync.dopamine",
+  "experimental_surface_status": "P2_RESEARCH",
+  "gate": "claim_promotion",
+  "generated_at_utc": "1970-01-01T00:00:00Z",
+  "market_claim_allowed": false,
+  "status": "FAIL"
+}

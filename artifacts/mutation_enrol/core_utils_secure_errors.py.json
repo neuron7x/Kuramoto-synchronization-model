@@ -1,0 +1,19 @@
+{
+  "module": "core/utils/secure_errors.py",
+  "tests": "tests/coverage_batch_a/test_secure_errors.py",
+  "total": 7,
+  "killed": 5,
+  "kill_rate": 0.7142857142857143,
+  "survivors": [
+    {
+      "lineno": 103,
+      "kind": "boolop",
+      "detail": "Or->And"
+    },
+    {
+      "lineno": 258,
+      "kind": "boolop",
+      "detail": "Or->And"
+    }
+  ]
+}

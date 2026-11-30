@@ -1,0 +1,8 @@
+{
+  "module": "core/physics/coulomb.py",
+  "tests": "tests/unit/physics/test_T5_coulomb.py",
+  "total": 7,
+  "killed": 7,
+  "kill_rate": 1.0,
+  "survivors": []
+}

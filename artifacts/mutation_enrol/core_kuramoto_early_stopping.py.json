@@ -1,0 +1,24 @@
+{
+  "module": "core/kuramoto/early_stopping.py",
+  "tests": "tests/unit/core/test_kuramoto_modules.py",
+  "total": 5,
+  "killed": 2,
+  "kill_rate": 0.4,
+  "survivors": [
+    {
+      "lineno": 112,
+      "kind": "compare",
+      "detail": "Lt->GtE"
+    },
+    {
+      "lineno": 114,
+      "kind": "compare",
+      "detail": "GtE->Lt"
+    },
+    {
+      "lineno": 148,
+      "kind": "compare",
+      "detail": "Lt->GtE"
+    }
+  ]
+}

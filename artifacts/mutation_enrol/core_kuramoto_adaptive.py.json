@@ -1,0 +1,14 @@
+{
+  "module": "core/kuramoto/adaptive.py",
+  "tests": "tests/unit/core/test_kuramoto_modules.py",
+  "total": 2,
+  "killed": 1,
+  "kill_rate": 0.5,
+  "survivors": [
+    {
+      "lineno": 119,
+      "kind": "boolop",
+      "detail": "Or->And"
+    }
+  ]
+}

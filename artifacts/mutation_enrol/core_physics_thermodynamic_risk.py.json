@@ -1,0 +1,14 @@
+{
+  "module": "core/physics/thermodynamic_risk.py",
+  "tests": "tests/unit/physics/test_T4_thermodynamic_risk.py",
+  "total": 8,
+  "killed": 7,
+  "kill_rate": 0.875,
+  "survivors": [
+    {
+      "lineno": 167,
+      "kind": "compare",
+      "detail": "LtE->Gt"
+    }
+  ]
+}

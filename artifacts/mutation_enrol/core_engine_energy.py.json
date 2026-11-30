@@ -1,0 +1,14 @@
+{
+  "module": "core/engine/energy.py",
+  "tests": "tests/unit/core/test_energy_model.py",
+  "total": 5,
+  "killed": 4,
+  "kill_rate": 0.8,
+  "survivors": [
+    {
+      "lineno": 167,
+      "kind": "compare",
+      "detail": "Lt->GtE"
+    }
+  ]
+}

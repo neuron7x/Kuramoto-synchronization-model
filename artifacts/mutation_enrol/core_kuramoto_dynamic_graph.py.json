@@ -1,0 +1,14 @@
+{
+  "module": "core/kuramoto/dynamic_graph.py",
+  "tests": "tests/unit/core/test_kuramoto_network_engine.py",
+  "total": 8,
+  "killed": 7,
+  "kill_rate": 0.875,
+  "survivors": [
+    {
+      "lineno": 127,
+      "kind": "boolop",
+      "detail": "Or->And"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "module": "core/utils/path_validation.py",
+  "tests": "tests/unit/utils/test_path_validation.py",
+  "total": 3,
+  "killed": 3,
+  "kill_rate": 1.0,
+  "survivors": []
+}

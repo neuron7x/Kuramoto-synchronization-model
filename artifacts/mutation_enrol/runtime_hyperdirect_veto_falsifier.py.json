@@ -1,0 +1,29 @@
+{
+  "module": "runtime/hyperdirect_veto_falsifier.py",
+  "tests": "tests/unit/runtime/test_inference_promotion_brake.py",
+  "total": 6,
+  "killed": 2,
+  "kill_rate": 0.3333333333333333,
+  "survivors": [
+    {
+      "lineno": 70,
+      "kind": "boolop",
+      "detail": "And->Or"
+    },
+    {
+      "lineno": 123,
+      "kind": "boolop",
+      "detail": "Or->And"
+    },
+    {
+      "lineno": 182,
+      "kind": "boolop",
+      "detail": "Or->And"
+    },
+    {
+      "lineno": 202,
+      "kind": "boolop",
+      "detail": "Or->And"
+    }
+  ]
+}
