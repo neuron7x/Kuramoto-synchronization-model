@@ -27,6 +27,10 @@ on:
       - 'tools/check_public_symbol_matrix.py'
       - 'tools/compile_claims.py'
       - '.github/workflows/research-integrity-gate.yml'
+      - '.github/actions/setup-geosync/action.yml'
+      - 'requirements.lock'
+      - 'requirements-dev.lock'
+      - 'constraints/security.txt'
       # Second-layer evidence-truth controls (post-audit hardening):
       - 'scripts/ci/check_research_artifact_truth.py'
       - 'scripts/ci/check_phd_traceability.py'
@@ -105,22 +109,20 @@ jobs:
           # instrument's merge_commit against git history (cat-file + show).
           fetch-depth: 0
 
-      - name: Setup Python
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      - name: Set up the hash-locked research test environment
+        uses: ./.github/actions/setup-geosync
         with:
           python-version: '3.12'
+          cache-prefix: research-integrity-locked
 
-      - name: Install runtime + test deps
+      - name: Verify and activate the research test environment
         run: |
           set -euo pipefail
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
-          python -m pip install pytest hypothesis pyyaml mypy ruff black
-          # The research-line contract pytest imports the POT-backed
-          # Ollivier-Ricci kernel, materialises parquet during L2 ingest, and
-          # imports the research CLI. These deps are deliberately explicit here
-          # so push-time integrity does not depend on optional extras resolution.
-          python -m pip install "POT>=0.9.5" "pyarrow>=15.0.0" "typer>=0.20.0,<1.0.0"
+          .venv/bin/python -m pip check
+          # Numerical stability uses JAX, and research-line contracts need
+          # POT, Arrow, and Typer. Check imports even on a cache hit.
+          .venv/bin/python -c 'import jax.numpy, ot, pyarrow, typer'
+          printf '%s\n' "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
       - name: Public-symbol matrix audit
         run: python tools/check_public_symbol_matrix.py
