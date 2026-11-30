@@ -186,7 +186,8 @@ def run_premerge_science_gate(
             continue
         if path.suffix not in grep_extensions:
             continue
-        if any(part.startswith(".") for part in path.parts):
+        relative = path.relative_to(docs_root)
+        if any(part.startswith(".") for part in relative.parts):
             continue
         try:
             content = path.read_text(encoding="utf-8")
@@ -197,7 +198,7 @@ def run_premerge_science_gate(
         if path.name in {"governance.py", "test_governance.py"}:
             continue
         for match in pattern.finditer(content):
-            overclaim_hits.append((str(path.relative_to(docs_root)), match.group(0)))
+            overclaim_hits.append((str(relative), match.group(0)))
     failure_reasons: list[str] = []
     if overclaim_hits:
         failure_reasons.append(f"{len(overclaim_hits)} overclaim term(s) matched in docs/code")

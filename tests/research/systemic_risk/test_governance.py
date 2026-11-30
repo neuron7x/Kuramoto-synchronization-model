@@ -93,7 +93,11 @@ class TestRunPremergeScienceGate:
         assert report.overclaim_hits == ()
 
     def test_catches_overclaim(self, tmp_path: Path) -> None:
-        (tmp_path / "README.md").write_text(
+        docs_root = tmp_path / ".checkout" / "docs"
+        docs_root.mkdir(parents=True)
+        (docs_root / ".draft").mkdir()
+        (docs_root / ".draft" / "README.md").write_text("# trading signal\n", encoding="utf-8")
+        (docs_root / "README.md").write_text(
             "# This is production-ready and trading signal\n",
             encoding="utf-8",
         )
@@ -104,8 +108,9 @@ class TestRunPremergeScienceGate:
             null_audit_executable=False,
             replication_independent=False,
         )
-        report = run_premerge_science_gate(docs_root=tmp_path, readiness=readiness)
+        report = run_premerge_science_gate(docs_root=docs_root, readiness=readiness)
         assert not report.passed
+        assert {path for path, _ in report.overclaim_hits} == {"README.md"}
         terms = {hit[1].lower().replace("-", "") for hit in report.overclaim_hits}
         assert "productionready" in terms
         assert "trading signal" in {hit[1].lower() for hit in report.overclaim_hits}
