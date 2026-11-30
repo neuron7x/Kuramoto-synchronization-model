@@ -728,6 +728,18 @@
       "total": 12,
       "tests": "tests/services/cbi_audit/test_cbi_financial.py"
     },
+    "services/cbi_audit/report.py": {
+      "floor": 1.0,
+      "killed": 4,
+      "total": 4,
+      "tests": "tests/services/cbi_audit/test_cbi_report_and_self_audit.py"
+    },
+    "services/cbi_audit/self_audit.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/services/cbi_audit/test_cbi_report_and_self_audit.py"
+    },
     "services/cdi/packet.py": {
       "floor": 1.0,
       "killed": 2,
