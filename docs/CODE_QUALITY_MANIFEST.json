@@ -51,6 +51,7 @@
     "modules",
     "nak_controller",
     "observability",
+    "release",
     "reports",
     "reproducibility",
     "research",

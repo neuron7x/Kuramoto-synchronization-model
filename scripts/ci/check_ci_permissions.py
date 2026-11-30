@@ -97,6 +97,18 @@ _PR_HEAD_TOKENS = (
 # location is "top" for the top-level block or the job id for a job-level block.
 JUSTIFIED_WRITE_SCOPES: dict[tuple[str, str, str], str] = {
     (
+        "scorecard.yml",
+        "analysis",
+        "security-events",
+    ): "Upload the OpenSSF Scorecard SARIF to the repository Security tab "
+    "(github/codeql-action/upload-sarif).",
+    (
+        "scorecard.yml",
+        "analysis",
+        "id-token",
+    ): "ossf/scorecard-action with publish_results: true signs the result for the public "
+    "Scorecard API via OIDC; no repository write is granted.",
+    (
         "geosync-manifest-repair-once.yml",
         "regenerate",
         "contents",

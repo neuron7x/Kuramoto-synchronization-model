@@ -74,6 +74,15 @@ class RollbackPlan:
     created_at: float = field(default_factory=time.time)
 
 
+def _record_shadow_outcome(
+    shadow: ShadowDeployment, future: concurrent.futures.Future[object]
+) -> None:
+    """Append the shadow call's exception, if any, to ``shadow.errors``."""
+    exc = future.exception()
+    if exc is not None:
+        shadow.errors.append(f"{type(exc).__name__}: {exc}")
+
+
 class PolicyDeploymentManager:
     """Manage policy activation, shadow deployment, and rollback."""
 
@@ -186,9 +195,9 @@ class PolicyDeploymentManager:
 
         On timeout the call returns the fallback after ``timeout`` seconds; the worker thread is
         not interrupted (Python cannot kill it) but is no longer waited on. When an active shadow
-        is sampled (``random.random() <= traffic_ratio``) the shadow version's handler is called
-        with the same arguments; its result is discarded and any exception it raises is appended
-        to :attr:`ShadowDeployment.errors` rather than propagated.
+        is sampled (``random.random() <= traffic_ratio``) the shadow version's handler is submitted
+        to a background thread with the same arguments; its result is discarded and any
+        exception it raises is appended to :attr:`ShadowDeployment.errors`, never propagated.
 
         Raises:
             KeyError: if ``policy_id`` has no active version (raised before the fallback ``try``).
@@ -218,12 +227,13 @@ class PolicyDeploymentManager:
             return safe_handler(*args, **kwargs)
         shadow = self._shadow.get(policy_id)
         if shadow and shadow.active and random.random() <= shadow.traffic_ratio:
-            # Shadow traffic must never change the primary answer, and its failures must
-            # not vanish: they are recorded on the deployment instead of raised.
-            try:
-                shadow.shadow_version.handler(*args, **kwargs)
-            except Exception as exc:  # noqa: BLE001 - recorded, not swallowed
-                shadow.errors.append(f"{type(exc).__name__}: {exc}")
+            # Shadow traffic must never change or delay the primary answer, and its failures
+            # must not vanish: the shadow runs off the request path and whatever it raises is
+            # captured by its future and recorded on the deployment.
+            shadow_executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+            shadow_future = shadow_executor.submit(shadow.shadow_version.handler, *args, **kwargs)
+            shadow_future.add_done_callback(lambda fut: _record_shadow_outcome(shadow, fut))
+            shadow_executor.shutdown(wait=False)
         return result
 
     def create_rollback_plan(self, policy_id: str, reason: str) -> RollbackPlan:

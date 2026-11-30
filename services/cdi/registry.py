@@ -28,7 +28,7 @@ the abstention the product boundary requires.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Callable, Iterable
 
 from services.cdi.model import (
@@ -95,9 +95,9 @@ class Question:
 
 
 class PredictionRegistry:
-    """Append-only. The clock is injected so tests are not at its mercy."""
+    """Append-only. The clock is injected and required: no ambient wall-clock default."""
 
-    def __init__(self, now: Callable[[], datetime] = lambda: datetime.now(tz=timezone.utc)) -> None:
+    def __init__(self, now: Callable[[], datetime]) -> None:
         self._now = now
         self._predictions: dict[str, Prediction] = {}
         self._outcomes: dict[str, Outcome] = {}

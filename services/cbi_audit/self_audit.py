@@ -18,6 +18,8 @@ reasons are printed with it.
 
 from __future__ import annotations
 
+from typing import Callable
+
 from services.cbi_audit.evidence import Quantity, Status, Tag, unknown
 from services.cbi_audit.financial import (
     Contradiction,
@@ -54,9 +56,8 @@ def _measured(metric: str, value: float, unit: str, source: str, procedure: str)
     )
 
 
-def build() -> Audit:
-    """Every record traces to a file, a command output, or an explicit UNKNOWN."""
-    claims = [
+def _claims_core() -> list[ClaimRecord]:
+    return [
         ClaimRecord(
             claim_id="C1",
             exact_claim=(
@@ -127,6 +128,11 @@ def build() -> Audit:
             ),
             falsification_test="the two-arm pilot in services/cdi/spec/PILOT_PROTOCOL.md",
         ),
+    ]
+
+
+def _claims_offer() -> list[ClaimRecord]:
+    return [
         ClaimRecord(
             claim_id="C3",
             exact_claim=(
@@ -146,9 +152,7 @@ def build() -> Audit:
                 Rival(
                     id="C3R1",
                     account="deterministic_business_rule",
-                    distinct_prediction=(
-                        "delivery cost lands above the fee once a pilot is timed"
-                    ),
+                    distinct_prediction=("delivery cost lands above the fee once a pilot is timed"),
                     failure_condition="a timed delivery comes in under the fee",
                 ),
             ),
@@ -179,6 +183,11 @@ def build() -> Audit:
             distinct_prediction="a buyer can log in and run a case unaided",
             falsification_test="attempt the flow described on the site with no facilitator",
         ),
+    ]
+
+
+def _claims_market() -> list[ClaimRecord]:
+    return [
         ClaimRecord(
             claim_id="C5",
             exact_claim="the storefront converts visitors into pilot buyers",
@@ -238,7 +247,9 @@ def build() -> Audit:
         ),
     ]
 
-    gaps = [
+
+def _gaps_commercial() -> list[GapRecord]:
+    return [
         GapRecord(
             gap_id="G1",
             gap_class=GapClass.EVIDENCE,
@@ -286,6 +297,11 @@ def build() -> Audit:
             minimal_delta="run the first pilot on our own sales pipeline and publish the ledger",
             severity=Severity.HIGH,
         ),
+    ]
+
+
+def _gaps_method() -> list[GapRecord]:
+    return [
         GapRecord(
             gap_id="G4",
             gap_class=GapClass.RESOURCE_RATIONALITY,
@@ -337,7 +353,9 @@ def build() -> Audit:
         ),
     ]
 
-    tombstones = [
+
+def _tombstones() -> list[Tombstone]:
+    return [
         Tombstone(
             claim_id="C3-v1",
             original_claim="the CDI pilot is worth $12,000 / 150,000 UAH",
@@ -373,6 +391,13 @@ def build() -> Audit:
             reconsider_when="the workspace exists and a buyer can run a case unaided",
         ),
     ]
+
+
+def build() -> Audit:
+    """Every record traces to a file, a command output, or an explicit UNKNOWN."""
+    claims = _claims_core() + _claims_offer() + _claims_market()
+    gaps = _gaps_commercial() + _gaps_method()
+    tombstones = _tombstones()
 
     return Audit(subject=SUBJECT, claims=claims, gaps=gaps, tombstones=tombstones)
 
@@ -465,7 +490,7 @@ def contradictions() -> list[Contradiction]:
     ]
 
 
-def main() -> int:
+def main(*, emit: Callable[[str], object] = print) -> int:
     audit = build()
     text = render(
         audit,
@@ -532,7 +557,7 @@ def main() -> int:
             "MEDIUM — single-operator capacity with six concurrent offers",
         ],
     )
-    print(text)
+    emit(text)
     gate, _ = audit.gate()
     return 0 if gate.value != "FAIL" else 1
 

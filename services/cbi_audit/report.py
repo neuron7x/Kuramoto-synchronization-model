@@ -39,26 +39,8 @@ def _bullet(lines: list[str]) -> str:
     return "\n".join(f"- {line}" for line in lines) if lines else "- (none recorded)"
 
 
-def render(
-    audit: Audit,
-    intent: str,
-    verified_state: list[str],
-    mechanism_map: list[str],
-    contradictions: list[Contradiction],
-    invariants: list[InvariantResult],
-    sales_findings: list[str],
-    resource_findings: list[str],
-    risks: list[str],
-) -> str:
-    """Seventeen sections, in the prescribed order, with nothing invented."""
-    gate, reasons = audit.gate()
-    out: list[str] = [f"# Cognitive Business Intelligence Gap Audit — {audit.subject}", ""]
-
-    out += ["## 1. INTENT", "", intent, ""]
-
-    out += ["## 2. VERIFIED STATE", "", _bullet(verified_state), ""]
-
-    out += [
+def _claim_inventory(audit: Audit) -> list[str]:
+    out = [
         "## 3. CLAIM INVENTORY",
         "",
         "| id | claim | type | decision it changes | verdict |",
@@ -70,8 +52,11 @@ def render(
             f"{c.business_decision_supported} | **{c.verdict.value}** |"
         )
     out.append("")
+    return out
 
-    out += [
+
+def _actual_implementation(audit: Audit) -> list[str]:
+    out = [
         "## 4. ACTUAL IMPLEMENTATION",
         "",
         "| id | status | provenance | mechanism |",
@@ -83,10 +68,11 @@ def render(
             f"{c.mechanism or 'NONE STATED'} |"
         )
     out.append("")
+    return out
 
-    out += ["## 5. INTELLIGENCE MECHANISM MAP", "", _bullet(mechanism_map), ""]
 
-    out += [
+def _gap_register(audit: Audit) -> list[str]:
+    out = [
         "## 6. INTELLECTUAL GAP REGISTER",
         "",
         "| id | class | severity | missing | consequence | minimal Δ |",
@@ -100,8 +86,11 @@ def render(
     if not audit.gaps:
         out.append("| — | — | — | no gaps recorded | — | — |")
     out.append("")
+    return out
 
-    out += ["## 7. COMPETING EXPLANATIONS", ""]
+
+def _competing_explanations(audit: Audit) -> list[str]:
+    out = ["## 7. COMPETING EXPLANATIONS", ""]
     for c in audit.claims:
         if not c.rivals:
             out.append(f"**{c.claim_id}** — no rival considered. Uncontested is not confirmed.")
@@ -114,8 +103,11 @@ def render(
         if missing:
             out.append(f"- unconsidered rival classes: {', '.join(missing)}")
     out.append("")
+    return out
 
-    out += ["## 8. DISTINCT PREDICTIONS", ""]
+
+def _distinct_predictions(audit: Audit) -> list[str]:
+    out = ["## 8. DISTINCT PREDICTIONS", ""]
     for c in audit.claims:
         own = c.distinct_prediction or "NONE — the claim predicts nothing its rivals do not"
         out.append(f"**{c.claim_id}**: {own}")
@@ -123,13 +115,21 @@ def render(
             if r.discriminating:
                 out.append(f"  - if `{r.account}`: {r.distinct_prediction}")
     out.append("")
+    return out
 
-    out += ["## 9. DISCRIMINATIVE TESTS", ""]
+
+def _discriminative_tests(audit: Audit) -> list[str]:
+    out = ["## 9. DISCRIMINATIVE TESTS", ""]
     for c in audit.claims:
         out.append(f"**{c.claim_id}**: {c.falsification_test or 'NONE — claim is UNFALSIFIABLE'}")
     out.append("")
+    return out
 
-    out += [
+
+def _financial_matrix(
+    contradictions: list[Contradiction], invariants: list[InvariantResult]
+) -> list[str]:
+    out = [
         "## 10. FINANCIAL CONTRADICTION MATRIX",
         "",
         "| class | variables | missing data | violated invariant | consequence | correction |",
@@ -149,17 +149,22 @@ def render(
         missing = f" · missing: {', '.join(inv.missing)}" if inv.missing else ""
         out.append(f"- `{inv.name}` → **{inv.holds.value}** ({flag}) — {inv.detail}{missing}")
     out.append("")
+    return out
 
-    out += ["## 11. SALES AND DELIVERY CONSISTENCY", "", _bullet(sales_findings), ""]
-    out += ["## 12. RESOURCE-RATIONALITY AUDIT", "", _bullet(resource_findings), ""]
 
-    out += ["## 13. MINIMAL Δ", ""]
+def _minimal_delta(audit: Audit) -> list[str]:
     ordered = sorted(
         audit.gaps, key=lambda g: ("CRITICAL", "HIGH", "MEDIUM", "LOW").index(g.severity.value)
     )
-    out.append(_bullet([f"{g.gap_id} ({g.severity.value}): {g.minimal_delta}" for g in ordered]))
-    out.append("")
+    return [
+        "## 13. MINIMAL Δ",
+        "",
+        _bullet([f"{g.gap_id} ({g.severity.value}): {g.minimal_delta}" for g in ordered]),
+        "",
+    ]
 
+
+def _evidence_required(audit: Audit, invariants: list[InvariantResult]) -> list[str]:
     needed: list[str] = []
     for c in audit.claims:
         needed += [f"{c.claim_id}: {item}" for item in c.missing_evidence]
@@ -167,26 +172,29 @@ def render(
         needed += [f"{g.gap_id}: {item}" for item in g.missing_data]
     for inv in invariants:
         needed += [f"{inv.name}: {item}" for item in inv.missing]
-    out += ["## 14. EVIDENCE REQUIRED", "", _bullet(sorted(set(needed))), ""]
+    return ["## 14. EVIDENCE REQUIRED", "", _bullet(sorted(set(needed))), ""]
 
-    out += ["## 15. RISKS AND FAILURE MODES", "", _bullet(risks), ""]
 
-    out += ["## 16. TOMBSTONES", ""]
-    if audit.tombstones:
-        for t in audit.tombstones:
-            out += [
-                f"**{t.claim_id}** — {t.original_claim}",
-                f"- evidence at the time: {t.evidence_at_the_time}",
-                f"- test: {t.test_performed}",
-                f"- result: {t.failure_result}",
-                f"- cause: {t.cause_of_rejection}",
-                f"- reconsider when: {t.reconsider_when}",
-                "",
-            ]
-    else:
-        out += ["- (no claim has yet been killed by a test)", ""]
+def _tombstones(audit: Audit) -> list[str]:
+    out = ["## 16. TOMBSTONES", ""]
+    if not audit.tombstones:
+        return out + ["- (no claim has yet been killed by a test)", ""]
+    for t in audit.tombstones:
+        out += [
+            f"**{t.claim_id}** — {t.original_claim}",
+            f"- evidence at the time: {t.evidence_at_the_time}",
+            f"- test: {t.test_performed}",
+            f"- result: {t.failure_result}",
+            f"- cause: {t.cause_of_rejection}",
+            f"- reconsider when: {t.reconsider_when}",
+            "",
+        ]
+    return out
 
-    out += ["## 17. EVAL-GATE", "", f"### {gate.value}", ""]
+
+def _eval_gate(audit: Audit) -> list[str]:
+    gate, reasons = audit.gate()
+    out = ["## 17. EVAL-GATE", "", f"### {gate.value}", ""]
     if gate is EvalGate.PASS:
         out.append("Every claim is implemented, falsifiable, and financially coherent.")
     else:
@@ -195,7 +203,39 @@ def render(
         out.append("")
         out.append(_bullet(list(reasons)))
     out.append("")
-
     counts = {v.value: len(audit.by_verdict(v)) for v in Verdict if audit.by_verdict(v)}
     out += ["**Verdict census:** " + ", ".join(f"{k}={n}" for k, n in sorted(counts.items())), ""]
+    return out
+
+
+def render(
+    audit: Audit,
+    intent: str,
+    verified_state: list[str],
+    mechanism_map: list[str],
+    contradictions: list[Contradiction],
+    invariants: list[InvariantResult],
+    sales_findings: list[str],
+    resource_findings: list[str],
+    risks: list[str],
+) -> str:
+    """Seventeen sections, in the prescribed order, with nothing invented."""
+    out: list[str] = [f"# Cognitive Business Intelligence Gap Audit — {audit.subject}", ""]
+    out += ["## 1. INTENT", "", intent, ""]
+    out += ["## 2. VERIFIED STATE", "", _bullet(verified_state), ""]
+    out += _claim_inventory(audit)
+    out += _actual_implementation(audit)
+    out += ["## 5. INTELLIGENCE MECHANISM MAP", "", _bullet(mechanism_map), ""]
+    out += _gap_register(audit)
+    out += _competing_explanations(audit)
+    out += _distinct_predictions(audit)
+    out += _discriminative_tests(audit)
+    out += _financial_matrix(contradictions, invariants)
+    out += ["## 11. SALES AND DELIVERY CONSISTENCY", "", _bullet(sales_findings), ""]
+    out += ["## 12. RESOURCE-RATIONALITY AUDIT", "", _bullet(resource_findings), ""]
+    out += _minimal_delta(audit)
+    out += _evidence_required(audit, invariants)
+    out += ["## 15. RISKS AND FAILURE MODES", "", _bullet(risks), ""]
+    out += _tombstones(audit)
+    out += _eval_gate(audit)
     return "\n".join(out)

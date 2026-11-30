@@ -16,11 +16,10 @@ from fractions import Fraction
 
 import pytest
 
-try:
-    from hypothesis import given, settings
-    from hypothesis import strategies as st
-except ImportError:  # pragma: no cover - exercised only without the dev lock
-    pytest.skip("hypothesis not installed", allow_module_level=True)
+# hypothesis is a hard test dependency (dev lock); a missing install is an error,
+# not a silently skipped property suite.
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 from tools.execution_forensics import (
     HEADERS,

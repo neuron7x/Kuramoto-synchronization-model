@@ -10,6 +10,13 @@ import pytest
 from runtime import policy_deployment as pd
 
 
+def _wait_until(predicate, timeout: float = 2.0) -> None:
+    deadline = time.monotonic() + timeout
+    while not predicate():
+        assert time.monotonic() < deadline, "shadow outcome never arrived"
+        time.sleep(0.005)
+
+
 def _manager() -> pd.PolicyDeploymentManager:
     manager = pd.PolicyDeploymentManager()
     manager.register_policy("p", "v1", lambda x: {"action": "buy", "x": x})
@@ -26,7 +33,7 @@ def test_sampled_shadow_runs_shadow_handler_and_keeps_primary_result(
     manager.start_shadow("p", "v2", traffic_ratio=1.0)
     monkeypatch.setattr(pd.random, "random", lambda: 0.0)
     assert manager.shadow_infer("p", 7, timeout=None) == {"action": "buy", "x": 7}
-    assert seen == [7]
+    _wait_until(lambda: seen == [7])
 
 
 def test_shadow_failure_is_recorded_not_raised_and_not_silent(
@@ -41,7 +48,7 @@ def test_shadow_failure_is_recorded_not_raised_and_not_silent(
     deployment = manager.start_shadow("p", "v2", traffic_ratio=1.0)
     monkeypatch.setattr(pd.random, "random", lambda: 0.0)
     assert manager.shadow_infer("p", 1, timeout=None)["action"] == "buy"
-    assert deployment.errors == ["RuntimeError: shadow down"]
+    _wait_until(lambda: deployment.errors == ["RuntimeError: shadow down"])
 
 
 def test_timeout_returns_fallback_without_waiting_for_the_hung_handler() -> None:

@@ -197,6 +197,33 @@ def _is_broad(handler: ast.ExceptHandler) -> bool:
     return any(isinstance(n, ast.Name) and n.id in _BROAD_NAMES for n in names)
 
 
+def _docstring_lines(tree: ast.AST) -> set[int]:
+    """Line numbers occupied by module/class/function docstrings in ``tree``."""
+    lines: set[int] = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        body = node.body
+        if (
+            body
+            and isinstance(body[0], ast.Expr)
+            and isinstance(body[0].value, ast.Constant)
+            and isinstance(body[0].value.value, str)
+        ):
+            first = body[0]
+            lines.update(range(first.lineno, (first.end_lineno or first.lineno) + 1))
+    return lines
+
+
+def _loc_without_docstrings(
+    node: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef, doc_lines: set[int]
+) -> int:
+    """Physical lines of ``node`` minus the docstring lines inside it."""
+    start = node.lineno
+    end = node.end_lineno or start
+    return (end - start + 1) - sum(1 for ln in doc_lines if start <= ln <= end)
+
+
 def _scan_file(
     rel: str, source: str, thr: dict[str, int]
 ) -> tuple[dict[str, set[str]], dict[str, int]]:
@@ -209,7 +236,11 @@ def _scan_file(
         syms["unparseable"].add(rel)  # V4: fail-closed, never silent zero
         return syms, counts
 
-    file_loc = len(source.splitlines())
+    # Docstring lines are documentation, not size: counting them made every docstring
+    # added for the public_docstrings axis a step toward god_function/god_file here,
+    # i.e. two gates pulling the same code in opposite directions.
+    doc_lines = _docstring_lines(tree)
+    file_loc = len(source.splitlines()) - len(doc_lines)
     if file_loc > thr["max_file_loc"]:
         syms["god_file"].add(rel)
 
@@ -220,7 +251,7 @@ def _scan_file(
             qual = prefix
             if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 qual = f"{prefix}.{child.name}" if prefix else child.name
-                loc = (child.end_lineno or child.lineno) - child.lineno + 1
+                loc = _loc_without_docstrings(child, doc_lines)
                 key = f"{rel}::{qual}"
                 if loc > thr["max_function_loc"]:
                     syms["god_function"].add(key)
@@ -228,7 +259,7 @@ def _scan_file(
                     syms["complexity"].add(key)
             elif isinstance(child, ast.ClassDef):
                 qual = f"{prefix}.{child.name}" if prefix else child.name
-                loc = (child.end_lineno or child.lineno) - child.lineno + 1
+                loc = _loc_without_docstrings(child, doc_lines)
                 if loc > thr["max_class_loc"]:
                     syms["god_class"].add(f"{rel}::{qual}")
             elif isinstance(child, ast.ExceptHandler) and _is_broad(child):
