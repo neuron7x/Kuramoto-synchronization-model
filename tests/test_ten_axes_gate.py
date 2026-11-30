@@ -197,6 +197,36 @@ def test_reclassifying_a_ledger_fails() -> None:
     assert any("LEDGER RECLASSIFIED b.json: added to not_ledgers" in p for p in problems)
 
 
+@pytest.mark.parametrize(
+    ("debt", "is_empty", "rel", "kind"),
+    [
+        (20, True, axes._LOCAL_GATE_LEDGER, "LEDGER ADDED"),
+        (21, True, axes._LOCAL_GATE_LEDGER, "LEDGER RECLASSIFIED"),
+        (22, True, axes._LOCAL_GATE_LEDGER, "LEDGER RECLASSIFIED"),
+        (20, False, axes._LOCAL_GATE_LEDGER, "LEDGER RECLASSIFIED"),
+        (20, True, "other.json", "LEDGER RECLASSIFIED"),
+    ],
+)
+def test_newly_classified_ledger_requires_actual_waiver_paydown(
+    debt: int, is_empty: bool, rel: str, kind: str
+) -> None:
+    """Only the new empty local gate ledger can be frozen after lowering debt."""
+    probe = _probe("waiver_free_gates", 0.25)
+    base = {
+        "probes": [{**probe, "debt": 21, "population": 28}],
+        "ledger_classification": {"ledgers": ["old.json"], "not_ledgers": ["archive.json"]},
+    }
+    current = {
+        "probes": [{**probe, "debt": debt, "population": 29, "score": round(1 - debt / 29, 6)}],
+        "ledger_classification": {
+            "ledgers": ["old.json", rel],
+            "not_ledgers": ["archive.json"],
+        },
+    }
+    problems = axes.compare(current, base, local_gate_ledger_empty=is_empty)
+    assert any(p.startswith(f"{kind} {rel}:") for p in problems)
+
+
 def test_hand_edited_baseline_arithmetic_is_detected() -> None:
     """Freezing a high debt with a low score buys unlimited future headroom -- re-derive it."""
     forged = {**_probe("a", 0.797488), "debt": 600, "population": 637}

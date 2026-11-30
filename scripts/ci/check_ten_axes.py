@@ -90,6 +90,7 @@ AXES = (
 # candidate file and raises if one is in neither map. A hand-picked sample would let the
 # beauty score be set by *which* ledgers were listed -- an adversary (or an optimist) could
 # omit the waiver-free ones and depress the axis, or omit the loaded ones and inflate it.
+_LOCAL_GATE_LEDGER = "docs/LOCAL_GATE_BASELINE.json"
 LEDGERS: tuple[str, ...] = (
     ".claude/audit/false_confidence_exemptions.yaml",
     ".github/assertion_free_tests_baseline.json",
@@ -111,7 +112,7 @@ LEDGERS: tuple[str, ...] = (
     ".github/silent_procedures_baseline.json",
     "configs/quality/brand_allowlist.toml",
     "configs/security/allowlist.yaml",
-    "docs/LOCAL_GATE_BASELINE.json",
+    _LOCAL_GATE_LEDGER,
     "docs/SKIP_RATCHET_BASELINE.json",
     "docs/link_allowlist.json",
     "governance/waivers/EXAMPLE-P1-flaky-latency-probe.yaml",
@@ -987,7 +988,7 @@ def build_report() -> dict:
     }
 
 
-def compare(report: dict, baseline: dict) -> list[str]:
+def compare(report: dict, baseline: dict, *, local_gate_ledger_empty: bool = False) -> list[str]:
     """Fail-closed diff against a frozen profile.
 
     Ten regression classes, not one. A ratio alone is too easy to move without improving
@@ -1007,6 +1008,8 @@ def compare(report: dict, baseline: dict) -> list[str]:
       denominator grew; a score may only rise because the debt fell
     * ``LEDGER RECLASSIFIED`` -- a ledger moved between the surveyed and excluded sets, which
       shrinks both a denominator and its debt so neither of the above would object
+    * ``LEDGER ADDED`` -- the enforced local gate was introduced with a measured empty ledger
+      and genuinely lower waiver debt; the new path still requires an explicit re-freeze
     * ``BASELINE INCONSISTENT`` -- the frozen numbers do not satisfy their own arithmetic, or
       the frozen axis block disagrees with the frozen probes; a hand-edited baseline buys
       unlimited future headroom and every later comparison would be against the forgery
@@ -1091,12 +1094,29 @@ def compare(report: dict, baseline: dict) -> list[str]:
     base_class = baseline.get("ledger_classification")
     now_class = report.get("ledger_classification")
     if base_class is not None and now_class != base_class:
+        prior_waivers = base_probes.get("waiver_free_gates", {})
+        live_waivers = now_probes.get("waiver_free_gates", {})
+        prior_ledgers = set(base_class.get("ledgers", []))
+        prior_exclusions = set(base_class.get("not_ledgers", []))
+        # The local pre-push gate introduced a required ledger after the original freeze.
+        # Adopt exactly that addition only once the ledger is empty and waiver debt is lower.
+        local_gate_added = (
+            local_gate_ledger_empty
+            and prior_waivers.get("state") == live_waivers.get("state") == "MEASURED"
+            and live_waivers["debt"] < prior_waivers["debt"]
+            and live_waivers["population"] == prior_waivers["population"] + 1
+            and _LOCAL_GATE_LEDGER not in prior_ledgers | prior_exclusions
+            and set(now_class.get("ledgers", [])) == prior_ledgers | {_LOCAL_GATE_LEDGER}
+        )
         for field in ("ledgers", "not_ledgers", "not_ledger_prefixes"):
             was, now_set = set(base_class.get(field, [])), set(now_class.get(field, []))
             for rel in sorted(was - now_set):
                 problems.append(f"LEDGER RECLASSIFIED {rel}: removed from {field}")
             for rel in sorted(now_set - was):
-                problems.append(f"LEDGER RECLASSIFIED {rel}: added to {field}")
+                if field == "ledgers" and rel == _LOCAL_GATE_LEDGER and local_gate_added:
+                    problems.append(f"LEDGER ADDED {rel}: freeze the empty local gate ledger")
+                else:
+                    problems.append(f"LEDGER RECLASSIFIED {rel}: added to {field}")
 
     # A hand-edited baseline is the ratchet's last soft spot: setting `debt` high and `score`
     # low buys unlimited future headroom, and nothing downstream would object because every
@@ -1228,6 +1248,13 @@ def main(argv: list[str] | None = None) -> int:
 
     report = build_report()
     out = sys.stderr if args.json else sys.stdout
+    waiver_measured = any(
+        probe["id"] == "waiver_free_gates" and probe["state"] == "MEASURED"
+        for probe in report["probes"]
+    )
+    comparison = {
+        "local_gate_ledger_empty": waiver_measured and not _ledger_is_loaded(_LOCAL_GATE_LEDGER)
+    }
 
     if args.write_baseline:
         # The ratchet's own weak point: a hand-edited baseline can lower the bar and the diff
@@ -1252,7 +1279,9 @@ def main(argv: list[str] | None = None) -> int:
             hard += ("LEDGER RECLASSIFIED", "BASELINE INCONSISTENT", "ENROLMENT REMOVED")
             refusals = [
                 r
-                for r in compare(report, json.loads(BASELINE.read_text(encoding="utf-8")))
+                for r in compare(
+                    report, json.loads(BASELINE.read_text(encoding="utf-8")), **comparison
+                )
                 if r.startswith(hard)
             ]
             if refusals:
@@ -1298,8 +1327,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     working = json.loads(BASELINE.read_text(encoding="utf-8"))
-    problems = compare(report, working)
+    problems = compare(report, working, **comparison)
     if args.against_ref:
+        exempt = ("POPULATION INFLATION", "UNFROZEN PROBE", "ENROLMENT ADDED", "LEDGER ADDED")
         try:
             historical_baseline = _baseline_at(args.against_ref)
         except BaselineNotYetFrozen as exc:
@@ -1315,22 +1345,17 @@ def main(argv: list[str] | None = None) -> int:
             # report comparison, then becomes the reference after merge and buys unlimited
             # headroom. So the working BASELINE FILE is itself ratcheted against the committed
             # one -- the frozen record may improve, never worsen.
-            historical = compare(report, historical_baseline)
+            historical = compare(report, historical_baseline, **comparison)
             # Same exemptions as the report comparison below. Omitting ENROLMENT ADDED here
             # made every enrolment MR unmergeable -- i.e. the gate blocked the exact
             # improvement its own weakest axis demands. Caught on the first real paydown.
-            baseline_exempt = ("POPULATION INFLATION", "UNFROZEN PROBE", "ENROLMENT ADDED")
             problems += [
                 f"baseline vs {args.against_ref}: {p}"
-                for p in compare(working, historical_baseline)
-                if not p.startswith(baseline_exempt)
+                for p in compare(working, historical_baseline, **comparison)
+                if not p.startswith(exempt)
             ]
-        # Everything is enforced against history EXCEPT the two classes that can only mark
-        # genuine progress: POPULATION INFLATION (a denominator that grew, re-frozen on
-        # purpose) and UNFROZEN PROBE (a ruler that was ADDED). Narrowing this list is how the
-        # delete-then-refreeze bypass came back: with PROBE REMOVED and LEDGER RECLASSIFIED
-        # merely "reported", deleting the baseline and re-freezing laundered both.
-        exempt = ("POPULATION INFLATION", "UNFROZEN PROBE", "ENROLMENT ADDED")
+        # Reviewed additions are recorded in the current freeze. Removals, reclassifications,
+        # and worse debt still fail against history as well as the current baseline.
         problems += [f"vs {args.against_ref}: {p}" for p in historical if not p.startswith(exempt)]
         noted = [p for p in historical if p.startswith(exempt)]
         if noted:
