@@ -572,14 +572,12 @@ class BacktestReport:
     risk_events: list[RiskEvent]
     portfolio: dict[str, object]
 
-    def to_dict(
-        self,
-    ) -> dict[str, object]:  # pragma: no cover - convenience for callers
+    def to_dict(self) -> dict[str, object]:
         """Return a JSON-friendly dict; datetimes as ISO-8601, trades via ``to_dict``.
 
-        Risk events are serialised via ``event.__dict__``, but :class:`RiskEvent` is a
-        ``slots=True`` dataclass without ``__dict__``, so this raises ``AttributeError`` whenever
-        ``risk_events`` is non-empty.
+        Risk events become ``{"timestamp", "code", "message"}`` with an ISO-8601 timestamp.
+        (They used to be read through ``event.__dict__``, which a ``slots=True`` dataclass
+        does not have — any report with a risk event raised ``AttributeError``.)
         """
         return {
             "symbol": self.symbol,
@@ -599,7 +597,14 @@ class BacktestReport:
             "audit": self.audit,
             "equity_curve": [(ts.isoformat(), value) for ts, value in self.equity_curve],
             "trades": [trade.to_dict() for trade in self.trades],
-            "risk_events": [event.__dict__ for event in self.risk_events],
+            "risk_events": [
+                {
+                    "timestamp": event.timestamp.isoformat(),
+                    "code": event.code,
+                    "message": event.message,
+                }
+                for event in self.risk_events
+            ],
             "portfolio": self.portfolio,
         }
 
