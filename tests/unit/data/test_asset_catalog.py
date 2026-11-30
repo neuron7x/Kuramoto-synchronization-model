@@ -212,3 +212,13 @@ def test_synchronize_venue_symbol_conflict_leaves_catalog_unchanged() -> None:
     with pytest.raises(ValueError):
         catalog.synchronize_venue_symbol("btc", "binance", "ETHUSDT")
     assert _snapshot(catalog) == before
+
+
+def test_delist_then_reactivate_round_trip() -> None:
+    catalog = _two_assets()
+    asset = catalog.get("btc")
+    when = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    asset.set_status(AssetStatus.DELISTED, when=when)
+    assert asset.delisted_at == when
+    asset.set_status(AssetStatus.ACTIVE)
+    assert asset.status is AssetStatus.ACTIVE and asset.delisted_at is None

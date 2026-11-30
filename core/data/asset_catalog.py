@@ -124,7 +124,7 @@ class AssetRecord:
         self.status = status
         if status == AssetStatus.DELISTED:
             self.delisted_at = when
-        elif status == AssetStatus.ACTIVE and self.delisted_at is not None:
+        elif status == AssetStatus.ACTIVE:
             # Reactivation clears the delisting timestamp.
             self.delisted_at = None
 
@@ -158,9 +158,7 @@ class AssetCatalog:
         if historical:
             self._historical_index.setdefault(symbol, set()).add(asset.asset_id)
         else:
-            existing = self._symbol_index.get(key)
-            if existing is not None and existing != asset.asset_id:
-                raise ValueError(f"symbol {symbol!r} already registered for asset {existing}")
+            self._assert_bindable(asset.asset_id, symbol, venue)
             self._symbol_index[key] = asset.asset_id
         asset.record_symbol(symbol)
 
