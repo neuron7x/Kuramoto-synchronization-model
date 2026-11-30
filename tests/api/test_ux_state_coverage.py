@@ -77,7 +77,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from application.api.errors import ApiErrorCode
-from application.api.middleware import RequestTimeoutMiddleware
+from application.api.middleware import RequestTimeoutMiddleware, request_timeout
 
 # Frozen, versioned OpenAPI 3.1 spec — the same artifact the Q4
 # schemathesis gate fuzzes the live app against. Reading the persisted
@@ -359,6 +359,7 @@ def test_request_timeout_middleware_passthrough_fast_route() -> None:
 
 def test_request_timeout_middleware_rejects_nonpositive_deadline() -> None:
     """Construction fails closed on a non-positive deadline (INV-API-CONTRACT)."""
+    assert RequestTimeoutMiddleware is request_timeout.RequestTimeoutMiddleware
     app = FastAPI()
     with pytest.raises(ValueError, match="must be > 0"):
         app.add_middleware(RequestTimeoutMiddleware, timeout_seconds=0.0)

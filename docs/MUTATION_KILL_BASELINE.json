@@ -14,7 +14,19 @@
       "total": 2,
       "tests": "tests/unit/application/api/middleware/test_prometheus_middleware.py"
     },
+    "application/api/middleware/request_timeout.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/api/test_ux_state_coverage.py"
+    },
     "application/governance/claim_ledger.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/governance/test_typed_models.py"
+    },
+    "application/governance/commit_acceptor.py": {
       "floor": 1.0,
       "killed": 1,
       "total": 1,
@@ -128,6 +140,18 @@
       "total": 1,
       "tests": "tests/unit/data/adapters/test_base.py"
     },
+    "core/data/adapters/csv.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/unit/data/adapters/test_file_stream_contract.py"
+    },
+    "core/data/adapters/parquet.py": {
+      "floor": 1.0,
+      "killed": 2,
+      "total": 2,
+      "tests": "tests/unit/data/adapters/test_file_stream_contract.py"
+    },
     "core/data/adapters/unified.py": {
       "floor": 1.0,
       "killed": 16,
@@ -140,11 +164,23 @@
       "total": 12,
       "tests": "tests/unit/data/test_asset_catalog.py"
     },
+    "core/data/dataset_contracts.py": {
+      "floor": 1.0,
+      "killed": 2,
+      "total": 2,
+      "tests": "tests/data/test_dataset_schema_validation.py"
+    },
     "core/data/feature_catalog.py": {
       "floor": 1.0,
       "killed": 4,
       "total": 4,
       "tests": "tests/unit/data/test_feature_catalog.py"
+    },
+    "core/data/fingerprint.py": {
+      "floor": 1.0,
+      "killed": 2,
+      "total": 2,
+      "tests": "tests/data/test_data_fingerprinting.py"
     },
     "core/data/gap_validator.py": {
       "floor": 1.0,
@@ -181,6 +217,12 @@
       "killed": 7,
       "total": 9,
       "tests": "tests/unit/data/test_normalization_pipeline.py"
+    },
+    "core/engine/core.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/unit/core/test_core_engine.py"
     },
     "core/engine/energy.py": {
       "floor": 1.0,
@@ -337,6 +379,12 @@
       "killed": 1,
       "total": 1,
       "tests": "tests/neuro/advanced/test_geosync_adapter.py"
+    },
+    "core/neuro/advanced/config.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/unit/neuro/test_observation_controls.py"
     },
     "core/neuro/fractal.py": {
       "floor": 1.0,
@@ -728,6 +776,12 @@
       "total": 13,
       "tests": "tests/physics_contracts/test_ricci_flow_trace.py"
     },
+    "runtime/audit_logger.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/runtime/test_audit_logger.py"
+    },
     "runtime/cognitive_bridge/cycle.py": {
       "floor": 1.0,
       "killed": 4,
@@ -757,6 +811,12 @@
       "killed": 1,
       "total": 1,
       "tests": "tests/test_link_activator.py"
+    },
+    "runtime/model_registry.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/runtime/test_model_registry.py"
     },
     "runtime/riee/sdk.py": {
       "floor": 1.0,

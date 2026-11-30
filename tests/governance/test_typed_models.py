@@ -197,6 +197,17 @@ def test_load_commit_acceptor_names_offending_file() -> None:
     assert str(bad) in str(excinfo.value)
 
 
+@pytest.mark.parametrize("blank_symbol", ["", " \t"])
+def test_commit_acceptor_rejects_blank_required_symbols(blank_symbol: str) -> None:
+    """An acceptor cannot claim a required symbol that names no program element."""
+    sample_path = sorted(ACCEPTORS_DIR.glob("*.yaml"))[0]
+    payload = load_commit_acceptor(sample_path).model_dump()
+    payload["required_python_symbols"] = [blank_symbol]
+
+    with pytest.raises(ValidationError, match="required_python_symbol entry must be non-empty"):
+        CommitAcceptor.model_validate(payload)
+
+
 def tmp_acceptor(raw: dict) -> Path:
     """Write *raw* to a throwaway acceptor file and return its path."""
     import tempfile

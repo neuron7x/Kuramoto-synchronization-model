@@ -18,6 +18,7 @@ from core.engine import (
     MarketData,
     RiskDecision,
     Signal,
+    core,
 )
 
 
@@ -95,6 +96,7 @@ def _make_signal(name: str, strength: float = 1.0) -> Signal:
 
 
 def test_engine_cycle_drops_rejected_signals_and_logs_counts() -> None:
+    assert CoreEngine is core.CoreEngine
     data_feed = DummyDataFeed([_make_market_data("feed-a")])
     signal_generator = DummySignalGenerator(
         {

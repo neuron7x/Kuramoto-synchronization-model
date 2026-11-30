@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 import json
 import os
+from hashlib import sha256
 from pathlib import Path
 
 os.environ.setdefault("GEOSYNC_LIGHT_DATA_IMPORT", "1")
@@ -17,6 +18,14 @@ def test_compute_dataset_fingerprint_is_deterministic() -> None:
     fp2 = fingerprint.compute_dataset_fingerprint(contract)
     assert fp1["content_hash"] == fp2["content_hash"]
     assert fp1["schema_hash"] == fp2["schema_hash"]
+
+
+def test_empty_and_sequence_rows_keep_their_tabular_representation() -> None:
+    """An empty dataset retains its header and positional rows retain their values."""
+    for rows, encoded in (([], b"value\n"), ([["alpha"]], b"value\nalpha\n")):
+        result = fingerprint.fingerprint_rows(rows, columns=["value"])
+        assert result["rows"] == len(rows)
+        assert result["content_hash"] == sha256(encoded).hexdigest()
 
 
 def test_record_run_fingerprint_writes_artifact(tmp_path: Path) -> None:

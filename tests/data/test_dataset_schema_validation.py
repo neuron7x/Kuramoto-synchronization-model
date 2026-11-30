@@ -8,12 +8,23 @@ import pytest
 os.environ.setdefault("GEOSYNC_LIGHT_DATA_IMPORT", "1")
 
 import scripts.validate_dataset_schema as validate_dataset_schema
-from core.data.dataset_contracts import DatasetContract
+from core.data.dataset_contracts import DatasetContract, contract_by_id, contract_by_path
 
 
 def test_repository_datasets_pass_schema_validation() -> None:
     errors = validate_dataset_schema.validate_all()
     assert errors == []
+
+
+def test_contract_lookup_matches_exact_registered_id_and_path(tmp_path: Path) -> None:
+    """An unknown identifier or path cannot inherit another dataset's contract."""
+    contract = contract_by_id("sample-ohlc-v1")
+    assert contract is not None
+    assert contract.dataset_id == "sample-ohlc-v1"
+    assert contract.path.name == "sample_ohlc.csv"
+    assert contract_by_path(contract.path) is contract
+    assert contract_by_id("not-registered") is None
+    assert contract_by_path(tmp_path / "sample_ohlc.csv") is None
 
 
 def test_schema_violation_is_reported(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
