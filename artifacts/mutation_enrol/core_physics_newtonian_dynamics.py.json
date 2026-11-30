@@ -1,0 +1,8 @@
+{
+  "module": "core/physics/newtonian_dynamics.py",
+  "tests": "tests/unit/physics/test_T2_newtonian_dynamics.py",
+  "total": 6,
+  "killed": 6,
+  "kill_rate": 1.0,
+  "survivors": []
+}

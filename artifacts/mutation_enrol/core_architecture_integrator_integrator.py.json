@@ -1,0 +1,8 @@
+{
+  "module": "core/architecture_integrator/integrator.py",
+  "tests": "tests/unit/architecture_integrator/test_integrator.py",
+  "total": 4,
+  "killed": 4,
+  "kill_rate": 1.0,
+  "survivors": []
+}

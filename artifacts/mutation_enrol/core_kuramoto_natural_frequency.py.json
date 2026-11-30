@@ -1,0 +1,14 @@
+{
+  "module": "core/kuramoto/natural_frequency.py",
+  "tests": "tests/unit/core/test_kuramoto_identification.py",
+  "total": 9,
+  "killed": 8,
+  "kill_rate": 0.8888888888888888,
+  "survivors": [
+    {
+      "lineno": 96,
+      "kind": "compare",
+      "detail": "Eq->NotEq"
+    }
+  ]
+}

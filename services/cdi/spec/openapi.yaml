@@ -1,0 +1,371 @@
+# Cognitive Decision Intelligence — HTTP contract
+# STATUS: SPECIFICATION ONLY. No server implements this document today.
+# The types it describes are implemented in services/cdi/*.py; the transport is not.
+openapi: 3.1.0
+info:
+  title: Cognitive Decision Intelligence API
+  version: "cdi/2026.07.29"
+  description: |
+    Competing explanations of an actor, kept falsifiable.
+
+    Three rules the API enforces and will not negotiate:
+      * a prediction cannot be registered after its window closes;
+      * a hypothesis without a failure condition is rejected at ingest;
+      * a packet is never returned pre-approved, and irreversible actions
+        carry requires_approval=true.
+
+    Every 4xx names a refusal code from services/cdi/model.py::CDIError.
+servers:
+  - url: https://{host}/v1
+    description: single-tenant deployment
+    variables:
+      host:
+        default: cdi.internal
+
+security:
+  - bearerAuth: []
+
+paths:
+  /health:
+    get:
+      summary: Liveness and declared boundary
+      security: []
+      responses:
+        "200":
+          description: service is up; body states what it refuses to do
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, schema_version, refusals]
+                properties:
+                  status: {type: string, enum: [ok]}
+                  schema_version: {type: string, example: "cdi/2026.07.29"}
+                  refusals:
+                    type: array
+                    items: {type: string}
+                    example: [PROTECTED_ATTRIBUTE_REFUSED, LATE_REGISTRATION, SELF_APPROVAL]
+
+  /observations:
+    post:
+      summary: Record something that happened
+      description: |
+        Refuses NO_PROVENANCE (empty source) and NAIVE_TIMESTAMP (offset-less time).
+        A STATEMENT is stored as evidence about speech; the API has no field for belief.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Observation"}
+      responses:
+        "201": {description: recorded, content: {application/json: {schema: {$ref: "#/components/schemas/Observation"}}}}
+        "422": {$ref: "#/components/responses/Refused"}
+
+  /hypotheses:
+    post:
+      summary: Propose a competing explanation
+      description: Refuses UNFALSIFIABLE when failure_conditions is empty.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Hypothesis"}
+      responses:
+        "201": {description: created, content: {application/json: {schema: {$ref: "#/components/schemas/Hypothesis"}}}}
+        "422": {$ref: "#/components/responses/Refused"}
+
+  /hypotheses/{hypothesis_id}/tombstone:
+    post:
+      summary: Retire a hypothesis, with a reason
+      description: Refuses SILENT_REJECTION on an empty reason. The record is retained, never deleted.
+      parameters:
+        - {name: hypothesis_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties: {reason: {type: string, minLength: 1}}
+      responses:
+        "200": {description: tombstoned, content: {application/json: {schema: {$ref: "#/components/schemas/Hypothesis"}}}}
+        "422": {$ref: "#/components/responses/Refused"}
+
+  /predictions:
+    post:
+      summary: Register a falsifiable expectation, before its window closes
+      description: |
+        Refuses LATE_REGISTRATION (window already closed at server time),
+        WINDOW_ALREADY_CLOSED (window <= registration), UNOBSERVABLE_PREDICTION
+        (no named observable) and DUPLICATE_PREDICTION.
+        The server, not the client, supplies registered_at.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PredictionRequest"}
+      responses:
+        "201": {description: registered, content: {application/json: {schema: {$ref: "#/components/schemas/Prediction"}}}}
+        "409": {$ref: "#/components/responses/Refused"}
+        "422": {$ref: "#/components/responses/Refused"}
+
+  /predictions/{prediction_id}/outcome:
+    post:
+      summary: Record what actually happened
+      description: |
+        Refuses UNREGISTERED_OUTCOME, OUTCOME_ALREADY_RECORDED,
+        OUTCOME_PRECEDES_PREDICTION and UNEVIDENCED_OUTCOME. Write-once.
+      parameters:
+        - {name: prediction_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Outcome"}
+      responses:
+        "201": {description: resolved, content: {application/json: {schema: {$ref: "#/components/schemas/Outcome"}}}}
+        "409": {$ref: "#/components/responses/Refused"}
+        "422": {$ref: "#/components/responses/Refused"}
+
+  /decisions:
+    post:
+      summary: Produce a decision packet
+      description: |
+        Runs the action gate. Returns ABSTAIN, ASK or RECOMMEND with the reason.
+        A recommendation with no registered prediction is refused
+        (UNFALSIFIABLE_RECOMMENDATION); a packet is never returned approved.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [account_id, actor_id]
+              properties:
+                account_id: {type: string}
+                actor_id: {type: string}
+                candidate_action: {$ref: "#/components/schemas/Recommendation"}
+      responses:
+        "200": {description: packet, content: {application/json: {schema: {$ref: "#/components/schemas/DecisionPacket"}}}}
+        "422": {$ref: "#/components/responses/Refused"}
+
+  /decisions/{decision_id}/approval:
+    post:
+      summary: Record a human approval, after the fact
+      description: |
+        Approval is written by a person against an emitted packet. The system
+        cannot call this on its own behalf; the identity comes from the token,
+        never from the body.
+      parameters:
+        - {name: decision_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [acknowledged_stop_conditions]
+              properties:
+                acknowledged_stop_conditions: {type: boolean}
+                note: {type: string}
+      responses:
+        "201": {description: approval recorded}
+        "403": {$ref: "#/components/responses/Refused"}
+
+  /scoreboard:
+    get:
+      summary: Calibration counts, and a rate only when one is defensible
+      description: rate_reportable is "no" below 20 resolved predictions.
+      parameters:
+        - {name: account_id, in: query, required: true, schema: {type: string}}
+        - {name: analyst_id, in: query, schema: {type: string}}
+      responses:
+        "200":
+          description: counts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [registered, resolved, pending, hits, misses, rate_reportable, rate_note]
+                properties:
+                  registered: {type: integer}
+                  resolved: {type: integer}
+                  pending: {type: integer}
+                  hits: {type: integer}
+                  misses: {type: integer}
+                  rate_reportable: {type: string, enum: ["yes", "no"]}
+                  rate_note: {type: string}
+
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer}
+
+  responses:
+    Refused:
+      description: The request asked for something the product boundary forbids.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, message]
+            properties:
+              code:
+                type: string
+                enum:
+                  - NO_PROVENANCE
+                  - NAIVE_TIMESTAMP
+                  - PROTECTED_ATTRIBUTE_REFUSED
+                  - UNGROUNDED_ESTIMATE
+                  - UNATTRIBUTED_WEIGHT
+                  - WEIGHT_OUT_OF_RANGE
+                  - UNFALSIFIABLE
+                  - SILENT_REJECTION
+                  - WINDOW_ALREADY_CLOSED
+                  - UNOBSERVABLE_PREDICTION
+                  - LATE_REGISTRATION
+                  - DUPLICATE_PREDICTION
+                  - UNREGISTERED_OUTCOME
+                  - OUTCOME_ALREADY_RECORDED
+                  - OUTCOME_PRECEDES_PREDICTION
+                  - UNEVIDENCED_OUTCOME
+                  - UNFALSIFIABLE_RECOMMENDATION
+                  - SELF_APPROVAL
+              message: {type: string}
+
+  schemas:
+    Observation:
+      type: object
+      required: [id, actor_id, kind, body, occurred_at, recorded_at, source]
+      properties:
+        id: {type: string}
+        actor_id: {type: string}
+        kind: {type: string, enum: [ACTION, STATEMENT, ARTIFACT, SYSTEM_EVENT]}
+        body: {type: string}
+        occurred_at: {type: string, format: date-time}
+        recorded_at: {type: string, format: date-time}
+        source: {type: string, minLength: 1}
+        sensitivity: {type: string, default: business}
+
+    LatentEstimate:
+      type: object
+      required: [variable, value, basis, confidence]
+      properties:
+        variable: {type: string}
+        value: {type: string}
+        basis: {type: array, items: {type: string}}
+        confidence: {type: string, enum: [ANCHORED, EXTRAPOLATED, SPECULATIVE, UNKNOWN]}
+
+    PosteriorWeight:
+      type: object
+      required: [value, engine, model_version]
+      properties:
+        value: {type: number, minimum: 0, maximum: 1}
+        engine: {type: string, minLength: 1}
+        model_version: {type: string, minLength: 1}
+
+    Hypothesis:
+      type: object
+      required: [id, claim, failure_conditions]
+      properties:
+        id: {type: string}
+        claim: {type: string}
+        latent: {type: array, items: {$ref: "#/components/schemas/LatentEstimate"}}
+        supporting: {type: array, items: {type: string}}
+        contradicting: {type: array, items: {type: string}}
+        assumptions: {type: array, items: {type: string}}
+        failure_conditions:
+          type: array
+          minItems: 1
+          items: {type: string}
+          description: at least one; an explanation nothing could remove is refused
+        status:
+          type: string
+          enum: [FORMED, BOUND, ACTIONABLE, NON_ACTIONABLE, UNTESTED, SUPPORTED, REFUTED, MERGED, SPLIT, TOMBSTONED]
+        confidence: {type: string, enum: [ANCHORED, EXTRAPOLATED, SPECULATIVE, UNKNOWN]}
+        weight:
+          oneOf:
+            - {$ref: "#/components/schemas/PosteriorWeight"}
+            - {type: "null"}
+        tombstone_reason: {type: string}
+
+    PredictionRequest:
+      type: object
+      required: [hypothesis_id, statement, observable, window_closes_at]
+      properties:
+        hypothesis_id: {type: string}
+        statement: {type: string}
+        observable: {type: string, minLength: 1}
+        window_closes_at: {type: string, format: date-time}
+        decision_id: {type: string}
+
+    Prediction:
+      allOf:
+        - {$ref: "#/components/schemas/PredictionRequest"}
+        - type: object
+          required: [id, registered_at]
+          properties:
+            id: {type: string}
+            registered_at: {type: string, format: date-time, description: server-supplied}
+
+    Outcome:
+      type: object
+      required: [happened, observed_at, evidence_ids]
+      properties:
+        happened: {type: boolean}
+        observed_at: {type: string, format: date-time}
+        evidence_ids: {type: array, minItems: 1, items: {type: string}}
+        note: {type: string}
+
+    Question:
+      type: object
+      required: [id, text, splits, burden]
+      properties:
+        id: {type: string}
+        text: {type: string}
+        splits: {type: array, items: {type: string}}
+        burden: {type: integer, minimum: 1, maximum: 5}
+        reversibility: {type: string, enum: [REVERSIBLE, COSTLY_TO_REVERSE, IRREVERSIBLE]}
+        prohibited: {type: boolean}
+        prohibition_reason: {type: string}
+
+    Recommendation:
+      type: object
+      required: [action, reversibility, expected_benefit, failure_cost, stop_conditions]
+      properties:
+        action: {type: string}
+        rationale_hypothesis_ids: {type: array, items: {type: string}}
+        reversibility: {type: string, enum: [REVERSIBLE, COSTLY_TO_REVERSE, IRREVERSIBLE]}
+        expected_benefit: {type: string, description: prose written by a human, not a computed quantity}
+        failure_cost: {type: string}
+        stop_conditions: {type: array, minItems: 1, items: {type: string}}
+        requires_approval: {type: boolean, readOnly: true}
+
+    DecisionPacket:
+      type: object
+      required:
+        [decision_id, account_id, generated_at, observations, hypotheses,
+         predictions, no_discriminating_question, contradictions, unknowns, approved]
+      properties:
+        decision_id: {type: string}
+        account_id: {type: string}
+        generated_at: {type: string, format: date-time}
+        mode: {type: string, enum: [ABSTAIN, ASK, RECOMMEND]}
+        reason: {type: string}
+        observations: {type: array, items: {type: string}}
+        hypotheses: {type: array, items: {$ref: "#/components/schemas/Hypothesis"}}
+        predictions: {type: array, items: {$ref: "#/components/schemas/Prediction"}}
+        next_question:
+          oneOf:
+            - {$ref: "#/components/schemas/Question"}
+            - {type: "null"}
+        no_discriminating_question:
+          type: boolean
+          description: true when nothing on the question list separates the survivors
+        recommendation:
+          oneOf:
+            - {$ref: "#/components/schemas/Recommendation"}
+            - {type: "null"}
+        contradictions: {type: array, items: {type: string}}
+        unknowns: {type: array, items: {type: string}}
+        approved: {type: boolean, readOnly: true}

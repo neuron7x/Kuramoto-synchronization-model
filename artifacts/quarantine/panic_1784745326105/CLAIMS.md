@@ -1,0 +1,1 @@
+GAMMA-CLAIM: 1.0

@@ -107,12 +107,56 @@ _RE_BEARER = re.compile(r"(?i)bearer\s+[A-Za-z0-9\-._~+/]{20,}={0,2}")
 _RE_STRIPE_LIVE = re.compile(r"\b(?:sk|rk)_live_[0-9A-Za-z]{16,}\b")
 _RE_ASSIGN = re.compile(
     r"(?i)(?:api[_-]?key|secret[_-]?key|secret|token|password|passwd|pwd|"
-    r"access[_-]?key)\s*[:=]\s*['\"]?([A-Za-z0-9/+=_\-]{16,})['\"]?"
+    r"access[_-]?key)['\"]?\s*[:=]\s*['\"]?([A-Za-z0-9/+=_\-]{16,})['\"]?"
 )
 _RE_SYMBOLIC_LABEL = re.compile(
     r"\b(?P<name>[A-Z][A-Z0-9_]+)\s*=\s*"
     r"(?P<quote>['\"])(?P<value>[a-z][a-z0-9_]+)(?P=quote)(?=\s*(?:$|[#;`]))"
 )
+
+#: Inline suppressions the repo already writes for the other scanners. Honouring them
+#: here keeps one decision from having to be expressed twice (gitleaks / detect-secrets
+#: / bandit read the same markers).
+_INLINE_SUPPRESSIONS = ("pragma: allowlist secret", "gitleaks:allow", "nosec")
+
+#: A detect-secrets baseline line stores a SHA-1 of a finding, never the finding:
+#: ``"hashed_secret": "<40 hex>"``. A one-way digest is not a credential, wherever
+#: the baseline lives (archive snapshots carry copies of the historical baseline).
+#: Exact shape only: any other value on such a line is still scanned.
+_RE_DETECT_SECRETS_HASH_LINE = re.compile(r'^\s*"hashed_secret":\s*"[0-9a-f]{40}",?\s*$')
+
+
+def _gitleaksignore_prefixes(path: Path | None = None) -> tuple[str, ...]:
+    """Path globs the repo already excludes from gitleaks, applied to the fallback too.
+
+    Without this the two backends disagree by construction: a path excluded for
+    gitleaks is scanned by the regex fallback, so the same commit is GREEN where
+    gitleaks is installed and RED where it is not. One exclusion list, both scanners.
+
+    An entry that normalises to the EMPTY prefix is refused, not honoured. ``*``,
+    ``/`` and ``**`` each strip down to ``""``, and ``rel.startswith("")`` is true for
+    every path: one such line would silence the whole scanner while it still reported
+    PASS. Ignoring an ignore-rule is the fail-closed direction.
+    """
+    path = path if path is not None else REPO_ROOT / ".gitleaksignore"
+    if not path.exists():
+        return ()
+    out: list[str] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        entry = line.strip()
+        if not entry or entry.startswith("#"):
+            continue
+        prefix = _norm_rel(entry).rstrip("*").rstrip("/")
+        if not prefix:
+            print(
+                f"[SEC-006] refusing repo-wide ignore entry {entry!r} in {path.name}: "
+                "it would exclude every path from the scan",
+                file=sys.stderr,
+            )
+            continue
+        out.append(prefix)
+    return tuple(out)
+
 
 _BINARY_EXT = {
     ".png",
@@ -282,13 +326,24 @@ def _iter_files(source: Path) -> list[Path]:
 def scan_with_regex(source: Path) -> list[dict[str, Any]]:
     """Focused high-signal regex fallback. Returns redacted findings."""
     findings: list[dict[str, Any]] = []
+    ignored = _gitleaksignore_prefixes()
     for path in _iter_files(source):
+        try:
+            rel = _norm_rel(str(path.resolve().relative_to(REPO_ROOT)))
+        except ValueError:
+            rel = _norm_rel(str(path))
+        if ignored and rel.startswith(ignored):
+            continue
         try:
             text = path.read_text(encoding="utf-8", errors="replace")
         except (OSError, ValueError):
             continue
         references = _python_reference_spans(text) if path.suffix == ".py" else set()
         for lineno, line in enumerate(text.splitlines(), start=1):
+            if any(token in line for token in _INLINE_SUPPRESSIONS):
+                continue
+            if _RE_DETECT_SECRETS_HASH_LINE.match(line):
+                continue
             for rule, rx in (
                 ("aws-access-token", _RE_AWS),
                 ("private-key", _RE_PEM),

@@ -250,3 +250,74 @@ def test_status_label_matches_the_verdict(
     assert f"  REGRESSED: {mod}" in regressed, (
         f"a module BELOW its floor was not labelled REGRESSED:\n{regressed}"
     )
+
+
+# --- base-ref resolution: a resolvable ref is not necessarily a comparable one ---
+
+def test_a_ref_that_shares_no_history_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The third failure mode, which was silent.
+
+    `origin/main` still points at a re-rooted GitHub repository: it RESOLVES but
+    shares no merge base with the branch. `git diff a...b` then errors, the
+    changed-file set comes back empty, and every ledger entry looks newly
+    enrolled — so the gate re-probed modules nobody had touched and failed on an
+    optional dependency missing from this machine.
+    """
+    monkeypatch.setattr(gate, "_ref_resolvable", lambda ref: True)
+    monkeypatch.setattr(gate, "_has_merge_base", lambda ref: False)
+    assert gate.main(["--base-ref", "some/detached-ref"]) == 1
+
+
+def test_an_explicit_base_ref_is_never_overridden() -> None:
+    assert gate.resolve_base_ref("feature/x") == "feature/x"
+
+
+def test_the_environment_names_the_base_ref_when_no_flag_is_given(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("MUTATION_BASE_REF", "ci/target")
+    assert gate.resolve_base_ref(None) == "ci/target"
+
+
+def test_the_default_skips_a_candidate_that_shares_no_history(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Resolvable-but-unrelated must lose to a candidate that actually shares history."""
+    monkeypatch.delenv("MUTATION_BASE_REF", raising=False)
+    monkeypatch.setattr(gate, "_ref_resolvable", lambda ref: ref in {"grp/main", "origin/main"})
+    monkeypatch.setattr(gate, "_has_merge_base", lambda ref: ref == "origin/main")
+    assert gate.resolve_base_ref(None) == "origin/main"
+
+
+def test_the_default_falls_back_to_the_canonical_candidate(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """With nothing comparable, name the canonical ref so the error says which one."""
+    monkeypatch.delenv("MUTATION_BASE_REF", raising=False)
+    monkeypatch.setattr(gate, "_ref_resolvable", lambda ref: False)
+    monkeypatch.setattr(gate, "_has_merge_base", lambda ref: False)
+    assert gate.resolve_base_ref(None) == gate._BASE_REF_CANDIDATES[0]
+
+
+@pytest.mark.parametrize(
+    ("returncode", "stdout", "expected"),
+    [
+        (0, "0b5f1c9\n", True),
+        (1, "", False),
+        # Both halves must hold. A git that exits 0 while printing nothing has told
+        # us nothing about shared history, and a commit id printed alongside a
+        # non-zero exit is not an answer either.
+        (0, "", False),
+        (1, "0b5f1c9\n", False),
+    ],
+)
+def test_merge_base_requires_both_a_clean_exit_and_an_answer(
+    monkeypatch: pytest.MonkeyPatch, returncode: int, stdout: str, expected: bool
+) -> None:
+    class _Proc:
+        def __init__(self) -> None:
+            self.returncode = returncode
+            self.stdout = stdout
+
+    monkeypatch.setattr(gate.subprocess, "run", lambda *a, **k: _Proc())
+    assert gate._has_merge_base("some/ref") is expected

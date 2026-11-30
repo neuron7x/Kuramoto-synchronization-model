@@ -1,0 +1,14 @@
+{
+  "module": "physics_contracts/manifold/evidence_binding.py",
+  "tests": "tests/physics_contracts/test_physics_evidence_binding.py",
+  "total": 2,
+  "killed": 1,
+  "kill_rate": 0.5,
+  "survivors": [
+    {
+      "lineno": 208,
+      "kind": "boolop",
+      "detail": "And->Or"
+    }
+  ]
+}

@@ -1,0 +1,535 @@
+{
+  "audit_content_digest": "sha256:275377d01da45e4c424108fe3b33cd1bbbe4880cc13c33dbabb794abddfdddf8",
+  "audit_sha256": "sha256:60c7fda0bf7726b7288d435225a0c13f9ee9f5eb9161714a9a72568bc210ad79",
+  "audit_source": "artifacts/geosync_proof/audit.json",
+  "bands": {
+    "P0": {
+      "floor_g": 0.0,
+      "mean_g": 0.440476,
+      "n": 18,
+      "supported": 17,
+      "supported_calibrated": 8,
+      "verdicts": {
+        "NOT_TESTED": 1,
+        "SUPPORTED": 17
+      }
+    },
+    "P1": {
+      "floor_g": 0.0,
+      "mean_g": 0.162162,
+      "n": 9,
+      "supported": 5,
+      "supported_calibrated": 2,
+      "verdicts": {
+        "NOT_TESTED": 4,
+        "SUPPORTED": 5
+      }
+    }
+  },
+  "claims": [
+    {
+      "calibrated_support": 0.0,
+      "g": 0.0,
+      "id": "hpc-runtime-state-seal-bit-identical",
+      "power": {
+        "matched_modules": [],
+        "n_mutants": 0,
+        "reason": "no_record",
+        "scalar": 0.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "UNMEASURED",
+        "value": null
+      },
+      "priority": "P0",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 1.0,
+      "g": 1.0,
+      "id": "hpc-fixed-point-ledger-conservation",
+      "power": {
+        "matched_modules": [
+          "geosync_hpc/ledger.py"
+        ],
+        "n_mutants": 11,
+        "reason": "",
+        "scalar": 1.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "MEASURED",
+        "value": 1.0
+      },
+      "priority": "P0",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 1.0,
+      "g": 1.0,
+      "id": "hpc-indexed-rng-control-flow-free",
+      "power": {
+        "matched_modules": [
+          "geosync_hpc/indexed_rng.py"
+        ],
+        "n_mutants": 9,
+        "reason": "",
+        "scalar": 1.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "MEASURED",
+        "value": 1.0
+      },
+      "priority": "P0",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 1.0,
+      "g": 1.0,
+      "id": "hpc-runtime-state-envelope-integrity",
+      "power": {
+        "matched_modules": [
+          "geosync_hpc/runtime_state.py"
+        ],
+        "n_mutants": 5,
+        "reason": "",
+        "scalar": 1.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "MEASURED",
+        "value": 1.0
+      },
+      "priority": "P0",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 1.0,
+      "g": 1.0,
+      "id": "hpc-session-lifecycle-explicit-fsm",
+      "power": {
+        "matched_modules": [
+          "geosync_hpc/session_fsm.py"
+        ],
+        "n_mutants": 1,
+        "reason": "",
+        "scalar": 1.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "MEASURED",
+        "value": 1.0
+      },
+      "priority": "P1",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 0.459459,
+      "g": 0.459459,
+      "id": "robustness-hac-psr-newey-west",
+      "power": {
+        "matched_modules": [
+          "research/robustness/cpcv.py"
+        ],
+        "n_mutants": 37,
+        "reason": "",
+        "scalar": 0.459459,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "MEASURED",
+        "value": 0.4594594594594595
+      },
+      "priority": "P1",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 0.0,
+      "g": 0.0,
+      "id": "cross-asset-walkforward-artifact-integrity",
+      "power": {
+        "matched_modules": [],
+        "n_mutants": 0,
+        "reason": "no_record",
+        "scalar": 0.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "UNMEASURED",
+        "value": null
+      },
+      "priority": "P1",
+      "tier": "EXTRAPOLATED",
+      "verdict": "NOT_TESTED"
+    },
+    {
+      "calibrated_support": 0.0,
+      "g": 0.0,
+      "id": "ricci-microstructure-ten-axis-falsification",
+      "power": {
+        "matched_modules": [],
+        "n_mutants": 0,
+        "reason": "no_record",
+        "scalar": 0.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "UNMEASURED",
+        "value": null
+      },
+      "priority": "P1",
+      "tier": "EXTRAPOLATED",
+      "verdict": "NOT_TESTED"
+    },
+    {
+      "calibrated_support": 0.0,
+      "g": 0.0,
+      "id": "kuramoto-order-parameter-bounded",
+      "power": {
+        "matched_modules": [],
+        "n_mutants": 0,
+        "reason": "no_record",
+        "scalar": 0.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "UNMEASURED",
+        "value": null
+      },
+      "priority": "P0",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 0.928571,
+      "g": 0.928571,
+      "id": "lyapunov-mle-finite-bounded",
+      "power": {
+        "matched_modules": [
+          "core/physics/lyapunov_exponent.py"
+        ],
+        "n_mutants": 28,
+        "reason": "",
+        "scalar": 0.928571,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "MEASURED",
+        "value": 0.9285714285714286
+      },
+      "priority": "P0",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 1.0,
+      "g": 1.0,
+      "id": "serotonin-controller-bounded-veto",
+      "power": {
+        "matched_modules": [
+          "core/neuro/serotonin_ode.py"
+        ],
+        "n_mutants": 6,
+        "reason": "",
+        "scalar": 1.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "MEASURED",
+        "value": 1.0
+      },
+      "priority": "P0",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 1.0,
+      "g": 1.0,
+      "id": "dopamine-td-error-algebraic-exact",
+      "power": {
+        "matched_modules": [
+          "core/neuro/dopamine_execution_adapter.py"
+        ],
+        "n_mutants": 3,
+        "reason": "",
+        "scalar": 1.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "MEASURED",
+        "value": 1.0
+      },
+      "priority": "P0",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 0.0,
+      "g": 0.0,
+      "id": "gaba-inhibition-monotone-bounded",
+      "power": {
+        "matched_modules": [],
+        "n_mutants": 0,
+        "reason": "no_record",
+        "scalar": 0.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "UNMEASURED",
+        "value": null
+      },
+      "priority": "P0",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 0.0,
+      "g": 0.0,
+      "id": "ricci-curvature-bounded",
+      "power": {
+        "matched_modules": [],
+        "n_mutants": 0,
+        "reason": "no_record",
+        "scalar": 0.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "UNMEASURED",
+        "value": null
+      },
+      "priority": "P0",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 0.0,
+      "g": 0.0,
+      "id": "kelly-sizing-cap-enforced",
+      "power": {
+        "matched_modules": [],
+        "n_mutants": 0,
+        "reason": "no_record",
+        "scalar": 0.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "UNMEASURED",
+        "value": null
+      },
+      "priority": "P0",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 0.0,
+      "g": 0.0,
+      "id": "oms-conservation-idempotency-monotone",
+      "power": {
+        "matched_modules": [],
+        "n_mutants": 0,
+        "reason": "no_record",
+        "scalar": 0.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "UNMEASURED",
+        "value": null
+      },
+      "priority": "P0",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 1.0,
+      "g": 1.0,
+      "id": "signalbus-deterministic-fanout",
+      "power": {
+        "matched_modules": [
+          "core/neuro/signal_bus.py"
+        ],
+        "n_mutants": 17,
+        "reason": "",
+        "scalar": 1.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "MEASURED",
+        "value": 1.0
+      },
+      "priority": "P0",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 1.0,
+      "g": 1.0,
+      "id": "cryptobiosis-phase-transition-survival",
+      "power": {
+        "matched_modules": [
+          "core/neuro/cryptobiosis.py"
+        ],
+        "n_mutants": 16,
+        "reason": "",
+        "scalar": 1.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "MEASURED",
+        "value": 1.0
+      },
+      "priority": "P0",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 0.0,
+      "g": 0.0,
+      "id": "reset-wave-phase-synchronization",
+      "power": {
+        "matched_modules": [],
+        "n_mutants": 0,
+        "reason": "no_record",
+        "scalar": 0.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "UNMEASURED",
+        "value": null
+      },
+      "priority": "P0",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 0.0,
+      "g": 0.0,
+      "id": "reset-wave-distributed-resilience",
+      "power": {
+        "matched_modules": [],
+        "n_mutants": 0,
+        "reason": "no_record",
+        "scalar": 0.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "UNMEASURED",
+        "value": null
+      },
+      "priority": "P0",
+      "tier": "EXTRAPOLATED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 0.0,
+      "g": 0.0,
+      "id": "dro-ara-regime-fail-closed",
+      "power": {
+        "matched_modules": [],
+        "n_mutants": 0,
+        "reason": "no_record",
+        "scalar": 0.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "UNMEASURED",
+        "value": null
+      },
+      "priority": "P0",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 0.0,
+      "g": 0.0,
+      "id": "ierd-phase0-yana-response",
+      "power": {
+        "matched_modules": [],
+        "n_mutants": 0,
+        "reason": "no_record",
+        "scalar": 0.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "UNMEASURED",
+        "value": null
+      },
+      "priority": "P1",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 0.0,
+      "g": 0.0,
+      "id": "api-contract-openapi-coverage",
+      "power": {
+        "matched_modules": [],
+        "n_mutants": 0,
+        "reason": "no_record",
+        "scalar": 0.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "UNMEASURED",
+        "value": null
+      },
+      "priority": "P1",
+      "tier": "ANCHORED",
+      "verdict": "NOT_TESTED"
+    },
+    {
+      "calibrated_support": 0.0,
+      "g": 0.0,
+      "id": "ux-readiness-state-coverage",
+      "power": {
+        "matched_modules": [],
+        "n_mutants": 0,
+        "reason": "no_record",
+        "scalar": 0.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "UNMEASURED",
+        "value": null
+      },
+      "priority": "P1",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 0.0,
+      "g": 0.0,
+      "id": "e2e-latency-budget-compliance",
+      "power": {
+        "matched_modules": [],
+        "n_mutants": 0,
+        "reason": "no_record",
+        "scalar": 0.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "UNMEASURED",
+        "value": null
+      },
+      "priority": "P1",
+      "tier": "EXTRAPOLATED",
+      "verdict": "NOT_TESTED"
+    },
+    {
+      "calibrated_support": 0.0,
+      "g": 0.0,
+      "id": "edge-case-coverage-matrix",
+      "power": {
+        "matched_modules": [],
+        "n_mutants": 0,
+        "reason": "no_record",
+        "scalar": 0.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "UNMEASURED",
+        "value": null
+      },
+      "priority": "P1",
+      "tier": "ANCHORED",
+      "verdict": "SUPPORTED"
+    },
+    {
+      "calibrated_support": 0.0,
+      "g": 0.0,
+      "id": "geosync-system-tier",
+      "power": {
+        "matched_modules": [],
+        "n_mutants": 0,
+        "reason": "no_record",
+        "scalar": 0.0,
+        "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+        "state": "UNMEASURED",
+        "value": null
+      },
+      "priority": "P0",
+      "tier": "EXTRAPOLATED",
+      "verdict": "NOT_TESTED"
+    }
+  ],
+  "claims_sha256": "sha256:c48352aa2d2bba0d4f7666a596ababb755f549888daddbbd2758cd6f9d06d6ab",
+  "claims_source": "docs/CLAIMS.yaml",
+  "content_digest": "sha256:484a5477af2dbe2e56535d442e6a7beb106858fc9203b167d76d7caf1342ee58",
+  "epistemic_integrity": {
+    "calibration_coverage": 0.454545,
+    "n_claims": 27,
+    "procedure": "E = reject_gate * sum_c (g(c)+1) / (2N); g(SUPPORTED)=logic-mutation kill-rate (0.0 if unmeasured/toothless), g(NOT_TESTED)=0, g(REFUTED|DANGLING|FORBIDDEN_LANGUAGE)=-1; reject_gate=0 iff any REJECT-class verdict. Inputs: artifacts/geosync_proof/audit.json x recorded mutation manifests (docs/MUTATION_KILL_BASELINE.json, artifacts/test_strength/mutation.modules.json). Repro: python -m geosync.proof.weighting",
+    "raw_strength": 0.673852,
+    "reject_class_ids": [],
+    "reject_gate": 1,
+    "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+    "sum_max": 54,
+    "supported_calibrated": 10,
+    "supported_total": 22,
+    "tier": "EXTRAPOLATED",
+    "value": 0.673852
+  },
+  "mutation_baseline_sha256": "sha256:ee5a519c8e0c882f1bb0ce809a6f38d6fc4c6ca514993445351813dfd83035b9",
+  "mutation_baseline_source": "docs/MUTATION_KILL_BASELINE.json",
+  "mutation_modules_sha256": "sha256:e7df4e332bf67b5b810eb0eece5b1cc64e65b784ae9dd207bb6694c888033715",
+  "mutation_modules_source": "artifacts/test_strength/mutation.modules.json",
+  "repro_command": "python -m geosync.proof.weighting",
+  "scope": "logic:compare+boolop (mutation_probe --only-logic)",
+  "timestamp_utc": "2023-11-14T22:13:20Z",
+  "weighting_version": "1"
+}

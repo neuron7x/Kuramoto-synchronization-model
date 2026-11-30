@@ -349,8 +349,9 @@ Release (tag)
 
 Recommended verification after merge:
 
-1. **Version check**:
+1. **Version check** (the build backend plugin is installed on demand):
    ```bash
+   pip install setuptools_scm
    python -m setuptools_scm
    ```
 

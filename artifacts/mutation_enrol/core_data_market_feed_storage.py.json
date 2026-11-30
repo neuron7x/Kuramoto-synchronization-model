@@ -1,0 +1,14 @@
+{
+  "module": "core/data/market_feed_storage.py",
+  "tests": "tests/unit/data/test_market_feed_storage.py",
+  "total": 5,
+  "killed": 4,
+  "kill_rate": 0.8,
+  "survivors": [
+    {
+      "lineno": 197,
+      "kind": "compare",
+      "detail": "NotEq->Eq"
+    }
+  ]
+}

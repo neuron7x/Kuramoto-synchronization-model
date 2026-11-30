@@ -1,0 +1,16 @@
+# Categorized auto-generated release notes.
+# GitHub's "Generate release notes" button groups merged PRs into the
+# sections below by label. Keep the label sets aligned with the labels
+# used on PRs so the changelog stays self-organizing.
+changelog:
+  categories:
+    - title: 🚀 Features
+      labels: [enhancement, feature]
+    - title: 🐛 Fixes
+      labels: [bug, fix]
+    - title: 🔒 Security
+      labels: [security]
+    - title: 🧰 Maintenance
+      labels: [chore, ci, deps, dependencies, documentation]
+    - title: Other Changes
+      labels: ["*"]

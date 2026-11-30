@@ -124,3 +124,43 @@ def test_dirty_guard_ignores_out_of_scope(mod: Any, tmp_path: Path) -> None:
 
 if __name__ == "__main__":  # pragma: no cover
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+# --- scope: volatile machine output must not enter the integrity manifest -------
+
+def test_runtime_audit_trails_are_out_of_scope(mod: Any) -> None:
+    """A gate must survive its own execution.
+
+    ``run_all_gates.py`` appends to ``observability/audit/access.jsonl``, so with
+    that path in scope G-ROOT-MANIFEST went RED on the run immediately after
+    every regeneration. The exclusion is the same one ``artifacts/`` already
+    carries, applied to the same class of file.
+    """
+    assert mod._in_scope("observability/audit/access.jsonl") is False
+    assert mod._in_scope("observability/audit/system.jsonl") is False
+    assert mod._in_scope("artifacts/manifest.json") is False
+    assert mod._in_scope("MANIFEST.sha256") is False
+    # The exclusion names the trail FILES, not the directory: the code that writes
+    # them stays under integrity cover, which is the point of the manifest.
+    assert mod._in_scope("observability/audit/trail.py") is True
+    assert mod._in_scope("observability/audit/README.md") is True
+    assert mod._in_scope("observability/metrics.py") is True
+    assert mod._in_scope("core/kuramoto/engine.py") is True
+
+
+def test_the_manifest_survives_a_write_to_an_excluded_trail(tmp_path: Path, mod: Any) -> None:
+    """Regenerate, then append to a trail: cold-verify must still pass."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _init_repo(repo, {
+        "core/mod.py": "x = 1\n",
+        "observability/audit/access.jsonl": '{"event": "start"}\n',
+    })
+    mod.write(repo)
+    assert mod.cold_verify(repo)[0] is True
+
+    (repo / "observability" / "audit" / "access.jsonl").write_text(
+        '{"event": "start"}\n{"event": "a gate ran"}\n', encoding="utf-8"
+    )
+    ok, detail = mod.cold_verify(repo)
+    assert ok is True, detail

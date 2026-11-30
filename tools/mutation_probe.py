@@ -56,6 +56,27 @@ _BOOL_SWAP: dict[type, type] = {ast.And: ast.Or, ast.Or: ast.And}
 _BIN_SWAP: dict[type, type] = {ast.Add: ast.Sub, ast.Sub: ast.Add, ast.Mult: ast.Div}
 
 
+def is_main_guard(node: ast.Compare) -> bool:
+    """True for ``if __name__ == "__main__"`` — an unkillable site, not a coverage gap.
+
+    Mutating it to ``!=`` produces a module that runs its CLI on import. No test
+    can kill that mutant without asserting on the CLI's side effects, so it sits
+    in every report as a permanent survivor and drags an otherwise fully-killed
+    module off the enrolment path: ``core/physics/calibration.py`` measured 8/9
+    with this as the only survivor. Counting a site no test can reach as debt
+    makes the ratchet report a gap where none exists.
+    """
+    return (
+        isinstance(node.left, ast.Name)
+        and node.left.id == "__name__"
+        and len(node.ops) == 1
+        and isinstance(node.ops[0], (ast.Eq, ast.NotEq))
+        and len(node.comparators) == 1
+        and isinstance(node.comparators[0], ast.Constant)
+        and node.comparators[0].value == "__main__"
+    )
+
+
 @dataclass
 class Mutant:
     index: int
@@ -93,6 +114,8 @@ def _sites(tree: ast.AST) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Compare):
+            if is_main_guard(node):
+                continue
             for op in node.ops:
                 if type(op) in _CMP_SWAP:
                     out.append(("compare", type(op).__name__))
@@ -127,6 +150,8 @@ def _apply(tree: ast.AST, target: int) -> tuple[ast.AST, int, str, str]:
     class T(ast.NodeTransformer):
         def visit_Compare(self, node: ast.Compare) -> ast.AST:
             self.generic_visit(node)
+            if is_main_guard(node):
+                return node  # skipped in _sites too, so the site index stays aligned
             node.ops = [mutate_op(node, op, _CMP_SWAP, "compare") for op in node.ops]
             return node
 

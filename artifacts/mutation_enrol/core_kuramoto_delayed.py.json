@@ -1,0 +1,8 @@
+{
+  "module": "core/kuramoto/delayed.py",
+  "tests": "tests/unit/core/test_kuramoto_modules.py",
+  "total": 0,
+  "killed": 0,
+  "kill_rate": 1.0,
+  "survivors": []
+}

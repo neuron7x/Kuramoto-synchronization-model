@@ -1,0 +1,8 @@
+{
+  "module": "application/api/graphql_api.py",
+  "tests": "tests/integration/test_graphql_ws_reachability.py",
+  "total": 0,
+  "killed": 0,
+  "kill_rate": 1.0,
+  "survivors": []
+}

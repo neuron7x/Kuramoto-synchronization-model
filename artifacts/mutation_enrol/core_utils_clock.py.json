@@ -1,0 +1,8 @@
+{
+  "module": "core/utils/clock.py",
+  "tests": "tests/unit/utils/test_clock.py",
+  "total": 0,
+  "killed": 0,
+  "kill_rate": 1.0,
+  "survivors": []
+}

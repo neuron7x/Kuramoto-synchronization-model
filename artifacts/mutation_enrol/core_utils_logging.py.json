@@ -1,0 +1,19 @@
+{
+  "module": "core/utils/logging.py",
+  "tests": "tests/unit/test_utils_logging.py",
+  "total": 5,
+  "killed": 3,
+  "kill_rate": 0.6,
+  "survivors": [
+    {
+      "lineno": 56,
+      "kind": "boolop",
+      "detail": "And->Or"
+    },
+    {
+      "lineno": 232,
+      "kind": "boolop",
+      "detail": "And->Or"
+    }
+  ]
+}

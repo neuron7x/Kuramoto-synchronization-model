@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -51,10 +52,41 @@ import sys
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / ".claude" / "physics"))
+_VALIDATOR_PATH = ROOT / ".claude" / "physics" / "validate_tests.py"
+
+
+def _load_validator() -> ModuleType:
+    """Load the physics validator by path, without mutating ``sys.path``.
+
+    ``sys.path.insert`` is process-global: it silently changes resolution for
+    every later import in the interpreter, which is why the import-architecture
+    ratchet (G-IMPORT-ARCH) fails closed on new path mutations. A file-location
+    spec binds exactly one module and leaves the search path untouched.
+    """
+    cached = sys.modules.get("validate_tests")
+    if cached is not None:
+        return cached
+    spec = importlib.util.spec_from_file_location("validate_tests", _VALIDATOR_PATH)
+    loader = getattr(spec, "loader", None)
+    if loader is None:  # pragma: no cover - unreachable for a real file
+        raise ImportError(f"cannot load the physics validator from {_VALIDATOR_PATH}")
+    module = importlib.util.module_from_spec(spec)
+    # Registered BEFORE exec: decorators such as @dataclass resolve their own
+    # module through sys.modules[cls.__module__], so a module executed while
+    # unregistered raises AttributeError. A normal import registers too — what
+    # stays untouched here is the search path.
+    sys.modules["validate_tests"] = module
+    try:
+        loader.exec_module(module)
+    except BaseException:
+        del sys.modules["validate_tests"]
+        raise
+    return module
+
 
 EVIDENCE_DIR = ROOT / "artifacts" / "physics_validation"
 JUNIT_PATH = EVIDENCE_DIR / "invariant_junit.xml"
@@ -180,9 +212,7 @@ def declared_test_paths(raw: str | None) -> tuple[str, ...]:
 
 def load_registry() -> dict[str, dict[str, str]]:
     """Load the canonical invariant registry via the physics validator loader."""
-    from validate_tests import load_invariants  # type: ignore[import-not-found]
-
-    registry: dict[str, dict[str, str]] = load_invariants()
+    registry: dict[str, dict[str, str]] = _load_validator().load_invariants()
     return registry
 
 

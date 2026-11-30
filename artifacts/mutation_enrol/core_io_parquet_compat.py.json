@@ -1,0 +1,8 @@
+{
+  "module": "core/io/parquet_compat.py",
+  "tests": "tests/test_parquet_compat.py",
+  "total": 0,
+  "killed": 0,
+  "kill_rate": 1.0,
+  "survivors": []
+}

@@ -1,0 +1,19 @@
+{
+  "module": "core/physics/precision.py",
+  "tests": "tests/physics/test_precision.py",
+  "total": 8,
+  "killed": 6,
+  "kill_rate": 0.75,
+  "survivors": [
+    {
+      "lineno": 37,
+      "kind": "boolop",
+      "detail": "And->Or"
+    },
+    {
+      "lineno": 101,
+      "kind": "compare",
+      "detail": "Lt->GtE"
+    }
+  ]
+}

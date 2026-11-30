@@ -114,9 +114,13 @@ class AdaptiveKuramotoEngine:
         R_arr = np.array([_order_parameter(phases[k]) for k in range(cfg.steps + 1)])
         time_arr = sol.t
 
+        # `sol.t_events` is None unless events= was passed to solve_ivp, which it never
+        # is here, so the previous `t_events is not None and len(...) or 0` logged a
+        # constant 0 under the label "internal steps". The sample grid is the number
+        # actually of interest, and it is a real measurement.
         _logger.info(
-            "Solver finished: %d internal steps, %d function evaluations",
-            sol.t_events is not None and len(sol.t_events) or 0,
+            "Solver finished: %d output samples, %d function evaluations",
+            len(sol.t),
             sol.nfev,
         )
 
