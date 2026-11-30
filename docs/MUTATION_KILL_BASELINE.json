@@ -86,6 +86,12 @@
       "total": 4,
       "tests": "tests/unit/architecture_integrator/test_integrator.py"
     },
+    "core/architecture_integrator/registry.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/unit/architecture_integrator/test_registry.py"
+    },
     "core/architecture_integrator/validator.py": {
       "floor": 1.0,
       "killed": 6,
@@ -115,6 +121,12 @@
       "killed": 10,
       "total": 10,
       "tests": "tests/core/cross_asset_kuramoto/test_invariants.py"
+    },
+    "core/data/adapters/base.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/unit/data/adapters/test_base.py"
     },
     "core/data/adapters/unified.py": {
       "floor": 1.0,
@@ -169,6 +181,12 @@
       "killed": 5,
       "total": 5,
       "tests": "tests/unit/core/test_energy_model.py"
+    },
+    "core/events/admission.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/unit/events/test_admission_gate.py"
     },
     "core/indicators/abstraction_contract.py": {
       "floor": 1.0,
@@ -302,6 +320,12 @@
       "total": 1,
       "tests": "tests/unit/test_metrics.py"
     },
+    "core/metrics/volume_profile.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/unit/test_metrics.py"
+    },
     "core/neuro/adapters/geosync_adapter.py": {
       "floor": 1.0,
       "killed": 1,
@@ -313,6 +337,12 @@
       "killed": 15,
       "total": 15,
       "tests": "tests/unit/neuro/test_fractal_metrics.py"
+    },
+    "core/physics/arrow_of_time.py": {
+      "floor": 1.0,
+      "killed": 2,
+      "total": 2,
+      "tests": "tests/unit/physics/test_arrow_of_time.py"
     },
     "core/physics/calibration.py": {
       "floor": 1.0,
@@ -673,6 +703,12 @@
       "killed": 4,
       "total": 4,
       "tests": "tests/runtime/cognitive_bridge/test_cycle.py"
+    },
+    "runtime/cognitive_bridge/transport.py": {
+      "floor": 1.0,
+      "killed": 1,
+      "total": 1,
+      "tests": "tests/runtime/cognitive_bridge/test_transport.py"
     },
     "runtime/filters/vlpo_core_filter/data/sensory_calibrator.py": {
       "floor": 1.0,
