@@ -163,3 +163,52 @@ def test_assets_filter_yields_only_the_requested_status() -> None:
 
     # Negative control: no filter yields both.
     assert {a.asset_id for a in catalog.assets()} == {"a", "b"}
+
+
+def _two_assets() -> AssetCatalog:
+    catalog = AssetCatalog()
+    catalog.create_asset(
+        asset_id="btc", name="Bitcoin", primary_symbol="btcusdt",
+        venue_symbols={"binance": "BTCUSDT"},
+    )
+    catalog.create_asset(
+        asset_id="eth", name="Ether", primary_symbol="ethusdt",
+        venue_symbols={"binance": "ETHUSDT"},
+    )
+    return catalog
+
+
+def _snapshot(catalog: AssetCatalog) -> tuple:
+    return (
+        dict(catalog._symbol_index),
+        {k: set(v) for k, v in catalog._historical_index.items()},
+        {aid: (a.primary_symbol, dict(a.venue_symbols), set(a.historical_symbols))
+         for aid, a in catalog._assets.items()},
+    )
+
+
+def test_register_conflict_leaves_catalog_unchanged() -> None:
+    catalog = _two_assets()
+    before = _snapshot(catalog)
+    with pytest.raises(ValueError):
+        catalog.create_asset(
+            asset_id="sol", name="Sol", primary_symbol="solusdt",
+            venue_symbols={"binance": "ETHUSDT"},  # taken by eth
+        )
+    assert _snapshot(catalog) == before
+
+
+def test_update_primary_symbol_conflict_leaves_catalog_unchanged() -> None:
+    catalog = _two_assets()
+    before = _snapshot(catalog)
+    with pytest.raises(ValueError):
+        catalog.update_primary_symbol("btc", "ethusdt")  # eth's primary
+    assert _snapshot(catalog) == before
+
+
+def test_synchronize_venue_symbol_conflict_leaves_catalog_unchanged() -> None:
+    catalog = _two_assets()
+    before = _snapshot(catalog)
+    with pytest.raises(ValueError):
+        catalog.synchronize_venue_symbol("btc", "binance", "ETHUSDT")
+    assert _snapshot(catalog) == before

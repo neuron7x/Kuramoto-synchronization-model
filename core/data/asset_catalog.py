@@ -160,11 +160,15 @@ class AssetCatalog:
         else:
             existing = self._symbol_index.get(key)
             if existing is not None and existing != asset.asset_id:
-                raise ValueError(
-                    f"symbol {symbol!r} already registered for asset {existing}"
-                )
+                raise ValueError(f"symbol {symbol!r} already registered for asset {existing}")
             self._symbol_index[key] = asset.asset_id
         asset.record_symbol(symbol)
+
+    def _assert_bindable(self, asset_id: str, symbol: str, venue: str | None) -> None:
+        """Raise the same ValueError ``_bind_symbol`` would, but before anything mutates."""
+        existing = self._symbol_index.get((symbol, venue))
+        if existing is not None and existing != asset_id:
+            raise ValueError(f"symbol {symbol!r} already registered for asset {existing}")
 
     def _unbind_symbol(self, asset_id: str, symbol: str, venue: str | None) -> None:
         key = (symbol, venue)
@@ -213,12 +217,15 @@ class AssetCatalog:
 
         Raises:
             ValueError: if ``asset_id`` is already registered or a ``(symbol, venue)`` key is
-                bound to another asset. The record is stored before symbols are bound and is not
-                rolled back on a binding conflict, so a failed call can leave a partially indexed
-                asset.
+                bound to another asset. All bindings are validated before anything is stored, so
+                a failed call leaves the catalog unchanged.
         """
         if asset.asset_id in self._assets:
             raise ValueError(f"asset {asset.asset_id!r} already registered")
+        # Validate every live binding first: a conflict must leave the catalog untouched.
+        self._assert_bindable(asset.asset_id, asset.primary_symbol, None)
+        for venue, symbol in asset.venue_symbols.items():
+            self._assert_bindable(asset.asset_id, symbol, venue)
         self._assets[asset.asset_id] = asset
 
         # Bind primary and venue scoped symbols.
@@ -256,8 +263,7 @@ class AssetCatalog:
 
         Raises:
             KeyError: if ``asset_id`` is unknown.
-            ValueError: if the new symbol is bound to another asset; at that point the old
-                symbol is already unbound and ``primary_symbol`` already reassigned (no rollback).
+            ValueError: if the new symbol is bound to another asset; raised before any change.
         """
         asset = self._get_asset(asset_id)
         new_symbol = normalize_symbol(
@@ -267,6 +273,7 @@ class AssetCatalog:
         if new_symbol == asset.primary_symbol:
             return asset
 
+        self._assert_bindable(asset.asset_id, new_symbol, None)
         old_symbol = asset.primary_symbol
         self._unbind_symbol(asset.asset_id, old_symbol, None)
         self._bind_symbol(asset, old_symbol, venue=None, historical=True)
@@ -287,8 +294,8 @@ class AssetCatalog:
 
         Raises:
             KeyError: if ``asset_id`` is unknown.
-            ValueError: if the new ``(symbol, venue)`` key is bound to another asset; at that
-                point the previous mapping is already replaced (no rollback).
+            ValueError: if the new ``(symbol, venue)`` key is bound to another asset; raised
+                before any change.
         """
         asset = self._get_asset(asset_id)
         normalised_venue = normalize_venue(venue)
@@ -300,7 +307,7 @@ class AssetCatalog:
         previous = asset.venue_symbols.get(normalised_venue)
         if previous == new_symbol:
             return asset
-
+        self._assert_bindable(asset.asset_id, new_symbol, normalised_venue)
         if previous is not None:
             self._unbind_symbol(asset.asset_id, previous, normalised_venue)
             self._bind_symbol(asset, previous, venue=None, historical=True)
@@ -309,9 +316,7 @@ class AssetCatalog:
         self._bind_symbol(asset, new_symbol, venue=normalised_venue)
         return asset
 
-    def mark_delisted(
-        self, asset_id: str, *, when: datetime | None = None
-    ) -> AssetRecord:
+    def mark_delisted(self, asset_id: str, *, when: datetime | None = None) -> AssetRecord:
         """Set status DELISTED with ``delisted_at = when`` (None if omitted); KeyError if
         unknown.
         """
@@ -388,9 +393,7 @@ class AssetCatalog:
             if not matches:
                 raise KeyError(f"symbol {symbol!r} is not registered")
             if len(matches) > 1:
-                raise LookupError(
-                    f"symbol {symbol!r} maps to multiple assets: {sorted(matches)}"
-                )
+                raise LookupError(f"symbol {symbol!r} maps to multiple assets: {sorted(matches)}")
             return self._assets[next(iter(matches))]
 
         raise KeyError(f"symbol {symbol!r} is not registered")
