@@ -246,7 +246,6 @@ class MisanthropicAgent:
         ]
 
         self.history: Deque[float] = deque(maxlen=5000)
-        # Realised-volatility history for z_vol; see _prepare_state.
         self.rv_history: Deque[float] = deque(maxlen=256)
         self.last_state: Optional[np.ndarray] = None
         self.telemetry_hook = telemetry_hook
@@ -400,15 +399,11 @@ class MisanthropicAgent:
         delta_bid = np.asarray(lob_data["delta_bid_vol"], dtype=float)
         ofi = self.compute_ofi(delta_ask, delta_bid)
         depth = float(max(lob_data["depth"], 1e-6))
-        # z_vol standardises rv against its own recent history. It used to be
-        # zscore([rv]) of a single value — always NaN, so z_vol was a constant 0.0 and
-        # realised volatility never reached the state or the threat index.
+        # z_vol: rv standardised against its own recent history (was zscore of one value).
         rv = float(lob_data["rv"])
         rv_past = list(self.rv_history)
-        if len(rv_past) >= 2 and float(np.std(rv_past)) > 0.0:
-            z_vol = float((rv - np.mean(rv_past)) / np.std(rv_past))
-        else:
-            z_vol = 0.0
+        rv_sd = float(np.std(rv_past)) if len(rv_past) >= 2 else 0.0
+        z_vol = float((rv - np.mean(rv_past)) / rv_sd) if rv_sd > 0.0 else 0.0
         if update_trackers:
             self.rv_history.append(rv)
 
@@ -771,10 +766,7 @@ class MisanthropicAgent:
         price_changes: List[float] = []
 
         last_price: Optional[float] = None
-        # Position held over the interval (t-1, t]: decided at t-1, BEFORE price_t was
-        # observed. Crediting the position decided at t with price_t - price_{t-1} would
-        # pay the agent for a move it had already seen (look-ahead).
-        held_position = 0.0
+        held_position = 0.0  # decided at t-1, before price_t was seen (no look-ahead)
 
         for lob_data, price in stream:
             if last_price is not None:
@@ -787,12 +779,7 @@ class MisanthropicAgent:
                 price_changes.append(price - last_price)
 
             action, _ = self.step(lob_data, price)
-            if action == 0:
-                held_position = 1.0
-            elif action == 1:
-                held_position = -1.0
-            else:
-                held_position = 0.0
+            held_position = {0: 1.0, 1: -1.0}.get(action, 0.0)
 
             prices.append(price)
             last_price = price
