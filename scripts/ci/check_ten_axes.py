@@ -111,6 +111,7 @@ LEDGERS: tuple[str, ...] = (
     ".github/silent_procedures_baseline.json",
     "configs/quality/brand_allowlist.toml",
     "configs/security/allowlist.yaml",
+    "docs/LOCAL_GATE_BASELINE.json",
     "docs/SKIP_RATCHET_BASELINE.json",
     "docs/link_allowlist.json",
     "governance/waivers/EXAMPLE-P1-flaky-latency-probe.yaml",
