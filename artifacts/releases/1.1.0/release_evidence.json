@@ -17,7 +17,7 @@
       "artifacts": [
         {
           "path": "artifacts/release/reproducible_build_report.json",
-          "sha256": "2a39f99a5e738a82408a6ee6661073d386ad15c0779690117acab244e995fafa",
+          "sha256": "4df9d3c53110fcf91e57c31880c37445f2668a91346a6db4dfbd7cbaa3ca3a8c",
           "status": "PRESENT",
           "task": "REL-010",
           "verdict": "True"
@@ -77,7 +77,7 @@
       "artifacts": [
         {
           "path": "MANIFEST.sha256",
-          "sha256": "d0de7a99d8d2d38c5a5240af357fc9265aa2398806e3b63e89a4881fff848a57",
+          "sha256": "1f74837f1f282e041f0c61e8d7f598ce49ec398ec4d833a4914d50d5cd740150",
           "status": "PRESENT"
         },
         {
