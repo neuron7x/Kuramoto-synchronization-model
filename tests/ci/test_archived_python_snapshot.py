@@ -51,5 +51,10 @@ def test_lint_scope_excludes_only_exact_historical_path(tmp_path: Path) -> None:
         cwd=tmp_path,
         text=True,
     )
-    found = {Path(line).relative_to(tmp_path) for line in output.splitlines()}
+    # Ruff releases that discover TOML files also list the test configuration.
+    found = {
+        path.relative_to(tmp_path)
+        for line in output.splitlines()
+        if (path := Path(line)).suffix == ".py"
+    }
     assert found == active
