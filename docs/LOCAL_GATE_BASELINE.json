@@ -1,10 +1,6 @@
 {
   "_doc": "Node ids in tests/ci that are allowed to be red, each with the reason it is frozen. Enforced by scripts/ci/check_local_gate_baseline.py and run from scripts/ci/local_gate.sh (pre-push). The set may only shrink: a new red fails the gate, and a listed entry that starts passing fails it too until the ledger is tightened with --write.",
   "schema_version": 1,
-  "recorded_utc": "2026-11-30T21:25:50Z",
-  "known_failures": {
-    "tests/ci/test_release_evidence.py::test_present_digests_match_disk": "Release digests were frozen at commit 93ea3b3 (2026-07-19) and never regenerated; they no longer match the tree. Needs a release-evidence refresh MR.",
-    "tests/ci/test_release_evidence.py::test_regen_is_deterministic_and_matches_committed": "Same stale release evidence: committed != regenerated. Same fix.",
-    "tests/ci/test_release_evidence.py::test_sha256sums_matches_regen": "Same stale release evidence: SHA256SUMS does not match a regeneration. Same fix."
-  }
+  "generated_at": "2026-11-30T21:46:43Z",
+  "known_failures": {}
 }

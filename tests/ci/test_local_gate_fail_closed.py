@@ -38,19 +38,34 @@ def _fake_suite(tmp_path: Path, body: str) -> Path:
     return suite
 
 
-def _run_ratchet(tmp_path: Path, suite: Path, known: dict[str, str] | None) -> subprocess.CompletedProcess[str]:
+def _run_ratchet(
+    tmp_path: Path, suite: Path, known: dict[str, str] | None, *flags: str
+) -> subprocess.CompletedProcess[str]:
     baseline = tmp_path / "baseline.json"
     if known is not None:
         baseline.write_text(
-            json.dumps({"schema_version": 1, "known_failures": known}), encoding="utf-8"
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "recorded_utc": "2026-01-01T00:00:00Z",
+                    "known_failures": known,
+                }
+            ),
+            encoding="utf-8",
         )
     return subprocess.run(  # noqa: S603 - fixed argv, no shell
         [
-            sys.executable, str(_RATCHET),
-            "--baseline", str(baseline),
-            "--root", str(tmp_path),
-            "--tests-path", suite.name,
-            "--markers", "",
+            sys.executable,
+            str(_RATCHET),
+            "--baseline",
+            str(baseline),
+            "--root",
+            str(tmp_path),
+            "--tests-path",
+            suite.name,
+            "--markers",
+            "",
+            *flags,
         ],
         capture_output=True,
         text=True,
@@ -68,8 +83,10 @@ def test_committed_baseline_entries_all_carry_a_reason() -> None:
     """A frozen red without a stated reason is an unexplained allowance."""
     payload = json.loads(_BASELINE.read_text(encoding="utf-8"))
     known = payload["known_failures"]
-    assert known, "the ledger must not be empty while tests/ci is red"
-    unexplained = [node for node, reason in known.items() if not str(reason).strip()]
+    assert isinstance(known, dict)
+    unexplained = [
+        node for node, reason in known.items() if not isinstance(reason, str) or not reason.strip()
+    ]
     assert not unexplained, f"frozen reds with no reason: {unexplained}"
 
 
@@ -78,6 +95,19 @@ def test_clean_suite_against_empty_ledger_passes(tmp_path: Path) -> None:
     suite = _fake_suite(tmp_path, _PASSING)
     result = _run_ratchet(tmp_path, suite, {})
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_tightening_legacy_ledger_writes_canonical_timestamp_metadata(tmp_path: Path) -> None:
+    """A clean run pays off a legacy waiver without counting the write time as debt."""
+    suite = _fake_suite(tmp_path, _PASSING)
+    result = _run_ratchet(
+        tmp_path, suite, {"fakesuite/test_fake.py::test_gone": "stale"}, "--write"
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    payload = json.loads((tmp_path / "baseline.json").read_text(encoding="utf-8"))
+    assert payload["known_failures"] == {}
+    assert payload["generated_at"].endswith("Z")
+    assert "recorded_utc" not in payload
 
 
 def test_new_red_is_rejected(tmp_path: Path) -> None:

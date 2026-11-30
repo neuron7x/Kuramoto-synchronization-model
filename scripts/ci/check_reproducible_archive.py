@@ -16,7 +16,8 @@ On success it writes a real, machine-generated receipt to
 ``artifacts/release/reproducible_build_report.json`` containing the two digests,
 ``match=true``, the file count, and the ``SOURCE_DATE_EPOCH`` used. Every /tmp
 archive it creates is removed; a hundreds-of-MB tarball is NEVER left behind and
-is NEVER written into the repository.
+is NEVER written into the repository. Use ``--report`` to write a receipt to a
+different path for a replay.
 
 Exit codes:
     0  all assertions pass; receipt written
@@ -134,6 +135,7 @@ def main() -> int:
         default=None,
         help="fixed SOURCE_DATE_EPOCH (default: author date of --ref)",
     )
+    ap.add_argument("--report", type=Path, default=REPORT_PATH, help="output path for the receipt")
     args = ap.parse_args()
 
     ref = args.ref
@@ -180,9 +182,10 @@ def main() -> int:
         "missing_members": missing,
     }
 
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n",
-                           encoding="utf-8")
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    args.report.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
 
     ok = match and tracked_only
     status = "PASS" if ok else "FAIL"

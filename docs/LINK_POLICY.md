@@ -64,8 +64,8 @@ before existence resolution.
 
 **Current state:** zero legitimate outside-root links exist in the tree; every
 outside-root link found during DOC-001 was an in-repo target written with a
-leading slash and was repointed to a relative path. The allowlist therefore
-ships with a single inert template row documenting the schema.
+leading slash and was repointed to a relative path. The live allowlist is
+empty. The example above documents the format.
 
 ## Scope / honest residual
 

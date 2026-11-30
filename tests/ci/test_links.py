@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -86,6 +87,15 @@ def test_outside_root_link_allowlisted_passes(tmp_path: Path) -> None:
     assert report["counts"]["outside_root_allowlisted"] == 1
     rc = check_links.main(["--root", str(tmp_path), "--quiet"])
     assert rc == 0
+
+
+def test_policy_example_grants_no_live_outside_root_waiver(tmp_path: Path) -> None:
+    """The documented template cannot authorize a link if an example page gains that name."""
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    shutil.copyfile(REPO_ROOT / "docs" / "link_allowlist.json", docs / "link_allowlist.json")
+    (docs / "_EXAMPLE_ONLY_.md").write_text("[example](../../SOME_SIBLING_REPO/README.md)\n")
+    assert check_links.main(["--root", str(tmp_path), "--quiet"]) == 1
 
 
 def test_external_and_anchor_links_are_not_broken(tmp_path: Path) -> None:

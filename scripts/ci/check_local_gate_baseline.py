@@ -97,6 +97,7 @@ def load_baseline(path: Path) -> dict[str, str]:
             f"which reds are known, so it must not pass."
         )
     payload = json.loads(path.read_text(encoding="utf-8"))
+    # Timestamps are metadata. Ledgers written before generated_at used recorded_utc.
     known = payload.get("known_failures")
     if not isinstance(known, dict):
         raise GateUnknown(f"'{path}' has no 'known_failures' object.")
@@ -113,7 +114,7 @@ def write_baseline(path: Path, known: dict[str, str]) -> None:
             "until the ledger is tightened with --write."
         ),
         "schema_version": 1,
-        "recorded_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "known_failures": dict(sorted(known.items())),
     }
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

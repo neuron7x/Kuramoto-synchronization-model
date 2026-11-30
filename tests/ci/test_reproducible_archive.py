@@ -21,12 +21,15 @@ fail is not a test):
 from __future__ import annotations
 
 import hashlib
+import json
 import subprocess
 import sys
 import tarfile
 import tempfile
 import time
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -35,6 +38,16 @@ BUILD_SCRIPT = ROOT / "scripts" / "release" / "build_source_archive.sh"
 GATE = ROOT / "scripts" / "ci" / "check_reproducible_archive.py"
 FIXED_EPOCH = "1784488015"  # canonical commit author date
 PREFIX = "geosync-1.1.0/"
+
+
+@pytest.fixture
+def archive_gate() -> ModuleType:
+    """Load the gate by path so CI tests can also run from their own directory."""
+    spec = spec_from_file_location("check_reproducible_archive", GATE)
+    assert spec and spec.loader
+    gate = module_from_spec(spec)
+    spec.loader.exec_module(gate)
+    return gate
 
 
 def _sha256(path: Path) -> str:
@@ -108,9 +121,13 @@ def test_two_builds_are_byte_identical() -> None:
         assert _sha256(a1) == _sha256(a2), "deterministic builder is NOT reproducible"
 
 
-def test_gate_passes_and_reports_match() -> None:
+def test_gate_passes_and_reports_match(tmp_path: Path) -> None:
+    """Build a fresh receipt without overwriting the digest-bound release receipt."""
+    frozen_report = ROOT / "artifacts" / "release" / "reproducible_build_report.json"
+    frozen_bytes = frozen_report.read_bytes()
+    report_path = tmp_path / "release" / "reproducible_build_report.json"
     proc = subprocess.run(
-        [sys.executable, str(GATE)],
+        [sys.executable, str(GATE), "--report", str(report_path)],
         capture_output=True,
         text=True,
         cwd=str(ROOT),
@@ -118,6 +135,11 @@ def test_gate_passes_and_reports_match() -> None:
     assert proc.returncode == 0, f"gate went RED unexpectedly: {proc.stdout}\n{proc.stderr}"
     assert "match=True" in proc.stdout
     assert "tracked_only=True" in proc.stdout
+    assert frozen_report.read_bytes() == frozen_bytes
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert report["match"] is True
+    assert report["build_1_sha256"] == report["build_2_sha256"]
+    assert report["tracked_only"] is True
 
 
 def test_archive_contains_only_tracked_files() -> None:
@@ -148,6 +170,54 @@ def test_archive_contains_only_tracked_files() -> None:
 # ---------------------------------------------------------------------------
 # NEGATIVE
 # ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("second_content", "members", "exit_code"),
+    [
+        (b"archive", {"tracked.py"}, 0),
+        (b"different", {"tracked.py"}, 2),
+        (b"archive", {"tracked.py", "extra.py"}, 2),
+        (b"archive", set(), 2),
+    ],
+)
+def test_gate_requires_both_digest_and_member_agreement(
+    archive_gate: ModuleType,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    second_content: bytes,
+    members: set[str],
+    exit_code: int,
+) -> None:
+    """Perturb each checked property independently of the others."""
+    first, second = tmp_path / "first", tmp_path / "second"
+    first.write_bytes(b"archive")
+    second.write_bytes(second_content)
+    archives = iter((first, second))
+    report_path = tmp_path / "report.json"
+    monkeypatch.setattr(archive_gate, "_build_once", lambda *_: next(archives))
+    monkeypatch.setattr(archive_gate, "_archive_members", lambda *_: members)
+    monkeypatch.setattr(archive_gate, "_git_tracked", lambda _: {"tracked.py"})
+    monkeypatch.setattr(
+        sys, "argv", [str(GATE), "--epoch", FIXED_EPOCH, "--report", str(report_path)]
+    )
+
+    assert archive_gate.main() == exit_code
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert report["match"] is (second_content == b"archive")
+    assert report["tracked_only"] is (members == {"tracked.py"})
+
+
+def test_builder_output_must_point_to_a_real_archive(
+    archive_gate: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A successful builder process claiming a nonexistent archive is rejected."""
+    missing_archive = tmp_path / "absent.tar.gz"
+    result = subprocess.CompletedProcess([], 0, f"ARCHIVE={missing_archive}\n", "")
+    monkeypatch.setattr(archive_gate.subprocess, "run", lambda *_args, **_kwargs: result)
+
+    with pytest.raises(SystemExit, match="builder produced no archive"):
+        archive_gate._build_once(tmp_path, int(FIXED_EPOCH), "HEAD")
 
 
 def test_now_live_timestamp_builder_is_not_reproducible() -> None:
