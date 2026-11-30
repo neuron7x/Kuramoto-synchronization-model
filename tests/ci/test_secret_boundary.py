@@ -255,3 +255,89 @@ def test_diagnostic_artifact_isolation_keeps_clean_tree_scannable() -> None:
     assert f"DIAGNOSTIC_OUT_DIR: {context_path}" in workflow
     assert f"path: {context_path}/" in workflow
     assert "artifacts/pr-fast-diagnostics/group-${{ matrix.group }}" not in workflow
+def test_inline_suppression_is_honoured_like_the_other_scanners(tmp_path: Path) -> None:
+    (tmp_path / "ci.yml").write_text(
+        "  GEOSYNC_AUDIT_SECRET: A9f2K7pQ1zX4mR8t  # pragma: allowlist secret\n",
+        encoding="utf-8",
+    )
+    assert sec.scan_with_regex(tmp_path) == []
+
+
+@pytest.mark.parametrize("entry", ["*", "/", "**", "./", "   *   "])
+def test_a_repo_wide_ignore_entry_is_refused_not_honoured(
+    tmp_path: Path, entry: str
+) -> None:
+    """Every one of these normalises to the empty prefix, and `startswith("")` is
+    true for every path — one such line would have silenced the whole scanner while
+    it still printed PASS. Measured before the fix: a planted key produced zero
+    findings with `*` in the file."""
+    ignore = tmp_path / ".gitleaksignore"
+    ignore.write_text(entry + "\n", encoding="utf-8")
+    assert sec._gitleaksignore_prefixes(ignore) == ()
+
+    (tmp_path / "leak.py").write_text(
+        'api_key = "AKfycbx9Q2mZ7pL4vR8tN1wJ3hK6sD0gY5uC"\n', encoding="utf-8"
+    )
+    assert sec.scan_with_regex(tmp_path), "the scanner went blind on a wildcard ignore entry"
+
+
+def test_a_real_ignore_entry_still_excludes_its_subtree(tmp_path: Path) -> None:
+    """The fix must not cost the feature it was added for."""
+    ignore = tmp_path / ".gitleaksignore"
+    ignore.write_text("# comment\naudit/artifacts/*\n", encoding="utf-8")
+    assert sec._gitleaksignore_prefixes(ignore) == ("audit/artifacts",)
+
+
+def test_the_ci_backend_and_the_local_backend_reach_the_same_verdict(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The parity claim itself, measured — not asserted in a comment.
+
+    CI has no gitleaks binary, so the regex fallback IS the CI configuration and
+    is exercised unconditionally here. Before it learned about `.gitleaksignore`,
+    inline suppressions and wordy constants, this ran PASS locally and FAIL in
+    CI on identical bytes.
+
+    When the binary is present the two verdicts are compared directly; when it
+    is absent there is nothing to compare against, and the fallback assertion
+    above still stands on its own. No skip: a test that silently vanishes on the
+    machine that lacks the dependency is how a gate stops being measured.
+    """
+    monkeypatch.setattr(sec, "gitleaks_available", lambda: False)
+    _, with_fallback = sec.run_gate(write=False)
+    monkeypatch.undo()
+
+    assert with_fallback["scanner"].startswith("regex")
+    assert with_fallback["verdict"] == "PASS", with_fallback["findings"]
+    assert with_fallback["totals"]["high_confidence"] == 0, with_fallback["findings"]
+
+    if sec.gitleaks_available():
+        _, with_gitleaks = sec.run_gate(write=False)
+        assert with_gitleaks["verdict"] == with_fallback["verdict"]
+        assert (
+            with_gitleaks["totals"]["high_confidence"]
+            == with_fallback["totals"]["high_confidence"]
+        ), {"fallback": with_fallback["findings"], "gitleaks": with_gitleaks["findings"]}
+
+
+def test_detect_secrets_hash_line_is_a_digest_not_a_credential(tmp_path: Path) -> None:
+    baseline = tmp_path / ".secrets.baseline"
+    baseline.write_text(
+        '        "hashed_secret": "5baa61e4c9b93f3f0682250b6cf8331b7ee68fd8",\n',
+        encoding="utf-8",
+    )
+    assert sec.scan_with_regex(tmp_path) == []
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        # not a 40-hex digest: a real-looking credential in the same key stays red
+        '        "hashed_secret": "AKfycbx9Q2mZ7pL4vR8tN1wJ3hK6sD0gY5uC",',
+        # a digest line that also carries a second assignment is not exempt
+        '"hashed_secret": "5baa61e4c9b93f3f0682250b6cf8331b7ee68fd8", "api_key": "AKfycbx9Q2mZ7pL4vR8tN1wJ3hK6sD0gY5uC"',
+    ],
+)
+def test_detect_secrets_hash_exemption_keeps_near_misses_red(tmp_path: Path, line: str) -> None:
+    (tmp_path / "baseline.json").write_text(line + "\n", encoding="utf-8")
+    assert sec.scan_with_regex(tmp_path), line

@@ -36,7 +36,8 @@ fallback_version = "0.1.0"
 # Create a release tag
 git tag -a v1.0.0 -m "Release 1.0.0"
 
-# Version is automatically derived
+# Version is automatically derived (install the backend plugin first)
+pip install setuptools_scm
 python -m setuptools_scm
 # Output: 1.0.0
 
@@ -500,7 +501,8 @@ Grafana dashboards (when enabled):
 
 **Solution**:
 ```bash
-# Check current version
+# Check current version (install the backend plugin first)
+pip install setuptools_scm
 python -m setuptools_scm
 
 # Create matching tag

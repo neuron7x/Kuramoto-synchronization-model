@@ -43,6 +43,7 @@ Exit codes:
        an invalid policy, a claim missing from the report, an unknown
        tier/verdict, or a stale/dead allowlist entry
 """
+
 from __future__ import annotations
 
 import argparse
@@ -125,6 +126,42 @@ _CONTRACT_MIN = {"ANCHORED": SUPPORTED, "EXTRAPOLATED": NOT_TESTED}
 _ALLOWLIST_RELAXED_FLOOR = NOT_TESTED
 
 _VALID_FLOORS = frozenset(_SEVERITY) | {None}
+
+#: Falsifier nodes whose collection depends on an OPTIONAL dependency, declared once
+#: in the repo and consumed here.
+_OPTIONAL_NODES = ROOT / ".github" / "falsifier_node_allowlist.json"
+
+
+def optional_dep_nodes(path: Path = _OPTIONAL_NODES) -> frozenset[str]:
+    """Test ids that only collect when an optional dependency happens to be installed.
+
+    Without this, the stale-pardon rule reads the developer's virtualenv instead of
+    the repository: `api-contract-openapi-coverage` earns SUPPORTED on a machine with
+    `schemathesis` installed and NOT_TESTED on one without, so the same commit is RED
+    locally and GREEN in CI — and the operator's fix (delete the pardon) breaks the
+    environment the pardon was written for. A pardon covering a declared optional-dep
+    node is retired when the DEPENDENCY becomes standard (the node leaves this file),
+    not when one machine happens to have it.
+
+    Teeth kept: the pardon still cannot cover REFUTED or DANGLING (relaxed_floor is
+    fixed at NOT_TESTED), a pardon for a non-optional node still goes stale the moment
+    the claim earns its floor, and a pardon for an unknown claim is still RED.
+    """
+    if not path.exists():
+        return frozenset()
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        # Fail-closed: an unreadable declaration grants no exemption.
+        return frozenset()
+    allow = payload.get("allow", {})
+    if not isinstance(allow, dict):
+        return frozenset()
+    # A blank key is dropped, not honoured: a report row carrying no `test_id`
+    # resolves to "" too, so one empty entry would silently exempt every such claim
+    # from the stale-pardon rule. Measured — with {"allow": {"": ...}} a pardon for
+    # a claim already earning SUPPORTED came back ok=True with zero violations.
+    return frozenset(str(k).strip() for k in allow if str(k).strip())
 
 
 # ---------------------------------------------------------------------------
@@ -244,6 +281,7 @@ def evaluate(
             )
 
     supported_floor_demanded = False
+    optional_nodes = optional_dep_nodes()
 
     for cid in claim_ids:
         row = rows.get(cid)
@@ -296,10 +334,18 @@ def evaluate(
 
         # [2] stale pardon: an allowlisted claim that now meets its UNRELAXED tier
         # floor no longer needs the pardon -> RED, force removal (never silent).
+        # Exception, measured rather than assumed: a pardon for a DECLARED
+        # optional-dependency node is retired when the dependency becomes standard
+        # (the node leaves .github/falsifier_node_allowlist.json), not when the
+        # machine running the gate happens to have it installed.
+        node_id = str(row.get("test_id", "")).strip()
+        # An absent test_id can never match the registry: no node, no exemption.
+        on_optional_node = bool(node_id) and node_id in optional_nodes
         if (
             entry is not None
             and tier_floor_name is not None
             and earned >= severity[tier_floor_name]
+            and not on_optional_node
         ):
             violations.append(
                 f"STALE-ALLOWLIST claim {cid!r} now earns {verdict} which meets its "

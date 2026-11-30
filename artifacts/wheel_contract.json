@@ -1,5 +1,5 @@
 {
-  "wheel_sha256": "7bb5fc449a63df60f27ee84e0e0a9c410b127a5a6c42565f87680273a0a8d38b",
+  "wheel_sha256": "4284e41f6eaba555b1c215567a72eac17ec24c08796ad0d5056c46485b656205",
   "installed_packages": [
     "analytics",
     "application",
@@ -44,6 +44,7 @@
     "geosync-proof": "geosync.proof.run:main",
     "geosync-audit": "geosync.proof.audit:main",
     "geosync-weighting": "geosync.proof.weighting:main",
+    "geosync-evidence": "tools.evidence_protocol.run:main",
     "tp-kuramoto": "geosync.kuramoto.cli:main",
     "geosync-research": "tools.research.research_cli:main",
     "mfn": "geosync.mfn.cli:main",
@@ -73,11 +74,11 @@
     },
     {
       "module": "geosync/neural_controller/integration/bridge.py",
-      "imports_unpackaged": "cortex_service"
+      "imports_unpackaged": "runtime"
     },
     {
       "module": "geosync/neural_controller/integration/bridge.py",
-      "imports_unpackaged": "runtime"
+      "imports_unpackaged": "cortex_service"
     },
     {
       "module": "interfaces/live_runner.py",
@@ -149,11 +150,11 @@
     },
     {
       "module": "scripts/run_fhmc_demo.py",
-      "imports_unpackaged": "rl"
+      "imports_unpackaged": "runtime"
     },
     {
       "module": "scripts/run_fhmc_demo.py",
-      "imports_unpackaged": "runtime"
+      "imports_unpackaged": "rl"
     },
     {
       "module": "scripts/run_kuramoto_robustness_v1.py",

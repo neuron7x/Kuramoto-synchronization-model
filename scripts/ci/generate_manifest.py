@@ -13,6 +13,8 @@ snapshot that silently rots):
 
 * Cover every git-tracked file …
 * … EXCEPT ``MANIFEST.sha256`` itself (a file cannot hash its own hash), and
+* … EXCEPT the ``observability/audit/*.jsonl`` trails, which the runtime (and
+  every gate run) appends to, and
 * … EXCEPT the ``artifacts/`` tree, which holds machine-generated evidence
   that the gate regenerates on every ``--deep`` run (e.g. the clean-clone
   probe records a temp install path). Pinning volatile machine output would
@@ -41,6 +43,21 @@ MANIFEST = ROOT / "MANIFEST.sha256"
 MANIFEST_REL = "MANIFEST.sha256"
 EXCLUDE_PREFIXES: tuple[str, ...] = ("artifacts/",)
 
+#: Append-only audit trails the runtime writes whenever anything runs — including the
+#: gates themselves. Same class as ``artifacts/`` and excluded for the same stated
+#: reason: pinning volatile machine output makes the integrity manifest self-defeating.
+#: Measured, not theorised — ``run_all_gates.py`` appends to
+#: ``observability/audit/access.jsonl``, so G-ROOT-MANIFEST went RED on the run
+#: immediately after every regeneration, and the only way to see it green was to
+#: `git checkout` the log first. A gate that cannot survive its own execution is a
+#: gate whose owner learns to reach past it.
+#:
+#: Narrowed to the trail FILES, not the directory: a prefix rule would have taken
+#: ``observability/audit/trail.py`` — the code that writes them — out of the
+#: integrity manifest with them, which is the opposite of what this file is for.
+TRAIL_DIR = "observability/audit/"
+TRAIL_SUFFIX = ".jsonl"
+
 
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
@@ -57,6 +74,8 @@ def _tracked_files(root: Path = ROOT) -> list[str]:
 
 def _in_scope(rel: str) -> bool:
     if rel == MANIFEST_REL:
+        return False
+    if rel.startswith(TRAIL_DIR) and rel.endswith(TRAIL_SUFFIX):
         return False
     return not any(rel.startswith(p) for p in EXCLUDE_PREFIXES)
 

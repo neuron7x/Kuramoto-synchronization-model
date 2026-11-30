@@ -1,20 +1,21 @@
 [extend]
 useDefault = true
 
-[[allowlists]]
-description = "Allow deterministic checksum fields in managed manifests."
+# Single legacy-form allowlist on purpose: gitleaks <= 8.21 silently ignores the
+# `[[allowlists]]` array form (measured: 8.21.2 reported the same 131 findings with
+# and without it), so an array-form exemption is green on one machine and red on
+# another for identical bytes. `[allowlist]` is honoured by every 8.x release.
+# Every entry is digest-shaped or one archived, already-redacted report: none can
+# carry a credential.
+[allowlist]
+description = "Digest fields (sha256/git_rev/detect-secrets hashed_secret) and one archived redacted scanner report"
+regexTarget = "line"
 paths = [
-  '''^INVENTORY\.json$''',
-  '''^artifacts/provenance/inference_provenance\.json$''',
+  '''^archive_snapshots/github_9e6e4792_unique/audit/artifacts/gitleaks\.json$''',
 ]
 regexes = [
   '''"sha256"\s*:\s*"[0-9a-f]{64}"''',
   '''"source_sha256"\s*:\s*"[0-9a-f]{64}"''',
   '''"git_rev"\s*:\s*"[0-9a-f]{40}"''',
-]
-
-[[allowlists]]
-description = "Archived 2026-08-12 redacted gitleaks report, not live credentials"
-paths = [
-  '''^archive_snapshots/github_9e6e4792_unique/audit/artifacts/gitleaks\.json$''',
+  '''"hashed_secret"\s*:\s*"[0-9a-f]{40}"''',
 ]

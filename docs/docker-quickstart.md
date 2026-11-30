@@ -413,6 +413,9 @@ docker compose exec geosync pytest tests/unit/test_indicators.py
 
 ### Debugging
 
+The debug profile attaches `debugpy`; add `pip install debugpy` to the image
+(or `pip install debugpy` inside the running container) before using it.
+
 ```yaml
 # docker-compose.debug.yml
 services:
