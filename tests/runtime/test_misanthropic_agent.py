@@ -176,3 +176,16 @@ def test_evaluate_stream_never_pays_for_an_already_observed_move(
     metrics = agent.evaluate_stream([(lob, p) for p in prices])
     # Honest accounting: after the first (flat) step every held position loses 1.0.
     assert metrics["pnl_mean"] < 0.0
+
+
+def test_realised_volatility_reaches_the_state(
+    agent: MisanthropicAgent, env: SyntheticMarketEnv
+) -> None:
+    """z_vol used to be zscore([rv]) of one value: always NaN -> constant 0.0."""
+    lob = dict(env.reset()["lob_data"])
+    for rv in (0.10, 0.11, 0.09, 0.10, 0.12):
+        lob["rv"] = rv
+        agent._prepare_state(lob, 100.0, update_trackers=True)
+    lob["rv"] = 0.50  # a volatility shock
+    state, _ = agent._prepare_state(lob, 100.0, update_trackers=False)
+    assert state[2] > 3.0  # z_vol slot: the shock is many sigmas above recent rv

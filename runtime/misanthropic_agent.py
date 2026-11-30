@@ -17,7 +17,7 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 from numpy.random import Generator, default_rng
-from scipy.stats import ks_2samp, zscore
+from scipy.stats import ks_2samp
 
 from runtime.model_registry import ModelMetadata, register_model
 
@@ -246,6 +246,8 @@ class MisanthropicAgent:
         ]
 
         self.history: Deque[float] = deque(maxlen=5000)
+        # Realised-volatility history for z_vol; see _prepare_state.
+        self.rv_history: Deque[float] = deque(maxlen=256)
         self.last_state: Optional[np.ndarray] = None
         self.telemetry_hook = telemetry_hook
         if not write_metrics:
@@ -398,8 +400,17 @@ class MisanthropicAgent:
         delta_bid = np.asarray(lob_data["delta_bid_vol"], dtype=float)
         ofi = self.compute_ofi(delta_ask, delta_bid)
         depth = float(max(lob_data["depth"], 1e-6))
-        raw_z = zscore([float(lob_data["rv"])])[0]
-        z_vol = float(raw_z) if np.isfinite(raw_z) else 0.0
+        # z_vol standardises rv against its own recent history. It used to be
+        # zscore([rv]) of a single value — always NaN, so z_vol was a constant 0.0 and
+        # realised volatility never reached the state or the threat index.
+        rv = float(lob_data["rv"])
+        rv_past = list(self.rv_history)
+        if len(rv_past) >= 2 and float(np.std(rv_past)) > 0.0:
+            z_vol = float((rv - np.mean(rv_past)) / np.std(rv_past))
+        else:
+            z_vol = 0.0
+        if update_trackers:
+            self.rv_history.append(rv)
 
         history_list = list(self.history)
         mean_history = float(np.mean(history_list[-10:])) if history_list else price
@@ -498,8 +509,8 @@ class MisanthropicAgent:
 
         Builds the 6-D state (OFI, depth, ``z_vol``, threat, skew, lag-1 autocorrelation sign of
         recent price diffs), updating run length, state/reference windows and the OOD hold flag.
-        ``z_vol`` is ``scipy.stats.zscore`` of the single ``rv`` value, which is non-finite and
-        therefore mapped to 0.0. Returns action 2 with size 0.0 when the position size is <= 0,
+        ``z_vol`` is ``rv`` standardised against the last 256 ``rv`` observations (0.0 until two
+        distinct values exist). Returns action 2 with size 0.0 when the position size is <= 0,
         threat > 1, coverage < ``coverage_floor``, or the OOD hold is active. Otherwise selects
         the highest-mean action among those with CVaR at ``alpha_cvar`` >= ``cvar_floor`` (2 if
         none); if threat > 0.7 and the action is not 2 it is overridden to 1 when OFI > 0, else
