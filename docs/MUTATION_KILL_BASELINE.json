@@ -722,6 +722,30 @@
       "total": 14,
       "tests": "tests/ci/test_emit_metric_signals.py"
     },
+    "services/cbi_audit/financial.py": {
+      "floor": 1.0,
+      "killed": 12,
+      "total": 12,
+      "tests": "tests/services/cbi_audit/test_cbi_financial.py"
+    },
+    "services/cdi/packet.py": {
+      "floor": 1.0,
+      "killed": 2,
+      "total": 2,
+      "tests": "tests/services/cdi/test_cdi_policy.py"
+    },
+    "services/cdi/policy.py": {
+      "floor": 1.0,
+      "killed": 7,
+      "total": 7,
+      "tests": "tests/services/cdi/test_cdi_policy.py"
+    },
+    "services/evidence_api/app.py": {
+      "floor": 1.0,
+      "killed": 3,
+      "total": 3,
+      "tests": "tests/services/test_evidence_api.py"
+    },
     "tools/execution_forensics.py": {
       "floor": 1.0,
       "killed": 26,
