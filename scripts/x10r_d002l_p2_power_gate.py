@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-from research.systemic_risk.d002l_power_gate import D002LPowerError, execute_from_paths
+from geosync_research.lines.d002l.d002l_power_gate import D002LPowerError, execute_from_paths
 
 
 def main() -> int:

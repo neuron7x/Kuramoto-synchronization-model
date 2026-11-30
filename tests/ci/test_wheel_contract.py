@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -94,6 +95,40 @@ class BaselineRoundTripTest(unittest.TestCase):
             self.assertEqual(gate._load_baseline(), (set(), set()))
         finally:
             gate.BASELINE_PATH = orig
+
+
+class D002LWheelCliTest(unittest.TestCase):
+    def test_cli_help_without_checkout_research(self) -> None:
+        """Both shipped CLI modules start when the checkout research tree is absent."""
+        probe = """
+import runpy
+import sys
+
+class NoCheckoutResearch:
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname == 'research' or fullname.startswith('research.'):
+            raise ModuleNotFoundError(name=fullname)
+
+sys.meta_path.insert(0, NoCheckoutResearch())
+module = sys.argv[1]
+sys.argv = [module, '--help']
+runpy.run_module(module, run_name='__main__')
+"""
+        for module, flag in (
+            ("scripts.x10r_d002l_p1_exposure_registry", "--provenance"),
+            ("scripts.x10r_d002l_p2_power_gate", "--calibration-noise"),
+        ):
+            with self.subTest(module=module):
+                result = subprocess.run(
+                    [sys.executable, "-c", probe, module],
+                    cwd=MODULE_PATH.parents[2],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                    timeout=30,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(flag, result.stdout)
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from research.systemic_risk.d002l_exposure_registry import (
+from geosync_research.lines.d002l.d002l_exposure_registry import (
     D002LExposureError,
     blocked_result,
     compile_registry,
