@@ -314,6 +314,12 @@
       "total": 15,
       "tests": "tests/unit/neuro/test_fractal_metrics.py"
     },
+    "core/physics/calibration.py": {
+      "floor": 1.0,
+      "killed": 8,
+      "total": 8,
+      "tests": "tests/unit/physics/test_calibration_harness.py"
+    },
     "core/physics/causality.py": {
       "floor": 1.0,
       "killed": 10,
@@ -505,6 +511,24 @@
       "killed": 10,
       "total": 11,
       "tests": "tests/scripts/test_dp3_test.py"
+    },
+    "geosync/epistemic/adjudication.py": {
+      "floor": 1.0,
+      "killed": 3,
+      "total": 3,
+      "tests": "tests/epistemic_kernel/test_historical_adjudication.py"
+    },
+    "geosync/epistemic/historical_replay.py": {
+      "floor": 1.0,
+      "killed": 4,
+      "total": 4,
+      "tests": "tests/epistemic_kernel/test_historical_adjudication.py"
+    },
+    "geosync/epistemic/scheduler.py": {
+      "floor": 1.0,
+      "killed": 2,
+      "total": 2,
+      "tests": "tests/epistemic_kernel/test_lineage_scheduler.py"
     },
     "geosync/estimators/augmented_ricci.py": {
       "floor": 1.0,
