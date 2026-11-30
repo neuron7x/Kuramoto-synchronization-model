@@ -274,8 +274,8 @@ are green. Validate only against terminal checks for the newly published SHA.
 
 The exact-parent [PR Gate job 122548559408](https://github.com/neuron7x/Kuramoto-synchronization-model/actions/runs/40606555621/job/122548559408)
 failed `test_single_entrypoint_guard_has_no_violations` because the live
-entrypoint scanner traversed
-`archive_snapshots/github_9e6e4792_unique/src/tradepulse/sdk/mlsdm/__main__.py`.
+entrypoint scanner traversed the legacy SDK `mlsdm/__main__.py` in
+`archive_snapshots/github_9e6e4792_unique/` (Git blob `b772b0059eee7af92c3714634edcae3c7396252f`).
 That path is an imported, preserved upstream snapshot rather than an active
 executable entrypoint. Other repository gates already classify the **top-level**
 `archive_snapshots/` as historical, not live code.
@@ -344,7 +344,7 @@ Proof obligations for this commit: `python -m pytest -q --override-ini addopts='
 
 ## 2026-10-28 — archived Git snapshots are inert to canonical namespace enforcement
 
-[Fast-shard 8 job 122572158646](https://github.com/neuron7x/Kuramoto-synchronization-model/actions/runs/40613663861/job/122572158646) failed `tests/test_architecture_guards.py::test_namespace_integrity_has_no_violations`: the broad `__CANONICAL__` scanner flagged 32 historical package files, first `archive_snapshots/github_9e6e4792_unique/src/tradepulse/__init__.py`. The in-repository false-confidence detector (`tools/audit/false_confidence_detector.py`) explicitly treats only top-level `archive_snapshots/` as preserved historical content outside the live-source scan. This is historical content, not a live package declaring authority for the current runtime.
+[Fast-shard 8 job 122572158646](https://github.com/neuron7x/Kuramoto-synchronization-model/actions/runs/40613663861/job/122572158646) failed `tests/test_architecture_guards.py::test_namespace_integrity_has_no_violations`: the broad `__CANONICAL__` scanner flagged 32 historical package files, starting with the legacy package initializer in `archive_snapshots/github_9e6e4792_unique/` (Git blob `908739ab9e6c8bff2cc6179276020d5a5527534d`). The in-repository false-confidence detector (`tools/audit/false_confidence_detector.py`) explicitly treats only top-level `archive_snapshots/` as preserved historical content outside the live-source scan. This is historical content, not a live package declaring authority for the current runtime.
 
 Repair: `scripts/check_namespace_integrity.py::_is_scannable` excludes **only** files whose first relative path segment is `archive_snapshots`. The legacy namespace guard in `scripts/check_namespace_integrity.py` continues to check `src/geosync` marker declarations during the ADR-0024 migration; that implementation check does not confer canonical installation authority on the retired fork. The existing negative control still detects `analytics/rogue/__init__.py`. A new regression plants an archived `__CANONICAL__ = True` package and two ACTIVE counterparts under `runtime/archive_snapshots/...` and `archive_snapshots_live/...`; only the latter must violate. This preserves the attack detection and avoids weakening other namespaces. No runtime source or architectural budgets changed.
 

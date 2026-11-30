@@ -10,6 +10,7 @@ every failure mode the scanner is expected to handle.
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -86,7 +87,32 @@ def fake_repo(tmp_path: Path) -> Path:
 # ---------------------------------------------------------------------------
 
 
+@pytest.fixture()
+def preserved_snapshot(tmp_path: Path) -> Path:
+    """Copy the preserved bytes from the reviewed upstream snapshot."""
+    root = Path(__file__).resolve().parents[3]
+    rel = Path("archive_snapshots/github_9e6e4792_unique")
+    return shutil.copytree(root / rel, tmp_path / rel)
+
+
 class TestScanRepo:
+    def test_verified_snapshot_leaves_similarly_named_live_paths_in_scope(
+        self, tmp_path: Path, preserved_snapshot: Path
+    ) -> None:
+        rel = preserved_snapshot.relative_to(tmp_path)
+        live = {
+            Path("runtime") / rel / "registry.py",
+            rel.with_name(rel.name + "_live") / "registry.py",
+        }
+        for path in live:
+            full = tmp_path / path
+            full.parent.mkdir(parents=True)
+            full.write_text("# TradePulse live reference\n", encoding="utf-8")
+
+        report = scan_repo(tmp_path)
+        assert {v.path for v in report.violations} == {p.as_posix() for p in live}
+        assert report.scanned_files == len(live)
+
     def test_content_match_detected(self, fake_repo: Path) -> None:
         report = scan_repo(fake_repo)
         paths = {v.path for v in report.violations if v.kind == "content"}
@@ -245,6 +271,32 @@ class TestViolation:
 
 
 class TestCLI:
+    @pytest.mark.parametrize("change", ["added", "modified", "removed", "symlink"])
+    def test_unverified_snapshot_cannot_receive_historical_treatment(
+        self,
+        tmp_path: Path,
+        preserved_snapshot: Path,
+        capsys: pytest.CaptureFixture[str],
+        change: str,
+    ) -> None:
+        witness = preserved_snapshot / "README.md"
+        if change == "added":
+            (preserved_snapshot / "new.py").write_text("x = 1\n", encoding="utf-8")
+        elif change == "modified":
+            witness.write_text("Unverified archive content\n", encoding="utf-8")
+        elif change == "removed":
+            witness.unlink()
+        else:
+            original = witness.read_bytes()
+            witness.unlink()
+            outside = tmp_path / "target.md"
+            outside.write_bytes(original)
+            witness.symlink_to(outside)
+
+        status = main(["--root", str(tmp_path)])
+        assert status == 2
+        assert "unverified historical snapshot" in capsys.readouterr().err
+
     def test_exit_zero_on_clean_repo(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
     ) -> None:
@@ -296,16 +348,7 @@ class TestRepoClean:
         cleanup landed before the brand-consistency guard was enabled
         in CI.
         """
-        # Discover repo root by walking up from this test file until we
-        # see a .git directory.
-        candidate = Path(__file__).resolve()
-        for parent in candidate.parents:
-            if (parent / ".git").is_dir():
-                repo_root = parent
-                break
-        else:  # pragma: no cover — test layout changed
-            pytest.skip("repo root not found (tests run outside git worktree)")
-
+        repo_root = Path(__file__).resolve().parents[3]
         allowlist = load_allowlist(repo_root / "configs" / "quality" / "brand_allowlist.toml")
         report = scan_repo(repo_root, allowlist=allowlist)
         if not report.clean:

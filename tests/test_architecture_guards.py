@@ -51,15 +51,15 @@ def test_namespace_integrity_archive_scope_does_not_hide_live_canonical_markers(
         / "archive_snapshots"
         / "github_9e6e4792_unique"
         / "src"
-        / "tradepulse"
+        / "legacy_namespace"
         / "__init__.py"
     )
     archived.parent.mkdir(parents=True)
     archived.write_text("__CANONICAL__ = True\n", encoding="utf-8")
 
     live = {
-        Path("runtime/archive_snapshots/src/tradepulse/__init__.py"),
-        Path("archive_snapshots_live/src/tradepulse/__init__.py"),
+        Path("runtime/archive_snapshots/src/legacy_namespace/__init__.py"),
+        Path("archive_snapshots_live/src/legacy_namespace/__init__.py"),
     }
     for path in live:
         module = tmp_path / path
@@ -110,7 +110,7 @@ def test_single_entrypoint_guard_archive_scope_does_not_hide_live_entrypoints(
         "geosync/cli/geosync_cli.py",
         "cortex_service/app/__main__.py",
         "scripts/calibrate_controllers.py",
-        "archive_snapshots/github_backup/src/tradepulse/sdk/mlsdm/__main__.py",
+        "archive_snapshots/github_backup/src/legacy_namespace/sdk/mlsdm/__main__.py",
     ):
         path = tmp_path / rel
         path.parent.mkdir(parents=True, exist_ok=True)

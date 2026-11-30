@@ -22,6 +22,8 @@ Design goals
   or cross-references to the KURAMOTO_NETWORK_ENGINE_METHODOLOGY.md
   source paper). Entries are matched by ``(path, token)`` pair; every
   grandfathered hit requires an explicit ``reason``.
+- **Verified history.** Legacy identifiers in the preserved upstream snapshot
+  retain their original spelling after its paths and bytes have been verified.
 - **Fast.** Walks the repo once, reads each candidate file once, uses
   ``bytes``-level search to avoid decoding non-text files.
 
@@ -30,7 +32,7 @@ Exit codes
 - ``0`` — clean repo, no violations outside the allowlist.
 - ``1`` — at least one violation. The report is printed to stdout (or
   emitted as JSON when ``--json`` is passed).
-- ``2`` — internal error (bad allowlist, unreadable config, etc.).
+- ``2`` — internal error (bad allowlist, unreadable config, unverified snapshot).
 
 Usage
 -----
@@ -54,6 +56,7 @@ import re
 import sys
 import tomllib
 from dataclasses import asdict, dataclass, field
+from hashlib import file_digest, sha256
 from pathlib import Path
 from typing import Iterable, Iterator
 
@@ -177,6 +180,11 @@ TEXT_STEMS: frozenset[str] = frozenset(
 #: want to OOM CI on a checked-in binary blob disguised with a text
 #: extension).
 MAX_FILE_BYTES: int = 1_024 * 1_024  # 1 MB
+
+_PRESERVED_SNAPSHOT = Path("archive_snapshots/github_9e6e4792_unique")
+# Replayed from all 287 blobs in Git tree de757af66a79e3fe434d7e0faba01175aabfa46b,
+# including the already-redacted historical scanner receipt. See the snapshot MANIFEST.tsv.
+_PRESERVED_SNAPSHOT_INVENTORY = "41e1e94cb4e766336d1ac3733834f01781cedd2580b4b99462ed132f92c16179"
 
 
 # ---------------------------------------------------------------------------
@@ -395,6 +403,43 @@ def _scan_name(rel: Path, is_dir: bool, pattern: re.Pattern[bytes]) -> Iterator[
 # ---------------------------------------------------------------------------
 
 
+def _verified_snapshot_paths(root: Path) -> set[Path]:
+    """Return exact historical paths only after verifying their inventory and bytes."""
+    snapshot = root / _PRESERVED_SNAPSHOT
+    if not snapshot.exists() and not snapshot.is_symlink():
+        return set()
+
+    problem = f"unverified historical snapshot: {_PRESERVED_SNAPSHOT}"
+    if not snapshot.is_dir() or snapshot.is_symlink() or snapshot.parent.is_symlink():
+        raise ValueError(problem)
+
+    inventory = sha256()
+    files: set[Path] = set()
+    try:
+        for path in sorted(snapshot.rglob("*"), key=Path.as_posix):
+            if path.is_symlink():
+                raise ValueError(problem)
+            if path.is_dir():
+                continue
+            if not path.is_file():
+                raise ValueError(problem)
+            rel = path.relative_to(snapshot)
+            with path.open("rb") as stream:
+                inventory.update(rel.as_posix().encode("utf-8") + b"\0")
+                inventory.update(file_digest(stream, "sha256").digest())
+            files.add(path.relative_to(root))
+    except OSError as exc:
+        raise ValueError(problem) from exc
+
+    if inventory.hexdigest() != _PRESERVED_SNAPSHOT_INVENTORY:
+        raise ValueError(problem)
+
+    # Derive directory names from verified files. A directory with no verified
+    # member still gets scanned, even if it sits inside the historical snapshot.
+    dirs = {p for path in files for p in path.parents if p.is_relative_to(_PRESERVED_SNAPSHOT)}
+    return files | dirs
+
+
 def scan_repo(
     root: Path,
     *,
@@ -406,17 +451,19 @@ def scan_repo(
     Every file's name is checked; only text files are also scanned for
     content. Entries matched by ``allowlist`` are omitted from the
     report's ``violations`` list but counted in ``allowlist_hits``.
+    The preserved snapshot must match its fixed path and byte inventory.
     """
     pattern = _token_pattern(tokens)
     allow_list = list(allowlist or [])
     report = Report()
+    historical_paths = _verified_snapshot_paths(root)
 
     # rglob guarantees stable ordering when combined with sorted(). We sort
     # once at the end for a deterministic report, so we only use rglob here
     # as the walker.
     for path in root.rglob("*"):
         rel = path.relative_to(root)
-        if _should_skip_dir(rel):
+        if rel in historical_paths or _should_skip_dir(rel):
             continue
         is_dir = path.is_dir()
         # Scan the name of every file *and* directory.
@@ -527,11 +574,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     try:
         allowlist = load_allowlist(allowlist_path)
+        report = scan_repo(root, allowlist=allowlist)
     except ValueError as exc:
         print(f"brand-consistency: {exc}", file=sys.stderr)
         return 2
 
-    report = scan_repo(root, allowlist=allowlist)
     if args.json:
         sys.stdout.write(_format_json_report(report))
     else:
