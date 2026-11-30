@@ -1,13 +1,8 @@
 {
-  "_doc": "Node ids in tests/ci that are allowed to be red, each with the reason it is frozen. Enforced by scripts/ci/check_local_gate_baseline.py and run from scripts/ci/local_gate.sh (pre-push). The set may only shrink: a new red fails the gate, and a listed entry that starts passing fails it too until the ledger is tightened with --write. Freezing a red is not agreeing with it — every entry here is debt with a named owner-question, and the ledger exists so a NINTH red cannot hide among these eight.",
+  "_doc": "Node ids in tests/ci that are allowed to be red, each with the reason it is frozen. Enforced by scripts/ci/check_local_gate_baseline.py and run from scripts/ci/local_gate.sh (pre-push). The set may only shrink: a new red fails the gate, and a listed entry that starts passing fails it too until the ledger is tightened with --write.",
   "schema_version": 1,
-  "recorded_utc": "2026-08-31T00:00:00Z",
+  "recorded_utc": "2026-11-30T21:25:50Z",
   "known_failures": {
-    "tests/ci/test_architecture_debt_inference.py::test_committed_budget_holds_on_current_tree": "Architecture debt exceeds the committed budget in docs/. Red before the D-002L merge (measured on 0388f98). Needs a debt-reduction or budget-review MR, not a gate change.",
-    "tests/ci/test_artifact_freshness_gate.py::test_committed_artifacts_are_fresh": "Committed artifacts under artifacts/ are older than the inputs they attest. Red before the D-002L merge. Needs an artifact regeneration pass.",
-    "tests/ci/test_artifact_freshness_gate.py::test_manifest_is_consistent_with_artifacts": "The freshness manifest and the artifact set on disk disagree. Same root cause and same fix as the entry above.",
-    "tests/ci/test_manifest_scope.py::test_root_gate_passes_on_clean_tree": "check_root_manifest.py reports MANIFEST DRIFT on a clean tree; the manifests were never regenerated after the July merges. Fix: scripts/ci/generate_manifest.py, reviewing each diff.",
-    "tests/ci/test_manifest_scope.py::test_root_gate_detects_single_byte_drift": "Same root cause: the test restores the tree and expects the root gate to go green again, which it cannot while the manifests are stale. It is a consequence of the entry above, not an independent defect.",
     "tests/ci/test_release_evidence.py::test_present_digests_match_disk": "Release digests were frozen at commit 93ea3b3 (2026-07-19) and never regenerated; they no longer match the tree. Needs a release-evidence refresh MR.",
     "tests/ci/test_release_evidence.py::test_regen_is_deterministic_and_matches_committed": "Same stale release evidence: committed != regenerated. Same fix.",
     "tests/ci/test_release_evidence.py::test_sha256sums_matches_regen": "Same stale release evidence: SHA256SUMS does not match a regeneration. Same fix."
