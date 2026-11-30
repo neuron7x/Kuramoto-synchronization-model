@@ -428,7 +428,7 @@
       "procedure": "1 - (assertion-free test functions) / (all test functions under tests/)",
       "state": "MEASURED",
       "debt": 125,
-      "population": 19712,
+      "population": 19713,
       "score": 0.993659
     },
     {
@@ -437,8 +437,8 @@
       "procedure": "1 - (skip/skipif/xfail markers) / (all test functions under tests/) -- markers are a LOWER bound on disabled tests",
       "state": "MEASURED",
       "debt": 113,
-      "population": 19712,
-      "score": 0.994267
+      "population": 19713,
+      "score": 0.994268
     },
     {
       "id": "ambient_determinism",
