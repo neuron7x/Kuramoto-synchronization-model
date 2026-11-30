@@ -113,49 +113,35 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: ./.github/actions/setup-geosync
         with:
           python-version: "3.12"
-          cache: pip
-      - name: Install dependencies (fail-closed environment)
+          cache-prefix: coverage-release-locked
+          install-dev: "true"
+      - name: Install pinned contract extension (fail-closed environment)
         run: |
           set -euo pipefail
-          python -m pip install --upgrade pip
-          # Fail-closed, NOT optimistic. The previous form was an "install
-          # soup":
-          #   pip install -e ".[dev,contract]" || pip install -e ".[dev]" \
-          #     || pip install -r requirements.txt || true
-          # Each fallback masks the one before it and the trailing `|| true`
-          # swallows total failure, so the gate could go on to MEASURE
-          # coverage against a half-installed surface. A missing dependency
-          # silently shrinks the importable production surface, which INFLATES
-          # the coverage ratio (fewer modules measured -> higher %). That is
-          # the same vacuum lie this gate exists to prevent. One deterministic
-          # path; if it cannot resolve, the gate fails HERE.
-          #
-          # [contract] pulls schemathesis (NOT carried in requirements*.lock)
-          # so the api-contract claim falsifier
-          # (tests/api/test_schemathesis_contract.py) is actually collected —
-          # otherwise the claim matrix reports api-contract-openapi-coverage
-          # as incomplete.
-          python -m pip install -e ".[dev,contract]"
-          python -m pip install pytest pytest-cov pyyaml
-          # POT (optimal transport) backs the Ollivier-Ricci kernel imported by
-          # tests/research_lines/test_ricci_microstructure_v1.py, which THIS gate
-          # collects as part of the full suite. POT lives in the pyproject
-          # `neuro_advanced` optional group, deliberately excluded from the
-          # pip-compiled base/dev locks AND from [dev,contract], so neither path
-          # installs `ot`. Without it the module ImportErrors at COLLECTION
-          # (pytest exit 2) — and, worse for this gate's purpose, a missing
-          # dependency would silently shrink the measured surface and INFLATE the
-          # coverage ratio. Install it explicitly (matching pyproject's floor),
-          # mirroring repo-integrity-gate / ricci-microstructure-gate; never
-          # importorskip, which would vacuously drop the kernel from coverage.
-          python -m pip install "POT>=0.9.5"
-          # Dependency-consistency gate: surface any broken or incompatible
-          # requirement set BEFORE measurement, complementing the import
-          # preflight below.
-          python -m pip check
+          # POT and the measurement stack are in the existing hash locks.
+          # Add the Schemathesis closure missing from the dev lock without
+          # letting the resolver change the base environment.
+          cat > "$RUNNER_TEMP/coverage-contract.lock" <<'LOCK'
+          harfile==0.5.0 --hash=sha256:ab8a01d0d21d3b7f5ad57e7dc56b8b829f6a8855c1fa143aad464e7e8169f5e3
+          hypothesis-graphql==0.13.0 --hash=sha256:0f866e4d338dca76286a9bd5f1412785a2426daf41854bd74ff2c9525e71eae8
+          hypothesis-jsonschema==0.23.1 --hash=sha256:a4d74d9516dd2784fbbae82e009f62486c9104ac6f4e3397091d98a1d5ee94a2
+          jsonschema-rs==0.46.5 --hash=sha256:c540b72d2277a408f8b5a3eb7e639e93c983ed6282bfd497bf9fa83d512baf8b
+          junit-xml==1.9 --hash=sha256:ec5ca1a55aefdd76d28fcc0b135251d156c7106fa979686a4b48d62b761b4732
+          pyrate-limiter==4.2.0 --hash=sha256:3b7704effc267103080bf6656d6516574fba81f35d6d133f9aff7c396ba8214b
+          schemathesis==4.21.4 --hash=sha256:d983745d6e4ebc9f7f98c3639ad02be47c5dd82aff742b3729ce9ba865d5cf4a
+          starlette-testclient==0.4.1 --hash=sha256:dcf0eb237dc47f062ef5925f98330af46f67e547cb587119c9ae78c17ae6c1d1
+          werkzeug==3.1.8 --hash=sha256:63a77fb8892bf28ebc3178683445222aa500e48ebad5ec77b0ad80f8726b1f50
+          LOCK
+          .venv/bin/python -m pip install --require-hashes --only-binary=:all: \
+            --force-reinstall --no-deps -c constraints/security.txt \
+            -r "$RUNNER_TEMP/coverage-contract.lock"
+          .venv/bin/python -m pip check
+          # The suite measures the checkout. coverage-baseline uses bare
+          # pytest and python for both legs.
+          printf '%s\n' "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - name: Prepare coverage evidence directory
         run: |
           set -euo pipefail
@@ -177,6 +163,8 @@ jobs:
               "coverage",
               "pytest_cov",
               "schemathesis",
+              "ot",
+              "tornado",
               # sci-core production surface (conftest imports these at collection)
               "numpy",
               "scipy",
