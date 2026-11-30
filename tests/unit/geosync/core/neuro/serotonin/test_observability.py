@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from math import isclose
+
 from src.geosync.core.neuro.serotonin.observability import (
     SEROTONIN_ALERTS,
     SEROTONIN_SLOS,
@@ -45,19 +47,15 @@ def test_slo_error_budget():
     assert not slo.is_met(99.8)
 
 
-def test_slo_budget_consumed():
-    """Test error budget consumption calculation."""
+def test_slo_budget_consumed() -> None:
+    """Measure budget spent above, at, and below the target."""
     sli = SLI("test", "desc", "unit", "condition")
     slo = SLO(sli=sli, target=99.9, window="30d")
 
-    # Perfect performance = 0% budget consumed
     assert slo.budget_consumed(100.0) == 0.0
-    assert slo.budget_consumed(99.9) == 0.0
-
-    # At 99.85%, half the error budget is consumed
-    # Error = 0.15%, Budget = 0.1%, Consumed = 150%
-    consumed = slo.budget_consumed(99.85)
-    assert abs(consumed - 1.5) < 0.01
+    assert isclose(slo.budget_consumed(99.95), 0.5, rel_tol=1e-12)
+    assert slo.budget_consumed(99.9) == 1.0
+    assert isclose(slo.budget_consumed(99.85), 1.5, rel_tol=1e-12)
 
 
 def test_predefined_slos():
