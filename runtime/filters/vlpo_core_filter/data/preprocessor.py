@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from .sensory_calibrator import SensoryCalibrator, SensoryCalibrationConfig
+from .sensory_calibrator import SensoryCalibrationConfig, SensoryCalibrator
 
 
 def prepare_timeseries(

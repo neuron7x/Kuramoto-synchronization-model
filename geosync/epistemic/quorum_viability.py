@@ -14,12 +14,12 @@ All arithmetic is exact fractions parsed from the published decimal rates.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import Enum
 from fractions import Fraction
 from itertools import combinations
-import json
 from pathlib import Path
 from typing import Iterable
 

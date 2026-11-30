@@ -6,12 +6,12 @@ LLM benchmark results. Labels are used only for scoring, never as gate inputs.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 import hashlib
 import itertools
 import json
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, Mapping
+from typing import Iterable
 
 from .evaluator_control import EvaluatorObservation, LineageQuorumPolicy
 from .models import Claim, Oracle, OracleIndependence

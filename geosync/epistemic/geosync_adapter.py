@@ -1,5 +1,6 @@
 """Boundary adapter from legacy GeoSync maturity states to ECP-AS states."""
 from __future__ import annotations
+
 from .models import ClaimState
 
 LEGACY_TO_ECP = {
@@ -20,5 +21,7 @@ LEGACY_TO_ECP = {
 }
 
 def map_legacy_state(state: str) -> ClaimState:
-    try: return LEGACY_TO_ECP[state]
-    except KeyError as exc: raise ValueError(f"unmapped legacy claim state: {state}") from exc
+    try:
+        return LEGACY_TO_ECP[state]
+    except KeyError as exc:
+        raise ValueError(f"unmapped legacy claim state: {state}") from exc

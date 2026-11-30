@@ -1,8 +1,11 @@
 """Fail-closed promotion contracts for claim-state transitions."""
 from __future__ import annotations
+
 from dataclasses import dataclass
 from typing import FrozenSet, Mapping
-from .models import ClaimState, EvidenceKind, PROMOTABLE_STATES
+
+from .models import PROMOTABLE_STATES, ClaimState, EvidenceKind
+
 
 @dataclass(frozen=True, slots=True)
 class PromotionContract:
@@ -40,6 +43,7 @@ def default_contracts() -> Mapping[ClaimState, PromotionContract]:
 def validate_adjacent_transition(current: ClaimState, target: ClaimState) -> None:
     if current not in PROMOTABLE_STATES or target not in PROMOTABLE_STATES:
         raise ValueError("terminal/degraded states cannot be used as promotion rungs")
-    ci=PROMOTABLE_STATES.index(current); ti=PROMOTABLE_STATES.index(target)
+    ci = PROMOTABLE_STATES.index(current)
+    ti = PROMOTABLE_STATES.index(target)
     if ti != ci + 1:
         raise ValueError(f"state skipping forbidden: {current.value} -> {target.value}")

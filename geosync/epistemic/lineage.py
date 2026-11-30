@@ -1,8 +1,11 @@
 """Oracle-independence evaluation with explicit lineage overlap."""
 from __future__ import annotations
+
 from dataclasses import dataclass
 from typing import FrozenSet
+
 from .models import Claim, Oracle
+
 
 @dataclass(frozen=True, slots=True)
 class IndependenceReport:

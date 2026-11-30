@@ -12,7 +12,6 @@ import argparse
 import json
 import re
 import sys
-from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Final
