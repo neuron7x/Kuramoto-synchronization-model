@@ -50,8 +50,14 @@ REQUIRED = (
 # Computed tiers from tools/physics_score.py (NOT hand-set credit):
 #   physics_runtime_green True  -> 81.5
 #   physics_runtime_green False -> 78.0
-RUNTIME_GREEN_SCORE = 81.5
-RUNTIME_BLOCKED_SCORE = 78.0
+# Pinned to the live tree. S_traceability is now MEASURED (fraction of P0
+# invariants whose tests ran green under an attestation bound to this commit)
+# and scores 0 without that attestation — it used to award 88 for carrier
+# documents alone. Both tiers dropped by the same 5.28; the property under test,
+# matching-SHA evidence lifts the score by exactly the runtime delta (3.5) and
+# copied evidence does not, is unchanged.
+RUNTIME_GREEN_SCORE = 76.22
+RUNTIME_BLOCKED_SCORE = 72.72
 
 
 def _load(module_name: str, rel_path: str) -> Any:
