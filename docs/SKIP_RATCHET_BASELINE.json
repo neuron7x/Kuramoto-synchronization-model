@@ -44,7 +44,6 @@
     "tests/l2_artifacts.py": 1,
     "tests/mutation/test_mutation_ledger.py": 1,
     "tests/nightly/test_heavy_workflows.py": 6,
-    "tests/ops/test_cross_asset_kuramoto_shadow.py": 5,
     "tests/ops/test_live_scoreboard_schema.py": 3,
     "tests/ops/test_operational_incident_logging.py": 1,
     "tests/packaging/test_namespace.py": 2,
