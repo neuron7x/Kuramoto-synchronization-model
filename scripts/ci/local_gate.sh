@@ -39,6 +39,9 @@ fi
 missing=()
 [ -d "$ROOT/scripts/ci" ]                                 || missing+=("scripts/ci/")
 [ -d "$ROOT/tests/ci" ]                                   || missing+=("tests/ci/")
+[ -f "$ROOT/scripts/ci/check_root_manifest.py" ]           || missing+=("scripts/ci/check_root_manifest.py")
+[ -f "$ROOT/scripts/ci/generate_manifest.py" ]             || missing+=("scripts/ci/generate_manifest.py")
+[ -f "$ROOT/MANIFEST.sha256" ]                             || missing+=("MANIFEST.sha256")
 [ -f "$ROOT/scripts/ci/check_local_gate_baseline.py" ]    || missing+=("scripts/ci/check_local_gate_baseline.py")
 [ -f "$ROOT/docs/LOCAL_GATE_BASELINE.json" ]              || missing+=("docs/LOCAL_GATE_BASELINE.json")
 if [ "${#missing[@]}" -gt 0 ]; then
@@ -51,6 +54,13 @@ fail=0
 unknown=0
 step() { echo; echo "──▶ $*"; }
 run()  { if "$@"; then echo "   ok"; else echo "   FAIL: $*"; fail=1; fi; }
+
+step "verify the live root source manifest before running tests"
+if ! "$PYBIN" scripts/ci/check_root_manifest.py; then
+  echo "LOCAL GATE: RED — live root source manifest failed." >&2
+  exit 1
+fi
+echo "   ok"
 
 step "byte-compile every CI gate script (import/syntax integrity)"
 run "$PYBIN" -m compileall -q scripts/ci
