@@ -227,6 +227,26 @@ def test_newly_classified_ledger_requires_actual_waiver_paydown(
     assert any(p.startswith(f"{kind} {rel}:") for p in problems)
 
 
+def test_inherited_archive_baseline_allows_only_verified_unclassified_blob() -> None:
+    """An archived path can be recorded without allowing a live ledger to be moved."""
+    path = "archive_snapshots/github_9e6e4792_unique/.secrets.baseline"
+    current = {
+        "probes": [],
+        "ledger_classification": {"ledgers": ["live.json"], "not_ledgers": [path]},
+    }
+    prior = {
+        "probes": [],
+        "ledger_classification": {"ledgers": ["live.json"], "not_ledgers": []},
+    }
+    verified = axes.compare(current, prior, archived_secret_blob_verified=True)
+    assert verified == [f"LEDGER ARCHIVED {path}: preserved Git blob verified"]
+    assert f"LEDGER RECLASSIFIED {path}: added to not_ledgers" in axes.compare(current, prior)
+    prior["ledger_classification"]["ledgers"].append(path)
+    moved = axes.compare(current, prior, archived_secret_blob_verified=True)
+    assert f"LEDGER RECLASSIFIED {path}: removed from ledgers" in moved
+    assert f"LEDGER RECLASSIFIED {path}: added to not_ledgers" in moved
+
+
 def test_hand_edited_baseline_arithmetic_is_detected() -> None:
     """Freezing a high debt with a low score buys unlimited future headroom -- re-derive it."""
     forged = {**_probe("a", 0.797488), "debt": 600, "population": 637}
@@ -406,6 +426,7 @@ def test_archived_secret_baseline_is_classified_without_waiving_live_ledgers() -
     assert historic in axes.NOT_LEDGERS
     assert historic not in axes.LEDGERS
     assert "historical" in axes.NOT_LEDGERS[historic]
+    assert axes._archive_secret_blob_verified()
 
 
 @pytest.mark.parametrize(

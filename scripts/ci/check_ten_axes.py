@@ -126,9 +126,11 @@ LEDGERS: tuple[str, ...] = (
 # Candidate files that are NOT standing waiver ledgers. Each needs a reason; the survey fails
 # on any candidate in neither map, and the whole classification is frozen in the baseline, so
 # quietly reclassifying a loaded ledger out of the denominator is itself a regression.
+_ARCHIVED_SECRET_BASELINE = "archive_snapshots/github_9e6e4792_unique/.secrets.baseline"
+_ARCHIVED_SECRET_BLOB = "10d5c8d57a2edd729a00cce1bba3d197da5695ce"
 NOT_LEDGERS: dict[str, str] = {
     ".github/invariant_teeth_baseline.json": "a frozen floor (a number to beat), not a waiver set",
-    "archive_snapshots/github_9e6e4792_unique/.secrets.baseline": (
+    _ARCHIVED_SECRET_BASELINE: (
         "preserved historical fork snapshot metadata, not a standing waiver "
         "ledger for the live repository"
     ),
@@ -988,7 +990,13 @@ def build_report() -> dict:
     }
 
 
-def compare(report: dict, baseline: dict, *, local_gate_ledger_empty: bool = False) -> list[str]:
+def compare(
+    report: dict,
+    baseline: dict,
+    *,
+    local_gate_ledger_empty: bool = False,
+    archived_secret_blob_verified: bool = False,
+) -> list[str]:
     """Fail-closed diff against a frozen profile.
 
     Ten regression classes, not one. A ratio alone is too easy to move without improving
@@ -1010,6 +1018,8 @@ def compare(report: dict, baseline: dict, *, local_gate_ledger_empty: bool = Fal
       shrinks both a denominator and its debt so neither of the above would object
     * ``LEDGER ADDED`` -- the enforced local gate was introduced with a measured empty ledger
       and genuinely lower waiver debt; the new path still requires an explicit re-freeze
+    * ``LEDGER ARCHIVED`` -- an inherited census omitted the verified historical Git blob;
+      its classification can be recorded only if it was never counted as a live waiver
     * ``BASELINE INCONSISTENT`` -- the frozen numbers do not satisfy their own arithmetic, or
       the frozen axis block disagrees with the frozen probes; a hand-edited baseline buys
       unlimited future headroom and every later comparison would be against the forgery
@@ -1115,6 +1125,13 @@ def compare(report: dict, baseline: dict, *, local_gate_ledger_empty: bool = Fal
             for rel in sorted(now_set - was):
                 if field == "ledgers" and rel == _LOCAL_GATE_LEDGER and local_gate_added:
                     problems.append(f"LEDGER ADDED {rel}: freeze the empty local gate ledger")
+                elif (
+                    field == "not_ledgers"
+                    and rel == _ARCHIVED_SECRET_BASELINE
+                    and rel not in prior_ledgers
+                    and archived_secret_blob_verified
+                ):
+                    problems.append(f"LEDGER ARCHIVED {rel}: preserved Git blob verified")
                 else:
                     problems.append(f"LEDGER RECLASSIFIED {rel}: added to {field}")
 
@@ -1222,6 +1239,23 @@ def _baseline_at(ref: str) -> dict:
         raise ProbeError(f"baseline at {ref} is not valid JSON: {exc}") from exc
 
 
+def _archive_secret_blob_verified() -> bool:
+    import subprocess
+
+    try:
+        result = subprocess.run(
+            ["git", "hash-object", "--no-filters", "--", _ARCHIVED_SECRET_BASELINE],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=10,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return result.returncode == 0 and result.stdout.strip() == _ARCHIVED_SECRET_BLOB
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -1253,7 +1287,8 @@ def main(argv: list[str] | None = None) -> int:
         for probe in report["probes"]
     )
     comparison = {
-        "local_gate_ledger_empty": waiver_measured and not _ledger_is_loaded(_LOCAL_GATE_LEDGER)
+        "local_gate_ledger_empty": waiver_measured and not _ledger_is_loaded(_LOCAL_GATE_LEDGER),
+        "archived_secret_blob_verified": _archive_secret_blob_verified(),
     }
 
     if args.write_baseline:
@@ -1329,7 +1364,13 @@ def main(argv: list[str] | None = None) -> int:
     working = json.loads(BASELINE.read_text(encoding="utf-8"))
     problems = compare(report, working, **comparison)
     if args.against_ref:
-        exempt = ("POPULATION INFLATION", "UNFROZEN PROBE", "ENROLMENT ADDED", "LEDGER ADDED")
+        exempt = (
+            "POPULATION INFLATION",
+            "UNFROZEN PROBE",
+            "ENROLMENT ADDED",
+            "LEDGER ADDED",
+            "LEDGER ARCHIVED",
+        )
         try:
             historical_baseline = _baseline_at(args.against_ref)
         except BaselineNotYetFrozen as exc:
