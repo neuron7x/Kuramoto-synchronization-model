@@ -170,6 +170,12 @@
       "total": 5,
       "tests": "tests/unit/data/test_market_feed_storage.py"
     },
+    "core/data/materialization.py": {
+      "floor": 1.0,
+      "killed": 2,
+      "total": 2,
+      "tests": "tests/unit/data/test_stream_materialization.py"
+    },
     "core/data/normalization_pipeline.py": {
       "floor": 0.77,
       "killed": 7,
@@ -362,6 +368,12 @@
       "total": 12,
       "tests": "tests/physics/test_cognitive_core_admissibility.py tests/physics/test_cognitive_core_runtime_gate.py"
     },
+    "core/physics/cosmological_compute_bound.py": {
+      "floor": 1.0,
+      "killed": 2,
+      "total": 2,
+      "tests": "tests/unit/physics/test_cosmological_compute_bound.py"
+    },
     "core/physics/coulomb.py": {
       "floor": 1.0,
       "killed": 7,
@@ -416,6 +428,12 @@
       "total": 6,
       "tests": "tests/unit/physics/test_T2_newtonian_dynamics.py"
     },
+    "core/physics/observer_bandwidth.py": {
+      "floor": 1.0,
+      "killed": 2,
+      "total": 2,
+      "tests": "tests/unit/physics/test_observer_bandwidth.py"
+    },
     "core/physics/precision.py": {
       "floor": 1.0,
       "killed": 8,
@@ -445,6 +463,12 @@
       "killed": 11,
       "total": 11,
       "tests": "tests/unit/physics/test_uncertainty.py"
+    },
+    "core/security/integrity.py": {
+      "floor": 1.0,
+      "killed": 2,
+      "total": 2,
+      "tests": "tests/unit/test_security_integrity.py"
     },
     "core/strategies/dro_ara_filter.py": {
       "floor": 1.0,
@@ -493,6 +517,12 @@
       "killed": 7,
       "total": 7,
       "tests": "tests/coverage_batch_a/test_secure_errors.py"
+    },
+    "core/utils/security.py": {
+      "floor": 1.0,
+      "killed": 2,
+      "total": 2,
+      "tests": "tests/unit/test_utils_security.py"
     },
     "core/versioning.py": {
       "floor": 1.0,
