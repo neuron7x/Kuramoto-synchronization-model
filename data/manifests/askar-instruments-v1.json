@@ -1,0 +1,57 @@
+{
+  "manifest_version": "dataset_manifest.v1",
+  "id": "askar-instruments-v1",
+  "source": {
+    "vendor": "askar (unattributed data vendor/broker export)",
+    "origin": "vendor_unattributed",
+    "uri": null,
+    "retrieval_method": "vendor parquet export (GMT+0 NO-DST); provenance not recorded in-repo"
+  },
+  "retrieval_time": "UNKNOWN",
+  "query": "per-instrument OHLC parquet exports (SPDR_S_P_500_ETF, USA_500_Index, XAUUSD)",
+  "license": "UNKNOWN",
+  "license_verified": false,
+  "checksum": {
+    "algorithm": "sha256",
+    "value": "29aac597b7348cab11b59b693f60fbdb1224b18c1c8ea6f6293425d316ce68c4"
+  },
+  "bytes": 4006037,
+  "schema": {
+    "format": "parquet",
+    "columns": [],
+    "description": "Real per-instrument market OHLC bars (named real securities/instruments)."
+  },
+  "coverage": {
+    "rows": null,
+    "start": "2017",
+    "end": "2026-02-23",
+    "assets": 3,
+    "description": "Representative real-instrument exports under data/askar/ (top-level, excl. archive/)."
+  },
+  "revision_status": "FROZEN",
+  "access_restrictions": "Unknown vendor terms. Named real securities (SPDR S&P 500 ETF, XAUUSD gold, USA 500 Index). Redistribution rights UNKNOWN.",
+  "evidence_class": "MEASURED",
+  "files": [
+    {
+      "path": "data/askar/SPDR_S_P_500_ETF_GMT_0_NO-DST.parquet",
+      "checksum_sha256": "1d306648f16b8eb7e3bede1d74859a1af35f22481597d9973f71bda76db0a8e4",
+      "bytes": 242302
+    },
+    {
+      "path": "data/askar/USA_500_Index_GMT_0_NO-DST.parquet",
+      "checksum_sha256": "9acc7656beb32ede926056257a718b5f4b74126e66a86f210ffc8d634a189249",
+      "bytes": 1294980
+    },
+    {
+      "path": "data/askar/XAUUSD_GMT_0_NO-DST.parquet",
+      "checksum_sha256": "9bcb1fab0f17430887b971e5d871133bae82ecc3c0d5e47992a7a49eabe8be72",
+      "bytes": 2468755
+    }
+  ],
+  "flags": [
+    "REAL_DATA_CONTRADICTS_SYNTHETIC_ONLY_BOUNDARY",
+    "UNLICENSED_PENDING_SEC-015",
+    "UNATTRIBUTED_VENDOR"
+  ],
+  "notes": "REAL vendor market data in a synthetic-only/NO_DEPLOY repo. No license file, no recorded vendor agreement -> license=UNKNOWN -> gate fails closed. Escalate to SEC-015 / governance: verify license or remove."
+}

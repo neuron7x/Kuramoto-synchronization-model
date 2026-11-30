@@ -1,0 +1,89 @@
+{
+  "fail_closed_invariants": {
+    "canonical_run_authorized": false,
+    "confirmatory_outcomes_ingested": false,
+    "lineage_advanced": false,
+    "nonfinite_power_refuses": true,
+    "offline_replay_cannot_authorize_lineage": true,
+    "p1_direct_official_source_required": true,
+    "p2_requires_p1_terminal_pass_before_downstream_read": true,
+    "same_day_bill_control_preserved": true,
+    "source_access_failure_counts_as_pass": false,
+    "week_cluster_design_effect_at_least_one": true
+  },
+  "gates": [
+    {
+      "gate": "python_compile_p1_p2_governance_modules",
+      "result": "PASS"
+    },
+    {
+      "executed_tests": 116,
+      "gate": "d002l_scoped_systemic_tests",
+      "result": "PASS"
+    },
+    {
+      "executed_tests": 11,
+      "gate": "d002l_lineage_v2_tests",
+      "result": "PASS"
+    },
+    {
+      "executed_tests": 127,
+      "gate": "total_scoped_tests",
+      "result": "PASS"
+    },
+    {
+      "gate": "lineage_v2",
+      "next_legal_nodes_from_head": [
+        "D002L-P1"
+      ],
+      "nodes": 16,
+      "result": "PASS"
+    },
+    {
+      "branch_percent": 95.2,
+      "combined_percent": 98.0349344978166,
+      "gate": "p1_p2_branch_aware_coverage",
+      "result": "PASS",
+      "statement_percent": 99.09909909909909
+    },
+    {
+      "findings": 0,
+      "gate": "p1_p2_static_audit",
+      "result": "PASS"
+    },
+    {
+      "decision": "BLOCKED_SOURCE_ACCESS",
+      "exit_code": 10,
+      "gate": "official_treasurydirect_raw_cashpaydown_retrieval",
+      "reason": "Temporary failure in name resolution",
+      "result": "NOT_EXECUTED"
+    },
+    {
+      "downstream_files_opened": false,
+      "exit_code": 10,
+      "gate": "p2_lifecycle_precheck_with_missing_downstream_inputs",
+      "output_created": false,
+      "reason": "P1_NOT_TERMINAL_PASS",
+      "result": "PASS"
+    },
+    {
+      "gate": "confirmatory_outcome_ingestion",
+      "result": "FORBIDDEN_NOT_EXECUTED"
+    },
+    {
+      "gate": "scientific_p1_terminal_verdict_minted",
+      "result": "NO_CORRECTLY_BLOCKED"
+    },
+    {
+      "gate": "scientific_p2_terminal_verdict_minted",
+      "result": "NO_CORRECTLY_BLOCKED"
+    }
+  ],
+  "historical_full_suite_note": "Repository-wide reconstructed snapshot tests that require .git ancestry/origin metadata are environment-not-represented and are not reclassified as D002L failures.",
+  "implementation_verdict": "PASS",
+  "phase": "P2_IMPLEMENTATION",
+  "schema_version": "GEOSYNC-D002L-P2-ENGINEERING-VERIFICATION-v1",
+  "scientific_p1_verdict": "NOT_EXECUTED_BLOCKED_SOURCE_ACCESS",
+  "scientific_p2_verdict": "NOT_EXECUTED_BLOCKED_PREDECESSOR",
+  "study_id": "D-002L"
+}

@@ -1,0 +1,102 @@
+{
+  "base_snapshot": {
+    "created_at_utc": "2026-06-27T08:06:15Z",
+    "name": "GeoSync-main (15).zip",
+    "sha256": "027d59388afdd0433d68ec2334e501cdbb941f3c3bb29886cd8805799d4ce176",
+    "size_bytes": 65334268,
+    "source": "ChatGPT Library materialized snapshot"
+  },
+  "critical_anchor_checks": {
+    "D002J_PREREGISTRATION_sha256": {
+      "actual": "f3dc65b7e64b96eafe6f23ca8bdd0e05dc9bf95b12c2658b227bd0340f7975a0",
+      "expected": "f3dc65b7e64b96eafe6f23ca8bdd0e05dc9bf95b12c2658b227bd0340f7975a0",
+      "status": "PASS"
+    },
+    "D002K_PREREGISTRATION_sha256": {
+      "actual": "2cd923810bf64547cd86ecb403bfd3f12a799cb16c3d10ebc07bc05865fee43f",
+      "expected": "2cd923810bf64547cd86ecb403bfd3f12a799cb16c3d10ebc07bc05865fee43f",
+      "status": "PASS"
+    }
+  },
+  "current_github_reference": {
+    "branch": "feat/x10r-d002l-p0-repeated-settlement-pressure",
+    "main_sha": "04109fcc83c247e5d9d68cbb3b9cdcd46819f79c",
+    "overlay_changed_files": [
+      {
+        "path": ".claude/commit_acceptors/x10r-d002l-p0-prereg-repeated-settlement-pressure.yaml",
+        "sha256": "00b5fc7395cb873e9841642a5aa9a7a8ff03337eb717a13dbc382780fdc1b302"
+      },
+      {
+        "path": "artifacts/d002l/prereg/d002l_failure_axis_inheritance_v1.json",
+        "sha256": "ab70f908b2fdbe7a808b492846c8cb6a167b2cf12026cd4f05d2f81df0284af1"
+      },
+      {
+        "path": "artifacts/d002l/prereg/d002l_primary_estimand_contract_v1.json",
+        "sha256": "7e92843c7d36b1b873261db990fbeea2b2cf9d324e3c55c8bb50ce22c4acfdfe"
+      },
+      {
+        "path": "artifacts/d002l/prereg/d002l_source_plan_v1.json",
+        "sha256": "a95933555b20e2ce2ae412ee363fa58e989ef10bac6645a33dcefb589a72a2b7"
+      },
+      {
+        "path": "artifacts/governance/verdicts/d002_lineage_dag_v2.json",
+        "sha256": "df59e1cf7193c5827db9505adad69b670f18eccfa8efb73e7de3e31a206277ab"
+      },
+      {
+        "path": "artifacts/governance/verdicts/d002l_p0_verdict_v1.json",
+        "sha256": "dbad054d369ef87843cba8fffa713eff2d8724ca1892506b8a80152b4276b745"
+      },
+      {
+        "path": "docs/governance/D002L_PREREGISTRATION.yaml",
+        "sha256": "6a081f50088a4c461e60d73887566e2b25d1dd549c760dd56b153fbe94b8b927"
+      },
+      {
+        "path": "docs/research/D002L_DESIGN_RATIONALE.md",
+        "sha256": "db7031a649b381bd6dc0a386824472d908865d1f76549d4ef39a057b99dd30ef"
+      },
+      {
+        "path": "docs/research/D002_LINEAGE_MAP_V2.md",
+        "sha256": "41d5d9320e56d6312e624f0e823ff2b98e1e082dbe4c23ead2ef14b2daf6b021"
+      },
+      {
+        "path": "tests/governance/test_lineage_v2_d002l.py",
+        "sha256": "cb4cbf893df240988950f4d1a58322166d2b8fe03177792571b457d82af8a591"
+      },
+      {
+        "path": "tests/systemic_risk/test_d002l_preregistration.py",
+        "sha256": "7967d8b4bd758807d64e6702a7f3f93ae06aa58af18256be44937920e0ab1af1"
+      },
+      {
+        "path": "tests/systemic_risk/test_d002l_reserve_anchor_transition.py",
+        "sha256": "be3e2916a3d5bbc5a3c9b270786e70e94c8dc04520d20cb5fbe28583899e1794"
+      },
+      {
+        "path": "tools/governance/lineage_v2.py",
+        "sha256": "342a42f2da75e31da6c8783c0848cb6913a76a6df683d99305cad1ddd639a0d0"
+      }
+    ],
+    "overlay_changed_files_count": 13,
+    "pr_head_sha": "214fb8f226917da74db21a2ba183f99c635358db",
+    "pull_request": 2823,
+    "pull_request_mergeable": true,
+    "pull_request_state": "OPEN_DRAFT",
+    "repository": "neuron7x/Kuramoto-synchronization-model"
+  },
+  "fidelity": {
+    "critical_parent_anchor_compatibility": "PASS",
+    "d002l_overlay_semantic_fidelity": "ESTABLISHED_BY_CURRENT_PR_CONTENT_AND_LOCAL_VALIDATION",
+    "exact_current_full_github_branch_archive": "NOT_ESTABLISHED",
+    "reason": "Sandbox DNS prevented downloading a fresh full GitHub archive; package reconstructs a complete June snapshot with the current D-002L PR overlay and validates critical lineage anchors."
+  },
+  "package_class": "FULL_RECONSTRUCTED_REPOSITORY",
+  "package_date": "2026-08-28",
+  "schema_version": "GEOSYNC-RECONSTRUCTION-PROVENANCE-v1",
+  "scientific_boundary": {
+    "canonical_scientific_run_authorized": false,
+    "confirmatory_outcome_ingestion_authorized": false,
+    "d002j_status": "TERMINAL_REFUSED",
+    "d002k_status": "TERMINAL_REFUSED",
+    "d002l_p0_status": "TERMINAL_PASS_PREREGISTRATION_ONLY",
+    "next_legal_node": "D002L-P1"
+  }
+}

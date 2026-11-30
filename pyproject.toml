@@ -142,6 +142,9 @@ mfn = "geosync.mfn.cli:main"
 mfn-api = "geosync.mfn.cli:api_main"
 mfn-validate = "geosync.mfn.cli:validate_main"
 ecp-as = "geosync.epistemic.cli:main"
+# Evidence protocol v2.1 — usable outside this checkout, so a reader can run
+# the protocol against their own repositories instead of cloning ours.
+geosync-evidence = "tools.evidence_protocol.run:main"
 
 [tool.setuptools.dynamic]
 readme = { file = "README.md", content-type = "text/markdown" }

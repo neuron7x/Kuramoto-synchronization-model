@@ -33,6 +33,12 @@ cache:
     - .cache/pip
 
 .install_deps: &install_deps
+  # python:3.12-slim ships without git. The runner's helper image clones the
+  # repo, so jobs LOOK fine until a gate shells out to git — measured on this
+  # pipeline: ten-axes-composition died with "git: command not found" (exit
+  # 127) while claiming to enforce ten ratchets. A gate that cannot run is not
+  # a gate, so git is installed for every job rather than per job.
+  - apt-get update -qq && apt-get install -y -qq --no-install-recommends git
   - python -m pip install --upgrade pip setuptools wheel
   # requirements*.lock are fully pinned + sha256-hashed AND now also pin the
   # build backends setuptools/pip/wheel via `pip-compile --allow-unsafe`
@@ -47,7 +53,12 @@ cache:
 
 lint:
   stage: lint
-  timeout: 15m
+  # 30m, not 15m: the dependency install alone (torch + CUDA wheels) eats most of
+  # a 15-minute budget before mypy starts on 4178 files, so the job reported
+  # failure about the clock rather than about the code. Measured 2026-07-29:
+  # ruff finished, mypy was still running when the wall hit. The shared pip cache
+  # volume on the runners shortens the install; the budget covers the rest.
+  timeout: 30m
   before_script: *install_deps
   script:
     - python -m ruff check .
@@ -108,7 +119,11 @@ claim-promotion:
   before_script: *install_deps
   script:
     - python -m geosync.proof.audit
-    - python scripts/ci/check_claim_promotion.py
+    # Run as a file, sys.path[0] is scripts/ci/, so `import geosync` fails
+    # (measured: ModuleNotFoundError on this pipeline). PYTHONPATH is set in the
+    # environment rather than patched into the script: check_import_architecture
+    # forbids sys.path mutation in code, and it is right to.
+    - PYTHONPATH=$CI_PROJECT_DIR python scripts/ci/check_claim_promotion.py
     # falsification-power weighting: fail-closed iff the audit would REJECT; publishes the
     # epistemic-integrity measure (SUPPORTED calibrated by recorded logic-mutation kill-rate).
     - python -m geosync.proof.weighting
@@ -283,3 +298,88 @@ integrity-gates:
     # check_unicode_paths.py gate above.
     - python -m pytest tests/ci/test_manifest_scope.py tests/ci/test_raci.py tests/ci/test_waivers.py tests/ci/test_state_ontology.py tests/ci/test_remediation_ledger.py tests/ci/test_release_policy.py tests/ci/test_version_ssot.py tests/ci/test_evidence_class.py tests/ci/test_flagship_rq.py tests/ci/test_doc_status.py tests/ci/test_cff_claims.py tests/ci/test_preregistration.py tests/ci/test_ci_permissions.py tests/ci/test_lock_hashes.py tests/ci/test_py_matrix.py tests/ci/test_baselines.py tests/ci/test_preflight_environment.py tests/ci/test_links.py tests/ci/test_scan_toolchain.py tests/ci/test_dataset_manifests.py tests/ci/test_data_lineage.py tests/ci/test_population_frame.py tests/ci/test_selection_bias.py tests/ci/test_power_uq.py tests/ci/test_terminology.py tests/ci/test_physics_score.py tests/ci/test_hermetic_image.py tests/ci/test_reproducible_archive.py tests/ci/test_release_evidence.py -q -p no:cacheprovider
   allow_failure: false
+
+# Invariant execution evidence (tools/invariant_execution_evidence.py).
+# WHY THIS JOB EXISTS: every prior invariant gate proves a *declaration* — the
+# registry count is synced (invariant-count-sync) and the evidence matrix proves
+# a `tests:` path exists. Neither proves a single invariant test ever RAN. An
+# empty file with the right name scored identically to a suite that falsifies
+# the physics. This job scores only what a runner actually executed, bound to
+# the pipeline commit by an attestation over the JUnit digest — the ACM
+# "Results Reproduced" bar rather than "Artifact Available".
+# Fail-closed by construction: no attestation, foreign commit, swapped JUnit, or
+# all-skipped file => zero coverage, and --require-accepted exits 2.
+# BLOCKING since 2026-07-29. The advisory note it replaces read: "59 of 98 P0
+# invariants declare no test carrier at all; flip to allow_failure:false once
+# p0_green_coverage clears the 0.90 threshold". Measured now:
+# p0_declaration_coverage 1.0 (98/98), p0_green_coverage 1.0 (98 executed, 98
+# green). All 59 already HAD tests naming them in an assert message — the gap
+# was the registry, not the physics, and the carriers were verified substantive
+# before being declared. The digest binding is a live control: tampering with
+# one byte of the JUnit report drops p0_green_coverage from 1.0 to 0.0.
+invariant-execution-evidence:
+  stage: test
+  timeout: 30m
+  before_script: *install_deps
+  script:
+    - python tools/invariant_execution_evidence.py --run --write --require-accepted
+    - python tools/physics_score.py --write
+    - python -m pytest tests/tools/test_invariant_execution_evidence.py -q
+  allow_failure: false
+  artifacts:
+    when: always
+    paths:
+      - artifacts/physics_validation/invariant_execution_evidence.json
+      - artifacts/physics_validation/invariant_execution_attestation.json
+      - artifacts/physics_validation/invariant_junit.xml
+      - VERDICT.md
+    expire_in: 30 days
+
+# Evidence protocol v2 — the executable replacement for a prompt that could not
+# fail closed (docs/audit/EVIDENCE_PROTOCOL_V2_2026-07-29.md). Two things run
+# here and both are refusable:
+#   1. the falsification battery (every v1 blocker is a red test if reintroduced);
+#   2. a real run against this repository, whose frozen payload digest is then
+#      recomputed by `sed` + `sha256sum` — tools this repository did not write.
+# The run is deliberately NOT asserted to produce ANCHORED claims: in a Docker
+# job `unshare --map-root-user --net` is normally denied by seccomp, so a local
+# reproduction cannot reach isolation-anchored status, and the report says so.
+# git is installed explicitly: the job image is python:3.12-slim, the clone is
+# done by the runner helper image, and this protocol shells out to git itself.
+evidence-protocol:
+  stage: test
+  timeout: 25m
+  before_script: *install_deps
+  script:
+    - python -m pytest tests/tools/test_evidence_protocol_status.py
+      tests/tools/test_evidence_protocol_freeze.py
+      tests/tools/test_evidence_protocol_ledger.py
+      tests/tools/test_evidence_protocol_reconcile.py
+      tests/tools/test_evidence_protocol_sandbox.py
+      tests/tools/test_evidence_protocol_metrics.py
+      tests/tools/test_evidence_protocol_algebra.py
+      tests/tools/test_evidence_protocol_e2e.py -q
+    - git config --global --add safe.directory "$CI_PROJECT_DIR"
+    # SOURCE_DATE_EPOCH makes the report byte-reproducible for a given commit
+    # (Reproducible Builds convention: the variable IS the current time).
+    - export SOURCE_DATE_EPOCH=$(git log -1 --pretty=%ct)
+    - GEOSYNC_ROOT=$CI_PROJECT_DIR EP_REMOTE=origin python -m tools.evidence_protocol.run
+      --config tools/evidence_protocol/examples/geosync.json
+      --out evidence-report.md --no-fetch --reproduce
+      --attest evidence-attestation.json --log evidence-log.jsonl
+    - python -m tools.evidence_protocol.run --verify evidence-report.md
+    - python -m tools.evidence_protocol.run --verify-log evidence-log.jsonl
+    # Recompute the frozen digest with tools this repository did not write.
+    - sed '/^## FREEZE$/,$d' evidence-report.md | sha256sum
+    # Same commit, same clock, second run: the payload digest must not move.
+    - GEOSYNC_ROOT=$CI_PROJECT_DIR EP_REMOTE=origin python -m tools.evidence_protocol.run
+      --config tools/evidence_protocol/examples/geosync.json
+      --out evidence-report-2.md --no-fetch --reproduce
+    - cmp evidence-report.md evidence-report-2.md
+  artifacts:
+    when: always
+    paths:
+      - evidence-report.md
+      - evidence-attestation.json
+      - evidence-log.jsonl
+    expire_in: 30 days

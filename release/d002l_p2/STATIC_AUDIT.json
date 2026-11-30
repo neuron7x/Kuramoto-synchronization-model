@@ -1,0 +1,11 @@
+{
+  "files": [
+    "research/systemic_risk/d002l_exposure_registry.py",
+    "scripts/x10r_d002l_p1_exposure_registry.py",
+    "research/systemic_risk/d002l_power_gate.py",
+    "scripts/x10r_d002l_p2_power_gate.py"
+  ],
+  "findings": [],
+  "schema_version": "D002L-STATIC-AUDIT-v1",
+  "status": "PASS"
+}

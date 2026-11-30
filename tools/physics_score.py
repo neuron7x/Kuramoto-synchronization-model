@@ -20,6 +20,12 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_INTERVAL = [88.0, 92.0]
+# Weakest-axis floor. NASA-STD-7009A composes model-credibility factors by their
+# minimum, not their average: a composite claim may not outrank the weakest
+# evidence supporting it. 70.0 is the lowest per-metric bar any axis declares in
+# its own `threshold` field, so the floor asserts nothing stronger than the
+# metrics already ask of themselves.
+AXIS_FLOOR = 70.0
 
 
 @dataclass(frozen=True)
@@ -134,6 +140,32 @@ def ci_status() -> dict[str, bool]:
     }
 
 
+def invariant_execution() -> dict[str, Any]:
+    """Measured invariant execution evidence (tools/invariant_execution_evidence.py).
+
+    Fail-closed: the artifact counts only when it was produced for the scored
+    commit *and* its own attestation was accepted. A stale, foreign-commit, or
+    unattested artifact yields zero coverage — existence of the file is not
+    evidence that any invariant test ran.
+    """
+    payload = json_file("artifacts/physics_validation/invariant_execution_evidence.json")
+    attestation = payload.get("attestation", {})
+    accepted = bool(attestation.get("accepted")) if isinstance(attestation, dict) else False
+    bound = str(payload.get("commit", "")) == _scored_commit_sha() and bool(payload)
+    summary = payload.get("summary", {}) if isinstance(payload.get("summary"), dict) else {}
+    coverage = float(summary.get("p0_green_coverage", 0.0)) if accepted and bound else 0.0
+    return {
+        "artifact_present": bool(payload),
+        "accepted": accepted and bound,
+        "p0_green_coverage": coverage,
+        "p0_declaration_coverage": (
+            float(summary.get("p0_declaration_coverage", 0.0)) if bound else 0.0
+        ),
+        "unbacked_p0": len(summary.get("unbacked_p0", []) or []) if bound else 0,
+        "red_p0": len(summary.get("red_p0", []) or []) if bound else 0,
+    }
+
+
 def build_metrics() -> list[Metric]:
     geosync_core = exists("docs/physics/geosync_core.md")
     t1_code = exists("core/kuramoto/kuramoto_ricci_engine.py")
@@ -182,38 +214,71 @@ def build_metrics() -> list[Metric]:
     numerical_score = (
         86.0
         if physics_ci and convergence_test and replication_test
-        else 82.0 if t1_code and t1_tests and convergence_test and replication_test else 0.0
+        else 82.0
+        if t1_code and t1_tests and convergence_test and replication_test
+        else 0.0
     )
     invariant_score = (
         88.0
         if physics_ci and t1_tests and has_boundary_tests and invariant_test
-        else 80.0 if t1_tests and has_boundary_tests and invariant_test else 0.0
+        else 80.0
+        if t1_tests and has_boundary_tests and invariant_test
+        else 0.0
     )
     falsifiability_score = (
         86.0
         if physics_ci and has_nulls and null_test and claim_ledger and ricci_test
-        else 82.0 if has_nulls and null_test and claim_ledger and ricci_test else 0.0
+        else 82.0
+        if has_nulls and null_test and claim_ledger and ricci_test
+        else 0.0
     )
     baseline_score = (
         85.0
         if physics_ci and null_test and ricci_artifact
-        else 82.0 if null_test and ricci_artifact else 0.0
+        else 82.0
+        if null_test and ricci_artifact
+        else 0.0
     )
     uq_score = (
         74.0
         if physics_ci and uq_plan and uq_test and uq_artifact
-        else 72.0 if uq_plan and uq_test and uq_artifact else 0.0
+        else 72.0
+        if uq_plan and uq_test and uq_artifact
+        else 0.0
     )
     reproducibility_score = (
         83.0
         if physics_ci and manifest and reference_solver and replication_artifact
-        else 78.0 if manifest and reference_solver and replication_artifact else 0.0
+        else 78.0
+        if manifest and reference_solver and replication_artifact
+        else 0.0
     )
     interface_score = (
         78.0
         if physics_ci and interface_doc and interface_test
-        else 70.0 if interface_doc and interface_test else 0.0
+        else 70.0
+        if interface_doc and interface_test
+        else 0.0
     )
+
+    # S_traceability is MEASURED, not asserted: the score is the fraction of P0
+    # invariants whose declared tests actually executed green under an
+    # attestation bound to this commit. Carrier documents are a precondition,
+    # never the evidence itself — an unattested run scores 0 regardless of how
+    # many ledger/inventory/traceability files exist.
+    invariant_exec = invariant_execution()
+    carriers_present = bool(ci_artifact and claim_ledger and file_inventory and traceability)
+    traceability_score = (
+        round(100.0 * invariant_exec["p0_green_coverage"], 1) if carriers_present else 0.0
+    )
+    if not carriers_present:
+        traceability_status = "FAIL_MISSING_CARRIERS"
+    elif not invariant_exec["accepted"]:
+        traceability_status = "FAIL_NO_ATTESTED_EXECUTION_EVIDENCE"
+    elif invariant_exec["red_p0"]:
+        traceability_status = "FAIL_P0_INVARIANT_TESTS_RED"
+    else:
+        traceability_status = "MEASURED_EXECUTION_EVIDENCE"
 
     return [
         Metric(
@@ -369,23 +434,38 @@ def build_metrics() -> list[Metric]:
         Metric(
             "S_traceability",
             0.06,
-            88.0 if ci_artifact and claim_ledger and file_inventory and traceability else 0.0,
-            "claim -> equation -> code -> test -> failure condition mapping",
-            "claim ledger, inventory, equation traceability index, CI evidence ledger",
+            traceability_score,
+            "fraction of P0 invariants whose declared tests actually ran green",
+            "tools/invariant_execution_evidence.py --run --write (attested to HEAD)",
             ">= 85 for final rank",
-            "claim lacks a carrier or source/code/test disagree",
-            (
-                "PARTIAL_PASS_WITH_CI_EVIDENCE"
-                if ci_artifact
-                else "PARTIAL_PASS_RUNTIME_REPORT_PENDING"
-            ),
+            "carrier documents exist but no attested run proves any invariant test executed",
+            traceability_status,
             (
                 "docs/audit/claim_ledger.md",
                 "docs/physics/equation_traceability.md",
-                "artifacts/physics_validation/ci_evidence_summary.json",
+                "artifacts/physics_validation/invariant_execution_evidence.json",
             ),
         ),
     ]
+
+
+def decide_verdict(*, s_total: float, weakest_meets_floor: bool, blocker_count: int) -> str:
+    """Release verdict from three independent conditions.
+
+    Kept as a pure function so each condition is falsifiable on its own. The
+    floor check is deliberately redundant with ``BLOCK-WEAKEST-AXIS-001``: in
+    ``build_score`` a sub-floor axis also raises that blocker, so either guard
+    alone would produce today's answer. Redundancy is the point — this function
+    still refuses a pass on a sub-floor axis even if blocker emission is ever
+    changed or bypassed, and that independence is what the unit tests pin.
+    """
+    if s_total < TARGET_INTERVAL[0]:
+        return "FAIL_BELOW_TARGET_BLOCKED_FOR_VALIDATION"
+    if not weakest_meets_floor:
+        return "FAIL_BELOW_TARGET_BLOCKED_FOR_VALIDATION"
+    if blocker_count:
+        return "FAIL_BELOW_TARGET_BLOCKED_FOR_VALIDATION"
+    return "PASS_TARGET_INTERVAL"
 
 
 def build_score() -> dict[str, Any]:
@@ -412,6 +492,35 @@ def build_score() -> dict[str, Any]:
                 "required_action": "close repo-policy and deterministic fast-test failures before rank promotion",
             }
         )
+    invariant_exec = invariant_execution()
+    if not invariant_exec["accepted"]:
+        blockers.append(
+            {
+                "id": "BLOCK-INV-EXEC-001",
+                "severity": "HIGH",
+                "reason": (
+                    "no attested invariant-test execution bound to the scored commit; "
+                    "declared carriers are not proof that any invariant test ran"
+                ),
+                "required_action": ("python tools/invariant_execution_evidence.py --run --write"),
+            }
+        )
+    elif invariant_exec["p0_green_coverage"] < 0.90 or invariant_exec["red_p0"]:
+        blockers.append(
+            {
+                "id": "BLOCK-INV-EXEC-002",
+                "severity": "HIGH",
+                "reason": (
+                    "P0 invariant green coverage "
+                    f"{invariant_exec['p0_green_coverage']:.3f} < 0.90 "
+                    f"({invariant_exec['unbacked_p0']} P0 invariants declare no test, "
+                    f"{invariant_exec['red_p0']} have failing tests)"
+                ),
+                "required_action": (
+                    "declare a falsifying test for every P0 invariant and keep it green"
+                ),
+            }
+        )
     blockers.extend(
         [
             {
@@ -428,9 +537,37 @@ def build_score() -> dict[str, Any]:
             },
         ]
     )
-    verdict = "FAIL_BELOW_TARGET_BLOCKED_FOR_VALIDATION"
-    if s_total >= TARGET_INTERVAL[0] and not blockers:
-        verdict = "PASS_TARGET_INTERVAL"
+    # Weakest-axis composition (NASA-STD-7009A credibility-assessment rule: a
+    # composite may not exceed its weakest supporting factor). A weighted sum
+    # alone lets a 0.0 axis hide behind nine strong ones — S_total 72.72 with
+    # S_traceability at 0.0 is exactly that failure mode. The floor is a
+    # SEPARATE, independently falsifiable release condition, not a re-weighting.
+    weakest = min(metrics, key=lambda metric: metric.score)
+    weakest_axis = {
+        "id": weakest.id,
+        "score": weakest.score,
+        "status": weakest.status,
+        "floor": AXIS_FLOOR,
+        "meets_floor": weakest.score >= AXIS_FLOOR,
+    }
+    if not weakest_axis["meets_floor"]:
+        blockers.append(
+            {
+                "id": "BLOCK-WEAKEST-AXIS-001",
+                "severity": "HIGH",
+                "reason": (
+                    f"weakest axis {weakest.id} scores {weakest.score} "
+                    f"< floor {AXIS_FLOOR}; a weighted total cannot outrank its "
+                    "weakest supporting evidence axis"
+                ),
+                "required_action": f"raise {weakest.id} to at least {AXIS_FLOOR}",
+            }
+        )
+    verdict = decide_verdict(
+        s_total=s_total,
+        weakest_meets_floor=bool(weakest_axis["meets_floor"]),
+        blocker_count=len(blockers),
+    )
     return {
         "schema_version": "2026.06.18",
         "status": "BOOTSTRAP_STATIC_SMOKE_AND_CI_EVIDENCE",
@@ -442,6 +579,7 @@ def build_score() -> dict[str, Any]:
         "weights_sum": weights_sum,
         "metrics": [metric.as_dict() for metric in metrics],
         "blockers": blockers,
+        "weakest_axis": weakest_axis,
         "verdict": verdict,
     }
 

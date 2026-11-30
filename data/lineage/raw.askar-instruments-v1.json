@@ -1,0 +1,11 @@
+{
+  "lineage_version": "data_lineage.v1",
+  "node_id": "raw.askar-instruments-v1",
+  "tier": "raw",
+  "manifest_ref": "askar-instruments-v1",
+  "content_address": "29aac597b7348cab11b59b693f60fbdb1224b18c1c8ea6f6293425d316ce68c4",
+  "inputs": [],
+  "transform": null,
+  "evidence_class": "MEASURED",
+  "description": "Immutable raw root pinned by DAT-001 manifest 'askar-instruments-v1'. Its content-address is the manifest dataset digest."
+}

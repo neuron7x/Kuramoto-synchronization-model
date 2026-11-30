@@ -1,0 +1,11 @@
+{
+  "lineage_version": "data_lineage.v1",
+  "node_id": "raw.askar-market-panel-v1",
+  "tier": "raw",
+  "manifest_ref": "askar-market-panel-v1",
+  "content_address": "1ecc0b3f0edfcc6049c3847c3971167e0a259ac0c4a7e7488e90641ccc1badb2",
+  "inputs": [],
+  "transform": null,
+  "evidence_class": "MEASURED",
+  "description": "Immutable raw root pinned by DAT-001 manifest 'askar-market-panel-v1'. Its content-address is the manifest dataset digest."
+}

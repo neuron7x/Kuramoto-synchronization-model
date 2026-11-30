@@ -305,9 +305,12 @@ def test_blocked_source_access_is_not_pass_and_cannot_advance() -> None:
     assert status["confirmatory_outcomes_ingested"] is False
 
 
-def test_blocked_execution_artifact_if_present_is_fail_closed() -> None:
-    if not STATUS.exists():
-        pytest.skip("official retrieval attempt artifact not generated yet")
+def test_blocked_execution_artifact_is_fail_closed() -> None:
+    assert STATUS.exists(), (
+        f"{STATUS.relative_to(REPO_ROOT)} is committed evidence; its absence means the "
+        "P1 execution-status surface was deleted, which this check must report as a "
+        "failure rather than skip past"
+    )
     status = json.loads(STATUS.read_text(encoding="utf-8"))
     assert status["status"] != "TERMINAL_PASS"
     assert status["lineage_advance_allowed"] is False

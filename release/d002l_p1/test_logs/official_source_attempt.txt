@@ -1,0 +1,7 @@
+Command class:
+scripts/x10r_d002l_p1_exposure_registry.py --fetch-official
+
+Result: exit code 10
+Status: NOT_EXECUTED / BLOCKED_SOURCE_ACCESS
+Reason class: DNS name-resolution failure for the locked TreasuryDirect host.
+No mirror fallback was attempted. No official raw bytes were retained.

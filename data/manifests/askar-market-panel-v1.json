@@ -1,0 +1,62 @@
+{
+  "manifest_version": "dataset_manifest.v1",
+  "id": "askar-market-panel-v1",
+  "source": {
+    "vendor": "askar (unattributed data vendor/broker export)",
+    "origin": "vendor_unattributed",
+    "uri": null,
+    "retrieval_method": "aggregated multi-asset panels built from vendor parquet exports (see data/askar_full/panel_manifest.json)"
+  },
+  "retrieval_time": "UNKNOWN",
+  "query": "53-asset OHLC panels (daily, hourly, hourly_extended, fx_hourly), 2017-02-16..2026-02-23",
+  "license": "UNKNOWN",
+  "license_verified": false,
+  "checksum": {
+    "algorithm": "sha256",
+    "value": "1ecc0b3f0edfcc6049c3847c3971167e0a259ac0c4a7e7488e90641ccc1badb2"
+  },
+  "bytes": 18460930,
+  "schema": {
+    "format": "parquet",
+    "columns": [],
+    "description": "Real multi-asset market panels spanning 53 named instruments (FX majors/crosses, equity indices, ETFs, XAUUSD, Euro Bund)."
+  },
+  "coverage": {
+    "rows": null,
+    "start": "2017-02-16",
+    "end": "2026-02-23",
+    "assets": 53,
+    "description": "panel_hourly n_bars=26931; panel_daily n_bars=2690; panel_fx_hourly 14 assets n_bars=56949. Per data/askar_full/panel_manifest.json."
+  },
+  "revision_status": "FROZEN",
+  "access_restrictions": "Unknown vendor terms. 53 named real instruments incl. iShares/SPDR/VanEck ETFs, national equity indices, FX pairs, gold, Euro Bund. Redistribution rights UNKNOWN.",
+  "evidence_class": "MEASURED",
+  "files": [
+    {
+      "path": "data/askar_full/panel_daily.parquet",
+      "checksum_sha256": "0f9bb04630783a2f78638a7615867f3f17ca0447eaac63dab24a75044bee354b",
+      "bytes": 913369
+    },
+    {
+      "path": "data/askar_full/panel_hourly.parquet",
+      "checksum_sha256": "3f2bcf6fbdebdf50310a675046dbf268c5fdaa7c3aa80f4e0fe4f8029e3f7908",
+      "bytes": 6727491
+    },
+    {
+      "path": "data/askar_full/panel_hourly_extended.parquet",
+      "checksum_sha256": "c32cfd8285c918cfa7527568b1c91b5e3ac36f70e7b339d07d122ce997cd4d77",
+      "bytes": 6281149
+    },
+    {
+      "path": "data/askar_full/panel_fx_hourly.parquet",
+      "checksum_sha256": "8019a0ca01149e798e3be8a8cb24f6085c309a405711b70162ddeda098f0b490",
+      "bytes": 4538921
+    }
+  ],
+  "flags": [
+    "REAL_DATA_CONTRADICTS_SYNTHETIC_ONLY_BOUNDARY",
+    "UNLICENSED_PENDING_SEC-015",
+    "UNATTRIBUTED_VENDOR"
+  ],
+  "notes": "REAL vendor market data in a synthetic-only/NO_DEPLOY repo. license=UNKNOWN -> gate fails closed. This directly contradicts the project's synthetic-only live-claims boundary; escalate to governance + SEC-015."
+}

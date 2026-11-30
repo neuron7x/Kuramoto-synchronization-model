@@ -1,0 +1,7 @@
+Command:
+PYTHONPATH=. python -m pytest --confcutdir=tests/governance \
+  tests/governance/test_lineage_v2_d002l.py \
+  tests/governance/test_verdict_dag_integrity.py -q
+
+Result:
+27 passed / 27 executed.
