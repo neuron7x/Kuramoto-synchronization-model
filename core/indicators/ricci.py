@@ -114,11 +114,14 @@ except Exception:  # pragma: no cover - fallback for lightweight environments
             return tuple(self._adj.keys())
 
         def number_of_edges(self) -> int:
-            """Return the undirected edge count as adjacency entries // 2.
+            """Return the undirected edge count, self-loops counted once (as NetworkX does).
 
-            A self-loop stores a single adjacency entry and is therefore undercounted.
+            Each ordinary edge stores two adjacency entries and a self-loop one, so the count
+            is ``(entries + self_loops) // 2``; plain ``entries // 2`` undercounted self-loops.
             """
-            return sum(len(neigh) for neigh in self._adj.values()) // 2
+            entries = sum(len(neigh) for neigh in self._adj.values())
+            self_loops = sum(1 for node, neigh in self._adj.items() if node in neigh)
+            return (entries + self_loops) // 2
 
         def edges(
             self,
