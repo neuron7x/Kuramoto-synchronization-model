@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -455,6 +456,25 @@ def test_ledger_discovery_reaches_outside_the_github_directory() -> None:
     assert any(c.startswith(".claude/") for c in candidates)
     assert any(c.startswith("configs/") for c in candidates)
     assert any(c.endswith(".yaml") or c.endswith(".toml") for c in candidates)
+
+
+def test_ledger_discovery_preserves_non_ascii_git_paths_in_c_locale(tmp_path: Path) -> None:
+    """Raw Git paths remain discoverable when a caller switches to the C locale."""
+    ledger = "доказ.baseline"
+    (tmp_path / ledger).write_text("{}\n", encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "--", ledger], cwd=tmp_path, check=True)
+    script = (
+        "import locale, sys; from pathlib import Path; "
+        "from scripts.ci import check_ten_axes as axes; "
+        "axes.ROOT = Path(sys.argv[1]); locale.setlocale(locale.LC_CTYPE, 'C'); "
+        "assert axes._ledger_candidates() == {sys.argv[2]}"
+    )
+    subprocess.run(
+        [sys.executable, "-X", "utf8=0", "-c", script, str(tmp_path), ledger],
+        cwd=ROOT,
+        check=True,
+    )
 
 
 def test_ledger_loadedness_is_generic_not_key_named() -> None:

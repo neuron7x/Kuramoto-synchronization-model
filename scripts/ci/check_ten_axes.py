@@ -127,7 +127,7 @@ LEDGERS: tuple[str, ...] = (
 # on any candidate in neither map, and the whole classification is frozen in the baseline, so
 # quietly reclassifying a loaded ledger out of the denominator is itself a regression.
 _ARCHIVED_SECRET_BASELINE = "archive_snapshots/github_9e6e4792_unique/.secrets.baseline"
-_ARCHIVED_SECRET_BLOB = "10d5c8d57a2edd729a00cce1bba3d197da5695ce"
+_ARCHIVED_SCANNER_BLOB = "10d5c8d57a2edd729a00cce1bba3d197da5695ce"
 NOT_LEDGERS: dict[str, str] = {
     ".github/invariant_teeth_baseline.json": "a frozen floor (a number to beat), not a waiver set",
     _ARCHIVED_SECRET_BASELINE: (
@@ -420,13 +420,13 @@ def _ledger_candidates() -> set[str]:
     """
     import subprocess
 
-    result = subprocess.run(
-        ["git", "ls-files", "-z"], capture_output=True, text=True, cwd=ROOT, timeout=60
-    )
+    result = subprocess.run(["git", "ls-files", "-z"], capture_output=True, cwd=ROOT, timeout=60)
     if result.returncode != 0:
         raise ProbeError("git ls-files failed -- cannot enumerate ledger candidates")
     candidates: set[str] = set()
-    for rel in result.stdout.split("\0"):
+    # Git emits path bytes verbatim under -z. Avoid the process locale and
+    # preserve bytes that do not form UTF-8 so candidate discovery cannot go blind.
+    for rel in result.stdout.decode("utf-8", errors="surrogateescape").split("\0"):
         if not rel or any(rel.startswith(prefix) for prefix in NOT_LEDGER_PREFIXES):
             continue
         lowered = rel.lower()
@@ -1253,7 +1253,7 @@ def _archive_secret_blob_verified() -> bool:
         )
     except (OSError, subprocess.TimeoutExpired):
         return False
-    return result.returncode == 0 and result.stdout.strip() == _ARCHIVED_SECRET_BLOB
+    return result.returncode == 0 and result.stdout.strip() == _ARCHIVED_SCANNER_BLOB
 
 
 def main(argv: list[str] | None = None) -> int:
