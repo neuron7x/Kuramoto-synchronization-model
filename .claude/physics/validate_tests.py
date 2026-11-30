@@ -673,8 +673,9 @@ def _run_test_validation(
     print(f"{'=' * 64}")
     print(f"Files scanned:    {physics_files}")
     print(f"Test functions:   {total_tests}\n")
-    levels = ["L1", "L2", "L3", "L4", "L5"]
+    levels = ["L0", "L1", "L2", "L3", "L4", "L5"]
     labels = {
+        "L0": "Unparseable physics test (syntax error)",
         "L1": "Missing INV-* reference",
         "L2": "Invalid INV-* ID (not in YAML)",
         "L3": "Test type != invariant type",
@@ -694,7 +695,7 @@ def _run_test_validation(
         grounded = max(0, total_tests - l1)
         pct = (grounded / total_tests * 100) if total_tests else 0
         print(f"\nPhysics grounding: {grounded}/{total_tests} tests ({pct:.0f}%)")
-        print("\nFix priority: L1 -> L4 -> L3 -> L5 -> L2")
+        print("\nFix priority: L0 -> L1 -> L4 -> L3 -> L5 -> L2")
         sys.exit(1)
 
 

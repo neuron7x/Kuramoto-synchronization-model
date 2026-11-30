@@ -44,7 +44,7 @@ def test_run_validation_fails_closed_on_unparseable_test(tmp_path: Path) -> None
     broken.write_text("def test_kuramoto_sync(:\n    assert R < 1\n", encoding="utf-8")
     assert vt.is_physics_test(broken)  # filename routes it into the physics gate
     with pytest.raises(SystemExit) as exc:
-        vt._run_test_validation([broken], {}, summary_mode=True)
+        vt._run_test_validation([broken], {}, summary_mode=True, target=broken)
     assert exc.value.code == 1
 
 
