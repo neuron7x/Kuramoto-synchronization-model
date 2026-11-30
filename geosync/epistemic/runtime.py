@@ -187,25 +187,28 @@ class EpistemicRuntime:
     def degrade(self, claim_id: str, target: ClaimState, reason: str, evidence_ref: str) -> None:
         """Append a ``CLAIM_DEGRADED`` event moving the claim to ``target``.
 
-        The current state is not checked: any state, including another degraded state, is
-        replaced.
+        ``FALSIFIED`` is absorbing: a falsified claim cannot be moved to any other state
+        (moving it to e.g. ``STALE`` would launder a refutation into mere staleness).
+        Any other current state is replaced.
 
         Raises:
-            ValueError: if ``target`` is not in ``DEGRADED_STATES`` or ``reason`` or
-                ``evidence_ref`` is empty.
+            ValueError: if ``target`` is not in ``DEGRADED_STATES``, ``reason`` or
+                ``evidence_ref`` is empty, or the claim is ``FALSIFIED`` and ``target`` is not.
             KeyError: if the claim was never registered.
         """
         if target not in DEGRADED_STATES: raise ValueError("target is not a degradation/terminal state")
         if not reason or not evidence_ref: raise ValueError("degradation requires reason and evidence_ref")
         current=self.claim(claim_id)
+        if current.state is ClaimState.FALSIFIED and target is not ClaimState.FALSIFIED:
+            raise ValueError(f"claim {claim_id!r} is FALSIFIED; FALSIFIED is absorbing")
         self.ledger.append("CLAIM_DEGRADED",claim_id,{"old_state":current.state.value,"new_state":target.value,"reason":reason,"evidence_ref":evidence_ref})
 
     def invalidate_claims(self, claim_ids: Iterable[str], *, reason: str, evidence_ref: str) -> Tuple[str,...]:
         """Degrade each distinct claim id to ``STALE`` unless already degraded.
 
         "Already degraded" means the state is in ``DEGRADED_STATES``. Ids are deduplicated and
-        processed in sorted order. Not atomic: an exception for one id stops iteration after
-        earlier ids were already degraded.
+        processed in sorted order. Atomic: every id and both strings are validated before the
+        first event is appended, so a bad id leaves the ledger untouched.
 
         Returns:
             Sorted tuple of the ids degraded by this call.
@@ -215,14 +218,12 @@ class EpistemicRuntime:
             ValueError: if ``reason`` or ``evidence_ref`` is empty (raised at the first claim
                 that would be degraded).
         """
-        changed=[]
-        for claim_id in sorted(set(claim_ids)):
-            current=self.claim(claim_id)
-            if current.state in DEGRADED_STATES:
-                continue
+        if not reason or not evidence_ref: raise ValueError("degradation requires reason and evidence_ref")
+        ids=sorted(set(claim_ids))
+        pending=[cid for cid in ids if self.claim(cid).state not in DEGRADED_STATES]  # KeyError before any write
+        for claim_id in pending:
             self.degrade(claim_id,ClaimState.STALE,reason,evidence_ref)
-            changed.append(claim_id)
-        return tuple(changed)
+        return tuple(pending)
     def apply_external_adjudication(self, event, *, policy=None):
         """Apply one externally grounded adjudication event exactly once.
 
@@ -253,7 +254,18 @@ class EpistemicRuntime:
                 "decision_target": decision.target_state.value if decision.target_state else None,
             },
         )
-        if decision.action is AdjudicationAction.DEGRADE:
+        if (
+            decision.action is AdjudicationAction.DEGRADE
+            and self.claim(event.claim_id).state is ClaimState.FALSIFIED
+            and decision.target_state is not ClaimState.FALSIFIED
+        ):
+            # A refuted claim stays refuted; a weaker external verdict is recorded, not applied.
+            self.ledger.append(
+                "EXTERNAL_ADJUDICATION_PRESERVED",
+                event.claim_id,
+                {"event_id": event.event_id, "reason": "claim already FALSIFIED (absorbing)"},
+            )
+        elif decision.action is AdjudicationAction.DEGRADE:
             evidence = NegativeEvidence(
                 evidence_id=f"external:{event.event_id}",
                 kind=decision.negative_kind,
