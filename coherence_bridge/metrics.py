@@ -15,6 +15,8 @@ Exposes:
 
 from __future__ import annotations
 
+from typing import SupportsFloat
+
 from prometheus_client import Counter, Gauge, Histogram, Info
 
 # Signal emission
@@ -74,13 +76,25 @@ KAFKA_ERRORS = Counter(
 )
 
 
+def _metric_value(signal: dict[str, object], key: str) -> float:
+    """Return ``signal[key]`` as a float; absent/falsy reads as 0.0.
+
+    Accepts anything ``float()`` accepts (numbers incl. numpy scalars, numeric
+    strings); any other type raises ``TypeError`` exactly as ``float()`` would.
+    """
+    raw = signal.get(key, 0) or 0
+    if isinstance(raw, (str, SupportsFloat)):
+        return float(raw)
+    raise TypeError(f"signal[{key!r}] is not numeric: {type(raw).__name__}")
+
+
 def record_signal(signal: dict[str, object]) -> None:
     """Update all Prometheus metrics from an emitted signal."""
     inst = str(signal.get("instrument", "unknown"))
     SIGNALS_TOTAL.labels(instrument=inst).inc()
-    GAMMA.labels(instrument=inst).set(float(signal.get("gamma", 0) or 0))  # type: ignore[arg-type]
-    ORDER_PARAMETER_R.labels(instrument=inst).set(float(signal.get("order_parameter_R", 0) or 0))  # type: ignore[arg-type]
-    RISK_SCALAR.labels(instrument=inst).set(float(signal.get("risk_scalar", 0) or 0))  # type: ignore[arg-type]
+    GAMMA.labels(instrument=inst).set(_metric_value(signal, "gamma"))
+    ORDER_PARAMETER_R.labels(instrument=inst).set(_metric_value(signal, "order_parameter_R"))
+    RISK_SCALAR.labels(instrument=inst).set(_metric_value(signal, "risk_scalar"))
     REGIME_INFO.info(
         {
             "instrument": inst,

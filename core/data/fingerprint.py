@@ -52,15 +52,21 @@ def fingerprint_rows(
     """Fingerprint an in-memory tabular payload without requiring pandas."""
 
     materialised_rows: list[list[str]] = []
-    if rows and isinstance(rows[0], Mapping):  # type: ignore[index]
-        mapping_rows = rows  # type: ignore[assignment]
+    if rows and isinstance(rows[0], Mapping):
+        mapping_rows: list[Mapping[str, object]] = []
+        for candidate in rows:
+            # A payload is either all mappings or all sequences; a mixed payload has
+            # no single column order, so it is refused rather than half-serialised.
+            if not isinstance(candidate, Mapping):
+                raise TypeError("fingerprint_rows: rows mix mappings and sequences")
+            mapping_rows.append(candidate)
         if columns is None:
             key_union: set[str] = set()
-            for row in mapping_rows:  # type: ignore[assignment]
-                key_union.update(row.keys())  # type: ignore[arg-type]
+            for mapping_row in mapping_rows:
+                key_union.update(mapping_row.keys())
             columns = sorted(key_union)
-        for row in mapping_rows:  # type: ignore[assignment]
-            materialised_rows.append([str(row.get(col, "")) for col in columns])
+        for mapping_row in mapping_rows:
+            materialised_rows.append([str(mapping_row.get(col, "")) for col in columns])
     else:
         if columns is None:
             columns = []
