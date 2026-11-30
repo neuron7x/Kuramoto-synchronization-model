@@ -451,3 +451,19 @@ def test_cli_resolve_only_over_real_repo_claims() -> None:
     assert report["claim_count"] >= 1
     ok, problems = A.verify_report(A.ARTIFACT)
     assert ok, f"the artifact the CLI just wrote must self-verify: {problems}"
+
+def test_summary_line_names_the_artifact_actually_written(tmp_path) -> None:
+    """--out used to be ignored here: the line always pointed at the default artifact."""
+    counts = {k: 0 for k in (A.SUPPORTED, A.REFUTED, A.DANGLING, A.NOT_TESTED)}
+    counts[A.FORBIDDEN_LANGUAGE] = 0
+    report = {
+        "aggregate": "x",
+        "mode": "resolve-only",
+        "claim_count": 0,
+        "counts": counts,
+        "class_counts": {A.ACCEPT: 0, A.PARTIAL: 0, A.REJECT: 0},
+        "code_version": "v",
+    }
+    out = tmp_path / "elsewhere.json"
+    assert A.summary_line(report, 0, out).endswith(f"artifact={out.as_posix()}")
+    assert A.summary_line(report, 0).endswith("artifact=artifacts/geosync_proof/audit.json")

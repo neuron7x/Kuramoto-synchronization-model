@@ -595,10 +595,11 @@ def render_table(report: dict) -> str:
     return "\n".join(lines)
 
 
-def summary_line(report: dict, exit_code: int) -> str:
+def summary_line(report: dict, exit_code: int, artifact: Path = ARTIFACT) -> str:
     """Return the one-line ``GEOSYNC_AUDIT key=value ...`` summary of ``report``.
 
-    ``artifact=`` always names the default ``ARTIFACT`` path, not an ``--out`` override.
+    ``artifact=`` names the file the report was actually written to (``--out``); it used
+    to always print the default ``ARTIFACT`` path, pointing readers at the wrong bytes.
     """
     c = report["counts"]
     cc = report["class_counts"]
@@ -615,7 +616,7 @@ def summary_line(report: dict, exit_code: int) -> str:
         f"accept={cc[ACCEPT]} partial={cc[PARTIAL]} reject={cc[REJECT]} "
         f"code_version={report['code_version']} "
         f"exit={exit_code} "
-        f"artifact={_relpath(ARTIFACT)}"
+        f"artifact={_relpath(artifact)}"
     )
 
 
@@ -700,7 +701,7 @@ def main(argv: list[str] | None = None) -> int:
 
     exit_code = process_exit_code(str(report["aggregate"]), args.strict)
     sys.stdout.write(render_table(report) + "\n")
-    sys.stdout.write(summary_line(report, exit_code) + "\n")
+    sys.stdout.write(summary_line(report, exit_code, args.out) + "\n")
     return exit_code
 
 
