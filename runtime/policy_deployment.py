@@ -36,6 +36,7 @@ class ShadowDeployment:
     traffic_ratio: float = 0.1
     active: bool = True
     metrics: List[Dict[str, float]] = field(default_factory=list)
+    errors: List[str] = field(default_factory=list)
     started_at: float = field(default_factory=time.time)
 
     def record_metrics(self, metrics: Mapping[str, float]) -> None:
@@ -142,12 +143,15 @@ class PolicyDeploymentManager:
     ) -> ShadowDeployment:
         """Start, or replace, a shadow of ``shadow_version`` against the active version.
 
-        ``traffic_ratio`` is stored without range validation.
+        ``traffic_ratio`` is the sampled fraction of primary calls mirrored to the shadow.
 
         Raises:
+            ValueError: if ``traffic_ratio`` is not a finite number in ``[0, 1]``.
             KeyError: if ``policy_id`` has no active version or ``shadow_version`` is not
                 registered.
         """
+        if not 0.0 <= traffic_ratio <= 1.0:  # also rejects NaN
+            raise ValueError(f"traffic_ratio must be in [0, 1], got {traffic_ratio!r}")
         primary = self._active[policy_id]
         shadow = self._versions[policy_id][shadow_version]
         deployment = ShadowDeployment(
@@ -180,11 +184,11 @@ class PolicyDeploymentManager:
         handler, returning ``{"action": "hold", "safe_mode": True, "reason": "policy_fallback"}``)
         is returned instead; exceptions from the fallback propagate.
 
-        On timeout the worker thread is not interrupted and leaving the executor's ``with`` block
-        waits for it, so the call can still block for the handler's full duration. When an active
-        shadow is sampled (``random.random() <= traffic_ratio``) the code calls ``shadow.handler``,
-        which :class:`ShadowDeployment` does not define, so that path raises ``AttributeError``
-        outside the fallback ``try``.
+        On timeout the call returns the fallback after ``timeout`` seconds; the worker thread is
+        not interrupted (Python cannot kill it) but is no longer waited on. When an active shadow
+        is sampled (``random.random() <= traffic_ratio``) the shadow version's handler is called
+        with the same arguments; its result is discarded and any exception it raises is appended
+        to :attr:`ShadowDeployment.errors` rather than propagated.
 
         Raises:
             KeyError: if ``policy_id`` has no active version (raised before the fallback ``try``).
@@ -197,19 +201,29 @@ class PolicyDeploymentManager:
             if timeout is None:
                 result = handler(*args, **kwargs)
             else:
-                with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+                # No `with` block: its __exit__ is shutdown(wait=True), which would block on a
+                # hung handler for its full duration and turn the timeout into a no-op.
+                executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+                try:
                     future = executor.submit(handler, *args, **kwargs)
                     try:
                         result = future.result(timeout=timeout)
                     except concurrent.futures.TimeoutError as exc:
                         future.cancel()
                         raise TimeoutError(f"policy_infer exceeded {timeout:.3f}s timeout") from exc
+                finally:
+                    executor.shutdown(wait=False, cancel_futures=True)
         except Exception:
             safe_handler = fallback_handler or self._safe_mode_handler
             return safe_handler(*args, **kwargs)
         shadow = self._shadow.get(policy_id)
         if shadow and shadow.active and random.random() <= shadow.traffic_ratio:
-            shadow.handler(*args, **kwargs)
+            # Shadow traffic must never change the primary answer, and its failures must
+            # not vanish: they are recorded on the deployment instead of raised.
+            try:
+                shadow.shadow_version.handler(*args, **kwargs)
+            except Exception as exc:  # noqa: BLE001 - recorded, not swallowed
+                shadow.errors.append(f"{type(exc).__name__}: {exc}")
         return result
 
     def create_rollback_plan(self, policy_id: str, reason: str) -> RollbackPlan:
