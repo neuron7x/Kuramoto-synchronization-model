@@ -22,6 +22,7 @@ on:
       - "scripts/ci/check_wheel_contract.py"
       - ".github/workflows/wheel-contract-gate.yml"
       - "geosync/**"
+      - "geosync_research/**"
       - "core/**"
       - "application/**"
       - "tools/**"
@@ -34,6 +35,8 @@ on:
       - ".github/bwheel_baseline.json"
       - "scripts/ci/check_wheel_contract.py"
       - ".github/workflows/wheel-contract-gate.yml"
+      - "geosync_research/**"
+      - "scripts/**"
 
 permissions:
   contents: read
