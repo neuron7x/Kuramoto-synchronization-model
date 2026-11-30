@@ -4,7 +4,11 @@
   "mutation_enrolments": [
     "application/api/authorization.py",
     "application/api/middleware/prometheus.py",
+    "application/api/middleware/request_timeout.py",
     "application/governance/claim_ledger.py",
+    "application/governance/commit_acceptor.py",
+    "application/microservices/hncm_consensus.py",
+    "application/microservices/neuro_consensus.py",
     "application/risk/risk_manager.py",
     "application/secrets/rotation.py",
     "application/secrets/secure_channel.py",
@@ -16,20 +20,29 @@
     "core/altdata/drift.py",
     "core/architecture_integrator/adapters.py",
     "core/architecture_integrator/integrator.py",
+    "core/architecture_integrator/registry.py",
     "core/architecture_integrator/validator.py",
     "core/config/hydra_profiles.py",
     "core/config/postgres.py",
     "core/config/registry.py",
     "core/cross_asset_kuramoto/invariants.py",
+    "core/data/adapters/base.py",
+    "core/data/adapters/csv.py",
+    "core/data/adapters/parquet.py",
     "core/data/adapters/unified.py",
     "core/data/asset_catalog.py",
+    "core/data/dataset_contracts.py",
     "core/data/feature_catalog.py",
+    "core/data/fingerprint.py",
     "core/data/gap_validator.py",
     "core/data/leakage.py",
     "core/data/market_feed_generator.py",
     "core/data/market_feed_storage.py",
+    "core/data/materialization.py",
     "core/data/normalization_pipeline.py",
+    "core/engine/core.py",
     "core/engine/energy.py",
+    "core/events/admission.py",
     "core/indicators/abstraction_contract.py",
     "core/indicators/aggregation_contract.py",
     "core/indicators/flow_metrics.py",
@@ -48,14 +61,20 @@
     "core/kuramoto/natural_frequency.py",
     "core/kuramoto/phase_correction.py",
     "core/kuramoto/second_order.py",
+    "core/kuramoto/sparse.py",
     "core/maintenance/backups.py",
     "core/metrics/direction_index.py",
     "core/metrics/fractal_dimension.py",
     "core/metrics/ism.py",
+    "core/metrics/volume_profile.py",
     "core/neuro/adapters/geosync_adapter.py",
+    "core/neuro/advanced/config.py",
     "core/neuro/fractal.py",
+    "core/physics/arrow_of_time.py",
+    "core/physics/calibration.py",
     "core/physics/causality.py",
     "core/physics/cognitive_core.py",
+    "core/physics/cosmological_compute_bound.py",
     "core/physics/coulomb.py",
     "core/physics/forman_ricci.py",
     "core/physics/free_energy_variational.py",
@@ -65,11 +84,13 @@
     "core/physics/metric_consistency.py",
     "core/physics/newton.py",
     "core/physics/newtonian_dynamics.py",
+    "core/physics/observer_bandwidth.py",
     "core/physics/precision.py",
     "core/physics/relativity.py",
     "core/physics/stuart_landau_es.py",
     "core/physics/thermodynamic_risk.py",
     "core/physics/uncertainty.py",
+    "core/security/integrity.py",
     "core/strategies/dro_ara_filter.py",
     "core/strategies/objectives.py",
     "core/strategies/signals.py",
@@ -78,6 +99,7 @@
     "core/utils/numeric_constants.py",
     "core/utils/path_validation.py",
     "core/utils/secure_errors.py",
+    "core/utils/security.py",
     "core/versioning.py",
     "execution/algorithms.py",
     "execution/amm_runner.py",
@@ -86,6 +108,10 @@
     "execution/workflows.py",
     "geosync/cli/amm_cli.py",
     "geosync/dp3_test.py",
+    "geosync/epistemic/adjudication.py",
+    "geosync/epistemic/historical_replay.py",
+    "geosync/epistemic/scheduler.py",
+    "geosync/epistemic/soundness_stress.py",
     "geosync/estimators/augmented_ricci.py",
     "geosync/estimators/gamma_estimator.py",
     "geosync/neuroeconomics/context_memory.py",
@@ -109,15 +135,27 @@
     "physics_contracts/manifold/fixtures.py",
     "physics_contracts/manifold/negative_controls.py",
     "physics_contracts/manifold/ricci_trace.py",
+    "runtime/audit_logger.py",
     "runtime/cognitive_bridge/cycle.py",
+    "runtime/cognitive_bridge/transport.py",
+    "runtime/filters/vlpo_core_filter/core/filter_engine.py",
     "runtime/filters/vlpo_core_filter/data/sensory_calibrator.py",
+    "runtime/hyperdirect_veto_falsifier.py",
     "runtime/inference_promotion_brake.py",
     "runtime/link_activator.py",
+    "runtime/model_registry.py",
     "runtime/riee/sdk.py",
     "runtime/thermo_cache.py",
     "runtime/thermo_performance.py",
     "scripts/ci/check_mutation_kill_ratchet.py",
-    "scripts/ci/emit_metric_signals.py"
+    "scripts/ci/emit_metric_signals.py",
+    "services/cbi_audit/financial.py",
+    "services/cbi_audit/report.py",
+    "services/cbi_audit/self_audit.py",
+    "services/cdi/packet.py",
+    "services/cdi/policy.py",
+    "services/evidence_api/app.py",
+    "tools/execution_forensics.py"
   ],
   "ledger_classification": {
     "ledgers": [
@@ -141,6 +179,7 @@
       ".github/silent_procedures_baseline.json",
       "configs/quality/brand_allowlist.toml",
       "configs/security/allowlist.yaml",
+      "docs/LOCAL_GATE_BASELINE.json",
       "docs/SKIP_RATCHET_BASELINE.json",
       "docs/link_allowlist.json",
       "governance/waivers/EXAMPLE-P1-flaky-latency-probe.yaml",
@@ -173,63 +212,63 @@
   },
   "axes_unmeasured": [],
   "weakest_axis": "completeness",
-  "weakest_score": 0.178404,
+  "weakest_score": 0.223704,
   "axes": {
     "elegance": {
       "state": "MEASURED",
       "probes": 1,
       "measured": 1,
-      "score": 0.971141,
+      "score": 0.977347,
       "binding_probe": "symbol_complexity_budget",
-      "mean_informational": 0.971141
+      "mean_informational": 0.977347
     },
     "aesthetics": {
       "state": "MEASURED",
       "probes": 1,
       "measured": 1,
-      "score": 0.730323,
+      "score": 0.745178,
       "binding_probe": "public_docstrings",
-      "mean_informational": 0.730323
+      "mean_informational": 0.745178
     },
     "beauty": {
       "state": "MEASURED",
       "probes": 1,
       "measured": 1,
-      "score": 0.25,
+      "score": 0.310345,
       "binding_probe": "waiver_free_gates",
-      "mean_informational": 0.25
+      "mean_informational": 0.310345
     },
     "simplicity": {
       "state": "MEASURED",
       "probes": 2,
       "measured": 2,
-      "score": 0.235294,
+      "score": 0.277778,
       "binding_probe": "namespace_singularity",
-      "mean_informational": 0.597303
+      "mean_informational": 0.624074
     },
     "precision": {
       "state": "MEASURED",
       "probes": 1,
       "measured": 1,
-      "score": 0.932048,
+      "score": 0.9347,
       "binding_probe": "type_escape_density",
-      "mean_informational": 0.932048
+      "mean_informational": 0.9347
     },
     "adaptability": {
       "state": "MEASURED",
       "probes": 1,
       "measured": 1,
-      "score": 0.888889,
+      "score": 0.896296,
       "binding_probe": "import_architecture",
-      "mean_informational": 0.888889
+      "mean_informational": 0.896296
     },
     "resistance": {
       "state": "MEASURED",
       "probes": 2,
       "measured": 2,
-      "score": 0.798122,
+      "score": 0.808889,
       "binding_probe": "broad_except_density",
-      "mean_informational": 0.897798
+      "mean_informational": 0.903207
     },
     "coherence": {
       "state": "MEASURED",
@@ -237,23 +276,23 @@
       "measured": 3,
       "score": 0.715385,
       "binding_probe": "golden_path_integrity",
-      "mean_informational": 0.889803
+      "mean_informational": 0.889977
     },
     "completeness": {
       "state": "MEASURED",
       "probes": 4,
       "measured": 4,
-      "score": 0.178404,
+      "score": 0.223704,
       "binding_probe": "mutation_calibration",
-      "mean_informational": 0.641825
+      "mean_informational": 0.653286
     },
     "reproducibility": {
       "state": "MEASURED",
       "probes": 2,
       "measured": 2,
-      "score": 0.7277,
+      "score": 0.742222,
       "binding_probe": "ambient_determinism",
-      "mean_informational": 0.855243
+      "mean_informational": 0.862963
     }
   },
   "probes": [
@@ -262,36 +301,36 @@
       "axis": "elegance",
       "procedure": "1 - |god_function u god_class u complexity| / (runtime functions+classes, AST-counted)",
       "state": "MEASURED",
-      "debt": 247,
-      "population": 8559,
-      "score": 0.971141
+      "debt": 202,
+      "population": 8917,
+      "score": 0.977347
     },
     {
       "id": "public_docstrings",
       "axis": "aesthetics",
       "procedure": "1 - (public runtime modules/classes/defs without a docstring) / (all public runtime symbols)",
       "state": "MEASURED",
-      "debt": 1696,
-      "population": 6289,
-      "score": 0.730323
+      "debt": 1678,
+      "population": 6585,
+      "score": 0.745178
     },
     {
       "id": "waiver_free_gates",
       "axis": "beauty",
       "procedure": "1 - (waiver ledgers granting >=1 exception) / (ALL tracked waiver ledgers; discovery is repo-wide by filename, the classification is complete-by-construction and frozen)",
       "state": "MEASURED",
-      "debt": 21,
-      "population": 28,
-      "score": 0.25
+      "debt": 20,
+      "population": 29,
+      "score": 0.310345
     },
     {
       "id": "file_size_budget",
       "axis": "simplicity",
       "procedure": "1 - |god_file| / (runtime .py files)",
       "state": "MEASURED",
-      "debt": 26,
-      "population": 639,
-      "score": 0.959311
+      "debt": 20,
+      "population": 675,
+      "score": 0.97037
     },
     {
       "id": "namespace_singularity",
@@ -299,8 +338,8 @@
       "procedure": "1 - (non-geosync packages in the wheel) / (UNION of those and the declared runtime roots -- the sets overlap)",
       "state": "MEASURED",
       "debt": 13,
-      "population": 17,
-      "score": 0.235294
+      "population": 18,
+      "score": 0.277778
     },
     {
       "id": "type_escape_density",
@@ -308,17 +347,17 @@
       "procedure": "1 - (annotations resolving to Any + `type: ignore` lines) / (all runtime annotations + those lines)",
       "state": "MEASURED",
       "debt": 1650,
-      "population": 24282,
-      "score": 0.932048
+      "population": 25268,
+      "score": 0.9347
     },
     {
       "id": "import_architecture",
       "axis": "adaptability",
       "procedure": "1 - (src_imports + path_hacks violators) / (runtime .py files)",
       "state": "MEASURED",
-      "debt": 71,
-      "population": 639,
-      "score": 0.888889
+      "debt": 70,
+      "population": 675,
+      "score": 0.896296
     },
     {
       "id": "broad_except_density",
@@ -326,8 +365,8 @@
       "procedure": "1 - (files with a broad except) / (runtime .py files)",
       "state": "MEASURED",
       "debt": 129,
-      "population": 639,
-      "score": 0.798122
+      "population": 675,
+      "score": 0.808889
     },
     {
       "id": "silent_procedure_density",
@@ -335,8 +374,8 @@
       "procedure": "1 - (frozen silent procedures) / (all `-> None` procedures in runtime roots, AST-counted)",
       "state": "MEASURED",
       "debt": 5,
-      "population": 1979,
-      "score": 0.997473
+      "population": 2021,
+      "score": 0.997526
     },
     {
       "id": "rtm_direct_traceability",
@@ -362,8 +401,8 @@
       "procedure": "1 - (known-red gates) / (check_*.py gate scripts)",
       "state": "MEASURED",
       "debt": 4,
-      "population": 87,
-      "score": 0.954023
+      "population": 88,
+      "score": 0.954545
     },
     {
       "id": "invariant_witness_binding",
@@ -379,9 +418,9 @@
       "axis": "completeness",
       "procedure": "1 - (runtime-root modules whose mutation-ratchet enrolment in docs/MUTATION_KILL_BASELINE.json does not verify here) / (all runtime .py files)",
       "state": "MEASURED",
-      "debt": 525,
-      "population": 639,
-      "score": 0.178404
+      "debt": 524,
+      "population": 675,
+      "score": 0.223704
     },
     {
       "id": "assertion_bearing_tests",
@@ -389,8 +428,8 @@
       "procedure": "1 - (assertion-free test functions) / (all test functions under tests/)",
       "state": "MEASURED",
       "debt": 125,
-      "population": 18858,
-      "score": 0.993372
+      "population": 19712,
+      "score": 0.993659
     },
     {
       "id": "skip_free_tests",
@@ -398,8 +437,8 @@
       "procedure": "1 - (skip/skipif/xfail markers) / (all test functions under tests/) -- markers are a LOWER bound on disabled tests",
       "state": "MEASURED",
       "debt": 113,
-      "population": 18858,
-      "score": 0.994008
+      "population": 19712,
+      "score": 0.994267
     },
     {
       "id": "ambient_determinism",
@@ -407,8 +446,8 @@
       "procedure": "1 - (files with ambient nondeterminism) / (runtime .py files)",
       "state": "MEASURED",
       "debt": 174,
-      "population": 639,
-      "score": 0.7277
+      "population": 675,
+      "score": 0.742222
     },
     {
       "id": "runtime_print_free",
@@ -416,8 +455,8 @@
       "procedure": "1 - (files printing at runtime) / (runtime .py files)",
       "state": "MEASURED",
       "debt": 11,
-      "population": 639,
-      "score": 0.982786
+      "population": 675,
+      "score": 0.983704
     }
   ]
 }
