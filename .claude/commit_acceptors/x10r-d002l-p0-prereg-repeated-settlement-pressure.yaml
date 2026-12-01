@@ -51,6 +51,9 @@ diff_scope:
     - "tools/governance/verdict_dag.py"
     - "tools/governance/render_lineage.py"
     - "research/systemic_risk/"
+required_python_symbols:
+  - "tools/governance/lineage_v2.py::load_connected_dag"
+  - "tools/governance/lineage_v2.py::main"
 expected_signal: >-
   35 D-002L/governance guard tests pass (19 preregistration + 5 reserve
   anchor transition + 11 lineage v2); the reserve-rate anchor uses IOER

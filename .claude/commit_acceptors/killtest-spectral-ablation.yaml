@@ -62,8 +62,7 @@ measurement_command: >-
 signal_artifact: "tmp/killtest_spectral_ablation.log"
 falsifier:
   command: >-
-    bash -c 'python -c "
-    import numpy as np;
+    bash -c 'python -c "import numpy as np;
     from research.microstructure.killtest import cross_sectional_spectral_baselines, _residualize, SEED;
     import tests.test_l2_killtest as t;
     ofi = t._spectral_ofi_panel(1500, 6, seed=SEED + 3);
