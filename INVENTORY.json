@@ -11,7 +11,7 @@
   "files": [
     {
       "path": ".github/workflows/pr-gate.yml",
-      "sha256": "64940765e9152594088afa3c37faae7076bc57fdc492d2360c7e7d9671d54a58"
+      "sha256": "cfe05df16f2c300f2e1645028c8468e065b3db9bdbe56e961d540d707909583e"
     },
     {
       "path": "scripts/ci/__init__.py",
@@ -91,7 +91,7 @@
     },
     {
       "path": "scripts/ci/check_ci_permissions.py",
-      "sha256": "df63e2d0f622bad5598824d67d6cbd1d44bad05a6c5e1d6c922e4a297e957652"
+      "sha256": "cc705f3ced38b898b54e9c9123f20aa616633194c20c3ee346fc68c9a1683e80"
     },
     {
       "path": "scripts/ci/check_claim_artifact_graph.py",
@@ -107,7 +107,7 @@
     },
     {
       "path": "scripts/ci/check_claim_promotion.py",
-      "sha256": "e6d870b69ba614f435908954f3620dbe38ad3de2cbd1f4c307135d3b7829ec73"
+      "sha256": "3a113b2f1e2ef968e1caadbc14daa492814bd493a60e5fd691d07a3edcd0a641"
     },
     {
       "path": "scripts/ci/check_claims.py",
@@ -115,7 +115,7 @@
     },
     {
       "path": "scripts/ci/check_code_hygiene.py",
-      "sha256": "ae68e6dec4861a12bb343249789cd89c6a2e2a224c69b32ef39a91377b5e587c"
+      "sha256": "3b47ca7d751b60b6fe6ba4bf1e1fa19142ab0363f1869f96fc7832033c497e12"
     },
     {
       "path": "scripts/ci/check_config_references.py",
@@ -139,7 +139,7 @@
     },
     {
       "path": "scripts/ci/check_doc_commands.py",
-      "sha256": "ddeff56d0607129b3ab76fc2bdedc23e36fa77eb622f6a03603ba93782e745af"
+      "sha256": "90b43105b089bb9df65a099d241b26cb4cc734251cca7444475d6637eb5f8a76"
     },
     {
       "path": "scripts/ci/check_doc_status.py",
@@ -219,7 +219,11 @@
     },
     {
       "path": "scripts/ci/check_links.py",
-      "sha256": "443896c02d8e6fe2938746a9f90724c9e6541f806ac1c6fee5a94fcd51e69d8b"
+      "sha256": "3b26c196d854df403a611444e0a84039a8fa43187e120abf0d7defcfb6502e3a"
+    },
+    {
+      "path": "scripts/ci/check_local_gate_baseline.py",
+      "sha256": "e4e15073da026e7d7907179cbd9fe408e26d8b013bcad610f6877ce269eecd8b"
     },
     {
       "path": "scripts/ci/check_lock_hashes.py",
@@ -235,7 +239,7 @@
     },
     {
       "path": "scripts/ci/check_mutation_kill_ratchet.py",
-      "sha256": "737dccd0a6bdaa9cd2c7af82be95ca0b0d216fea2028893e64184c73ef4f8e93"
+      "sha256": "f1ac7b0180a3d3a8aa57e9666befbcdb41c14cd5e4befad2015829f8084051c9"
     },
     {
       "path": "scripts/ci/check_n7x_value_functions.py",
@@ -279,7 +283,7 @@
     },
     {
       "path": "scripts/ci/check_population_frame.py",
-      "sha256": "0729b4078323fc785a3d35a10a3b2206cdee78e12ba68c76c61b84faec05e275"
+      "sha256": "c98091389aa0217d384d733cc1558670f3cb36b1dd0a088872b28e54a885e287"
     },
     {
       "path": "scripts/ci/check_power_uq.py",
@@ -315,7 +319,7 @@
     },
     {
       "path": "scripts/ci/check_reproducible_archive.py",
-      "sha256": "088c05af0d7e73eb0b85528bcfd229c1ff26cc6c21ba40a1de3417c8b8b72cb0"
+      "sha256": "57a808ca1af4b2d729b030f393de4bd4fdc8dd60821bf9bda4c34009b2728074"
     },
     {
       "path": "scripts/ci/check_research_artifact_truth.py",
@@ -343,11 +347,11 @@
     },
     {
       "path": "scripts/ci/check_secret_boundary.py",
-      "sha256": "31203032f9a27ebc0c9b32b35de4d28bba1b90f4f571f76421e147c2b4b2208c"
+      "sha256": "1cd51c9e3008a7e8d8357d7d4d23bd8e07bbbf48209d7b7051b51f786667d82a"
     },
     {
       "path": "scripts/ci/check_security_regression.py",
-      "sha256": "a80209227805c571aa2e7929ae7e93f4c6fff1c6364300d902c23d586485d4ba"
+      "sha256": "ccc6b0bf5c165a8d59060f8d3913ccec853032a488c5e8d67fd7632791b9aaef"
     },
     {
       "path": "scripts/ci/check_selection_bias.py",
@@ -367,7 +371,7 @@
     },
     {
       "path": "scripts/ci/check_ten_axes.py",
-      "sha256": "664fac65b18860cbd4803b12f0a39cb39f062d5e775911d9bad20666b48affe8"
+      "sha256": "b0dece2dbdb588688050d01a3a6a92fc069f13131fbdd18514b93870af5b63fa"
     },
     {
       "path": "scripts/ci/check_terminology.py",
@@ -463,11 +467,15 @@
     },
     {
       "path": "scripts/ci/generate_manifest.py",
-      "sha256": "5cdcee7be49427a459fc053962284315451282ba30ebcf9bdaaf125315bb6f92"
+      "sha256": "26eb95f7f6eaad7e118d7d98946e723d753237b107d2c0fa9f5b1ac2aa84f665"
     },
     {
       "path": "scripts/ci/lint_forbidden_terms.py",
       "sha256": "d65c2bc782e1223dbd1c8379fad5bdcf92ad8fd6775cb37978e53b0f3e2da7b2"
+    },
+    {
+      "path": "scripts/ci/local_gate.sh",
+      "sha256": "e6b193ea017cdf7d5dae9bb17c165a4e170a6567adf7ae5c8eee07d9a90d50e2"
     },
     {
       "path": "scripts/ci/phd_evidence.sh",
@@ -531,7 +539,7 @@
     },
     {
       "path": "scripts/ci/run_all_gates.py",
-      "sha256": "439eaf1781e907e884f3d3e28e3963302d5a8bd294009b46a7b0878dc34f98ca"
+      "sha256": "43306dc9edf4ddfbd9e284f5d98f79360c2963d430150fd81ef3b11b216b984b"
     },
     {
       "path": "scripts/ci/run_canonical_suite.py",

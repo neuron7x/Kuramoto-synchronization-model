@@ -1,0 +1,46 @@
+id: release-coverage-witnesses-runtime-analytics
+status: ACTIVE
+claim_type: correctness
+promise: >-
+  Offline contract tests that raise release line coverage over runtime
+  scheduling, caching, messaging, analytics and backtest modules. They execute
+  existing release-scope code paths and assert their documented contracts; they
+  add no production code, change no threshold or omit rule, and carry no
+  physics-invariant or readiness claim. The percentage verdict belongs to the
+  Coverage Intelligence Gate, not to this acceptor.
+diff_scope:
+  changed_files:
+    - path: ".claude/commit_acceptors/release-coverage-witnesses-runtime-analytics.yaml"
+    - path: "tests/unit/messaging/test_schema_registry.py"
+    - path: "tests/unit/test_agent_scheduler.py"
+    - path: "tests/unit/test_cache_lifecycle_contract.py"
+    - path: "tests/unit/test_holder_scaling_contract.py"
+    - path: "tests/unit/test_release_coverage_analytics_attribution.py"
+    - path: "tests/unit/test_release_coverage_analytics_fpma.py"
+    - path: "tests/unit/test_release_coverage_analytics_runner.py"
+    - path: "tests/unit/test_release_coverage_backtest_costs.py"
+    - path: "tests/unit/test_release_coverage_backtest_market_data.py"
+  forbidden_paths:
+    - "configs/quality/"
+    - "execution/"
+    - "trading/"
+required_python_symbols: []
+expected_signal: >-
+  All 9 bound test modules pass under pytest -q on the release candidate.
+measurement_command: >-
+  bash -c 'set -euo pipefail; mkdir -p tmp; python -m pytest -q -p no:cacheprovider tests/unit/messaging/test_schema_registry.py tests/unit/test_agent_scheduler.py tests/unit/test_cache_lifecycle_contract.py tests/unit/test_holder_scaling_contract.py tests/unit/test_release_coverage_analytics_attribution.py tests/unit/test_release_coverage_analytics_fpma.py tests/unit/test_release_coverage_analytics_runner.py tests/unit/test_release_coverage_backtest_costs.py tests/unit/test_release_coverage_backtest_market_data.py | tee tmp/release_coverage_witnesses_runtime_analytics.log'
+signal_artifact: tmp/release_coverage_witnesses_runtime_analytics.log
+falsifier:
+  command: >-
+    bash -c '! python -m pytest -q -p no:cacheprovider tests/unit/messaging/test_schema_registry.py tests/unit/test_agent_scheduler.py tests/unit/test_cache_lifecycle_contract.py tests/unit/test_holder_scaling_contract.py tests/unit/test_release_coverage_analytics_attribution.py tests/unit/test_release_coverage_analytics_fpma.py tests/unit/test_release_coverage_analytics_runner.py tests/unit/test_release_coverage_backtest_costs.py tests/unit/test_release_coverage_backtest_market_data.py'
+  description: >-
+    Exits 0 (fires) iff any bound contract test fails, i.e. the covered
+    release-scope behaviour no longer matches the asserted contract.
+rollback_command: >-
+  bash -c 'git checkout origin/main -- tests/unit/messaging/test_schema_registry.py tests/unit/test_agent_scheduler.py && python -c "import os; [os.remove(p) for p in [\"tests/unit/test_cache_lifecycle_contract.py\", \"tests/unit/test_holder_scaling_contract.py\", \"tests/unit/test_release_coverage_analytics_attribution.py\", \"tests/unit/test_release_coverage_analytics_fpma.py\", \"tests/unit/test_release_coverage_analytics_runner.py\", \"tests/unit/test_release_coverage_backtest_costs.py\", \"tests/unit/test_release_coverage_backtest_market_data.py\", \".claude/commit_acceptors/release-coverage-witnesses-runtime-analytics.yaml\"]]"'
+rollback_verification_command: >-
+  bash -c 'test ! -f .claude/commit_acceptors/release-coverage-witnesses-runtime-analytics.yaml'
+memory_update_type: none
+ledger_path: ".claude/commit_acceptors/release-coverage-witnesses-runtime-analytics.yaml"
+report_path: tmp/release_coverage_witnesses_runtime_analytics.log
+evidence: []

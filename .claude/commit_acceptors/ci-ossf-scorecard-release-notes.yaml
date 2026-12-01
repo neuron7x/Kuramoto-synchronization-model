@@ -51,12 +51,12 @@ expected_signal: >-
 
 measurement_command: >-
   bash -c '
-    python tools/commit_acceptor/validate_commit_acceptor.py
-    && git fetch origin main:refs/remotes/origin/main || true
-    && python tools/commit_acceptor/validate_commit_acceptor.py
-         --base-ref origin/main --head-ref HEAD
-         --require-acceptor-for-code-change
-    && python scripts/ci/run_actionlint.py
+  python tools/commit_acceptor/validate_commit_acceptor.py
+  && git fetch origin main:refs/remotes/origin/main || true
+  && python tools/commit_acceptor/validate_commit_acceptor.py
+  --base-ref origin/main --head-ref HEAD
+  --require-acceptor-for-code-change
+  && python scripts/ci/run_actionlint.py
   '
 
 signal_artifact: "tmp/ci_ossf_scorecard.log"
@@ -64,10 +64,10 @@ signal_artifact: "tmp/ci_ossf_scorecard.log"
 falsifier:
   command: >-
     bash -c '
-      grep -Eq "uses:\s+ossf/scorecard-action@[a-f0-9]{40}\b" .github/workflows/scorecard.yml
-      && grep -Eq "^\s*Other Changes" .github/release.yml
-      && exit 1
-      || exit 0
+    grep -Eq "uses:\s+ossf/scorecard-action@[a-f0-9]{40}\b" .github/workflows/scorecard.yml
+    && grep -Eq "^\s*-?\s*title:\s*Other Changes\s*$" .github/release.yml
+    && exit 1
+    || exit 0
     '
   description: >-
     Probes that the Scorecard action is SHA-pinned and the release-notes

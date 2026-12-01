@@ -8,6 +8,10 @@ diff_scope:
   changed_files:
     - path: "docs/epistemic_control_plane/EXACT_QUORUM_VIABILITY_PROTOCOL.md"
     - path: "governance/ECP_AS_ITERATION_007.json"
+  forbidden_paths:
+    - "execution/"
+    - "trading/"
+required_python_symbols: []
 expected_signal: >-
   Documentation states that unresolved policies require aligned per-case joint outputs.
 measurement_command: >-

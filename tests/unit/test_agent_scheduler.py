@@ -12,7 +12,7 @@ from typing import Any, Sequence
 import pytest
 
 from core.agent.evaluator import EvaluationResult
-from core.agent.scheduler import SlaMissedError, StrategyJob, StrategyScheduler
+from core.agent.scheduler import CronExpression, SlaMissedError, StrategyJob, StrategyScheduler
 from core.agent.strategy import Strategy
 
 
@@ -97,6 +97,126 @@ def _make_scheduler(clock: FakeClock, evaluator: DummyEvaluator | None = None) -
         rng=random.Random(42),
         max_backoff=3600.0,
     )
+
+
+@pytest.mark.parametrize(
+    ("expression", "reason"),
+    [
+        ("0 * * *", "five fields"),
+        ("0, * * * *", "Empty token"),
+        ("*/ * * * *", "Invalid step"),
+        ("*/0 * * * *", "step must be positive"),
+        ("6-3 * * * *", "Invalid range"),
+        ("60 * * * *", "out of range"),
+        ("0 * * * 8", "out of range"),
+    ],
+)
+def test_cron_rejects_invalid_expressions(expression: str, reason: str) -> None:
+    with pytest.raises(ValueError, match=reason):
+        CronExpression(expression)
+
+
+def test_cron_uses_month_and_minute_filters_at_year_boundary() -> None:
+    cron = CronExpression("15-45/15 0 1 JAN,MAR ?")
+    # A naive starting datetime is interpreted in UTC.
+    assert cron.next_after(datetime(2024, 12, 1)) == datetime(
+        2025, 1, 1, 0, 15, tzinfo=timezone.utc
+    )
+    assert cron.next_after(datetime(2025, 1, 1, 0, 15, tzinfo=timezone.utc)) == datetime(
+        2025, 1, 1, 0, 30, tzinfo=timezone.utc
+    )
+
+
+def test_cron_impossible_calendar_date_terminates() -> None:
+    cron = CronExpression("0 0 30 FEB *")
+    with pytest.raises(ValueError, match="within one year"):
+        cron.next_after(datetime(2024, 2, 1, tzinfo=timezone.utc))
+
+
+@pytest.mark.parametrize(
+    ("invalid", "error_type", "reason"),
+    [
+        ({"name": " "}, ValueError, "non-empty string"),
+        ({"interval": None}, ValueError, "define an interval"),
+        ({"interval": -1}, ValueError, "interval must be positive"),
+        ({"jitter": -1}, ValueError, "jitter must be non-negative"),
+        (
+            {"interval": None, "event_triggers": ("tick",), "jitter": 1},
+            ValueError,
+            "interval-based",
+        ),
+        ({"sla_seconds": 0}, ValueError, "sla_seconds must be positive"),
+        ({"strategies": 3}, TypeError, "sequence"),
+        ({"strategies": "only a name"}, TypeError, "cannot be a string"),
+        ({"strategies": []}, ValueError, "at least one"),
+        ({"strategies": [3]}, TypeError, "Strategy instances"),
+        ({"cron": 0}, TypeError, "cron must be"),
+        ({"event_triggers": ("",)}, ValueError, "Event names"),
+        ({"depends_on": ("valid",)}, ValueError, "depend on itself"),
+        ({"start_at": "yesterday"}, TypeError, "start_at must be"),
+    ],
+)
+def test_job_rejects_invalid_configuration(invalid, error_type, reason):
+    options = {
+        "name": "valid",
+        "strategies": [Strategy(name="baseline", params={})],
+        "data_provider": [1],
+        "interval": 2,
+    }
+    with pytest.raises(error_type, match=reason):
+        StrategyJob(**(options | invalid))
+
+
+@pytest.mark.parametrize("parameters", [{"max_backoff": 0}, {"max_sleep": 0}, {"idle_sleep": 0}])
+def test_scheduler_rejects_nonpositive_timing_budgets(parameters):
+    with pytest.raises(ValueError, match=f"{next(iter(parameters))} must be positive"):
+        StrategyScheduler(**parameters)
+
+
+def test_scheduler_resumes_a_paused_dependency_chain_and_prunes_removed_listeners() -> None:
+    clock = FakeClock()
+    evaluator = DummyEvaluator()
+    scheduler = _make_scheduler(clock, evaluator)
+    strategy = Strategy(name="baseline", params={})
+    upstream = StrategyJob("input", lambda: [strategy], [1], event_triggers=(" tick ", "tick"))
+    downstream = StrategyJob("output", [strategy], [2], interval=2, depends_on=("input", "input"))
+
+    with pytest.raises(ValueError, match="Unknown dependency 'input'"):
+        scheduler.add_job(downstream)
+    scheduler.add_job(upstream)
+    scheduler.add_job(downstream, run_immediately=True)
+    with pytest.raises(ValueError, match="already registered"):
+        scheduler.add_job(upstream)
+    with pytest.raises(ValueError, match="dependents"):
+        scheduler.remove_job("input")
+    assert scheduler.get_status("output").waiting_on == ("input",)
+    assert scheduler.get_last_results("input") is None
+
+    scheduler.pause_job("input")
+    scheduler.trigger_event("tick")
+    assert scheduler.get_status("input").pending_events == 0
+    assert scheduler.run_pending() == {}
+    scheduler.resume_job("input", run_immediately=True)
+    assert list(scheduler.run_pending()) == ["input"]
+    assert list(scheduler.run_pending()) == ["output"]
+    assert [payload for _, payload, _ in evaluator.calls] == [[1], [2]]
+    assert scheduler.get_last_results("input")[0].strategy is strategy
+    assert scheduler.get_status("output").waiting_on == ()
+
+    scheduler.remove_job("output")
+    scheduler.remove_job("input")
+    scheduler.trigger_event("tick")
+    assert scheduler.list_jobs() == []
+    assert scheduler.run_pending() == {}
+    for action in (
+        scheduler.remove_job,
+        scheduler.pause_job,
+        scheduler.resume_job,
+        scheduler.get_status,
+        scheduler.get_last_results,
+    ):
+        with pytest.raises(KeyError, match="input"):
+            action("input")
 
 
 def test_scheduler_executes_due_jobs() -> None:

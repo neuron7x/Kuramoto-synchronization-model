@@ -11,6 +11,14 @@ diff_scope:
     - path: "tests/epistemic_kernel/test_quorum_viability.py"
     - path: "benchmarks/epistemic_control_plane/iteration_007/run_exact_viability.py"
     - path: "artifacts/epistemic_control_plane/iteration_007/exact_viability_results.json"
+  forbidden_paths:
+    - "execution/"
+    - "trading/"
+required_python_symbols:
+  - "geosync/epistemic/quorum_viability.py::exact_quorum_interval"
+  - "geosync/epistemic/quorum_viability.py::classify_viability"
+  - "geosync/epistemic/quorum_viability.py::scan_distinct_model_triplets"
+  - "benchmarks/epistemic_control_plane/iteration_007/run_exact_viability.py::main"
 expected_signal: >-
   Frozen quorum is IMPOSSIBLE with exact intervals [129/500,139/500] unsafe and
   [167/500,171/500] false-block; global counts are 3398 IMPOSSIBLE, 122 UNRESOLVED, 0 CERTIFIED.

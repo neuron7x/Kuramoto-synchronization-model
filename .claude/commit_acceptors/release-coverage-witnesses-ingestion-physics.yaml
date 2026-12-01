@@ -1,0 +1,45 @@
+id: release-coverage-witnesses-ingestion-physics
+status: ACTIVE
+claim_type: correctness
+promise: >-
+  Offline contract tests that raise release line coverage over ingestion and
+  physics-indicator modules. They execute existing release-scope code paths and
+  assert their documented contracts; they add no production code, change no
+  threshold or omit rule, and carry no physics-invariant or readiness claim
+  (no INV-* is promoted by them). The percentage verdict belongs to the
+  Coverage Intelligence Gate, not to this acceptor.
+diff_scope:
+  changed_files:
+    - path: ".claude/commit_acceptors/release-coverage-witnesses-ingestion-physics.yaml"
+    - path: "tests/unit/test_release_coverage_ingestion_etl.py"
+    - path: "tests/unit/test_release_coverage_ingestion_knowledge.py"
+    - path: "tests/unit/test_release_coverage_physics_cross_asset.py"
+    - path: "tests/unit/test_release_coverage_physics_delay.py"
+    - path: "tests/unit/test_release_coverage_physics_falsification.py"
+    - path: "tests/unit/test_release_coverage_physics_hurst.py"
+    - path: "tests/unit/test_release_coverage_physics_jax.py"
+    - path: "tests/unit/test_release_coverage_physics_ricci.py"
+  forbidden_paths:
+    - "configs/quality/"
+    - "execution/"
+    - "trading/"
+required_python_symbols: []
+expected_signal: >-
+  All 8 bound test modules pass under pytest -q on the release candidate.
+measurement_command: >-
+  bash -c 'set -euo pipefail; mkdir -p tmp; python -m pytest -q -p no:cacheprovider tests/unit/test_release_coverage_ingestion_etl.py tests/unit/test_release_coverage_ingestion_knowledge.py tests/unit/test_release_coverage_physics_cross_asset.py tests/unit/test_release_coverage_physics_delay.py tests/unit/test_release_coverage_physics_falsification.py tests/unit/test_release_coverage_physics_hurst.py tests/unit/test_release_coverage_physics_jax.py tests/unit/test_release_coverage_physics_ricci.py | tee tmp/release_coverage_witnesses_ingestion_physics.log'
+signal_artifact: tmp/release_coverage_witnesses_ingestion_physics.log
+falsifier:
+  command: >-
+    bash -c '! python -m pytest -q -p no:cacheprovider tests/unit/test_release_coverage_ingestion_etl.py tests/unit/test_release_coverage_ingestion_knowledge.py tests/unit/test_release_coverage_physics_cross_asset.py tests/unit/test_release_coverage_physics_delay.py tests/unit/test_release_coverage_physics_falsification.py tests/unit/test_release_coverage_physics_hurst.py tests/unit/test_release_coverage_physics_jax.py tests/unit/test_release_coverage_physics_ricci.py'
+  description: >-
+    Exits 0 (fires) iff any bound contract test fails, i.e. the covered
+    release-scope behaviour no longer matches the asserted contract.
+rollback_command: >-
+  python -c "import os; [os.remove(p) for p in ['tests/unit/test_release_coverage_ingestion_etl.py', 'tests/unit/test_release_coverage_ingestion_knowledge.py', 'tests/unit/test_release_coverage_physics_cross_asset.py', 'tests/unit/test_release_coverage_physics_delay.py', 'tests/unit/test_release_coverage_physics_falsification.py', 'tests/unit/test_release_coverage_physics_hurst.py', 'tests/unit/test_release_coverage_physics_jax.py', 'tests/unit/test_release_coverage_physics_ricci.py', '.claude/commit_acceptors/release-coverage-witnesses-ingestion-physics.yaml']]"
+rollback_verification_command: >-
+  bash -c 'test ! -f .claude/commit_acceptors/release-coverage-witnesses-ingestion-physics.yaml'
+memory_update_type: none
+ledger_path: ".claude/commit_acceptors/release-coverage-witnesses-ingestion-physics.yaml"
+report_path: tmp/release_coverage_witnesses_ingestion_physics.log
+evidence: []
