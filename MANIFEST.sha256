@@ -1061,6 +1061,7 @@
 219ae6df58f6a446060b859af806d988472cba539e34edbcf4a4d62540583c45  ./tests/physics/test_interval_enclosure_certificate.py
 21a442d23b65683bf0a889a6ecb560117b59a695a06dad428580f0941c3f865b  ./tests/unit/messaging/test_schema_registry.py
 21acb50d9990e682cb1465cdf904ecfec3e7713ff9896e96ba945d4b77decf88  ./research/ctc_falsify/l2/surrogate.py
+21b14626212910a81a63115a5c3df2e1418af42d5fe96c5b440f13cc020a9847  ./.claude/commit_acceptors/acceptor-schema-conformance-20261201.yaml
 21b54f9eae9afeed4dd70a7e9db3065b9859047d875697f151fa5a7d01e348d7  ./src/geosync/protocol/__init__.py
 21b6194dd1d08e65c3f1e2defd1e7082b9c8deda5b7315fe3e9df5c65e834078  ./.claude/commit_acceptors/ricci-commensurate-gate.yaml
 21b88cd2a6f4bcb0812ff827d0ebf7ac789503188105bd8d87158f2125b33669  ./observability/generated/dashboards/tp-pipeline.json
@@ -5348,6 +5349,7 @@ ac4adb235417281e5f4178fbe8bc0d12175ca1fced5bdcfae0a37ac3ad818e76  ./tests/core/a
 ac5478ad02b7e20295842cad63a711960cf9e6577ec1b1af650764e5729eab20  ./infra/terraform/modules/terraform-aws-eks/modules/eks-managed-node-group/main.tf
 ac5f8e494c956d7211c31bf812fb184c511a7976b04be02ee342d48b61260ab7  ./BBB_NVU_Cognitive_Noise_Gate_2026/scripts/adversarial_auditor.py
 ac652250960e286ba673a77916e004044c28f2fc46aadfc93ea936e8a7848209  ./.claude/commit_acceptors/cognitive-core-soundness.yaml
+ac79ed6ffe469b0e7437c2af389d0a7361e44d0e9d2f79557114ed568a1bb460  ./.claude/commit_acceptors/release-coverage-witnesses-ingestion-physics.yaml
 ac9af5154470fc4f57f263236d91830079f19cb842749b4ade78613a6e3426a7  ./docs/SEROTONIN_PRACTICAL_ASSESSMENT_UA.md
 acb4e60107c16130a697623b5979c460f082365d9420fd3eec995923b95b5b9d  ./.claude/commit_acceptors/etalon-surface-contract-durable-realign.yaml
 accb8af616f6a4d2b48bbf4e6ad06714a30dba37be5e98f2b253bae44d7dc469  ./tests/physics/test_geosync_nulls.py
@@ -5465,6 +5467,7 @@ b070516801016a62c6e195097879d559dcd32b9848bc197075449812be4c4a79  ./data/askar/a
 b0785ae6c75fcb9997e4a64637a5a49d544637ec4e5b675890b8e8649c47d129  ./.github/agents/IMPLEMENTATION_SUMMARY.md
 b087a44c055916315b79280c838ab7dd9f5095169c48feb16f8caee1ee7cefc8  ./tests/ci/test_run_rust_accel_contract.py
 b08a080092a68f9edaaf359133a70d21121e6f6229e9aee193bafbbe69844348  ./tests/test_dopamine_step_extension.py
+b097192b9c2f534060807bbf3aa0aa58e2922af292a666e986ac34aee0d2c04d  ./.claude/commit_acceptors/release-coverage-witnesses-runtime-analytics.yaml
 b09e13d7c452ced68b05d9dab97cb25403c5d724a198b1e94354eded0342ba43  ./cortex_service/CONTRIBUTING.md
 b0a0909e19927328555d5e1f27d2f6ab5ebb33b559d200804d50a8df5c29fd65  ./sandbox/execution/engine.py
 b0aaa61034d258a843b2962a33226a67d55c642241413fafa2b1a8d0c5732c2a  ./.claude/commit_acceptors/ecp-as-proof-boundary-iteration-006.yaml
