@@ -77,7 +77,7 @@
       "artifacts": [
         {
           "path": "MANIFEST.sha256",
-          "sha256": "9d5789a1e7fd9b028da1a7e6a7f59ba8a0f0772953c6ebdb87fb95ec50dc474d",
+          "sha256": "d1d0e76e4b1e5763939c0b2e81f2644f0ce66d2b37cf3ae67c1363dc3cd8267a",
           "status": "PRESENT"
         },
         {
