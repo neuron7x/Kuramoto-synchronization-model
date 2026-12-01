@@ -38,10 +38,9 @@ def test_hurst_unavailable_gpu_declares_numpy_and_preserves_result(
     monkeypatch.setattr(hurst, "_numba_available", lambda: False)
     rng = np.random.default_rng(13)
     series = np.cumsum(rng.normal(size=200))
-    params = {"min_lag": 2, "max_lag": 8}
 
-    result = hurst.HurstFeature(backend="gpu", **params).transform(series)
-    expected = hurst.hurst_exponent(series, backend="numpy", **params)
+    result = hurst.HurstFeature(backend="gpu", min_lag=2, max_lag=8).transform(series)
+    expected = hurst.hurst_exponent(series, backend="numpy", min_lag=2, max_lag=8)
     assert result.value == pytest.approx(expected)
     assert result.metadata["backend_requested"] == "gpu"
     assert result.metadata["backend"] == "numpy"

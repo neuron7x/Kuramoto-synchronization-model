@@ -11,6 +11,7 @@ import pytest
 
 from core.kuramoto import jax_engine
 from core.kuramoto.config import KuramotoConfig
+from core.kuramoto.engine import KuramotoResult
 
 _F64 = npt.NDArray[np.float64]
 
@@ -28,7 +29,7 @@ def _jax_cpu_double_precision() -> Iterator[None]:
 
 
 def _assert_two_oscillator_solution(
-    result: jax_engine.KuramotoResult,
+    result: KuramotoResult,
     initial: _F64,
     omega: float,
     edge_weight: float,
